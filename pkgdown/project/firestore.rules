@@ -1,0 +1,55 @@
+rules_version = '2';
+// CraftGRN project page (https://oncologylab.github.io/craftgrn/project/).
+// Anyone with the link can read and edit; no sign-in.
+// Safeguards: fixed section ids, validated fields and size, one save per section per 2 s,
+// every save must write an immutable revision in the same batch (full history, restorable),
+// optimistic versioning (a save based on an old version is rejected), nothing can be deleted.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function sectionIds() {
+      return ['m1__todo', 'm1__decisions', 'm1__model_cards', 'm1__data_sources',
+              'm2__todo', 'm2__decisions', 'm2__model_cards', 'm2__data_sources',
+              'm3__todo', 'm3__decisions', 'm3__model_cards', 'm3__data_sources'];
+    }
+
+    function okText(d) {
+      return d.text is string && d.text.size() <= 400000
+        && d.editor is string && d.editor.size() <= 60
+        && d.note is string && d.note.size() <= 200
+        && d.version is int
+        && d.vkey is string && d.vkey.size() == 6 && int(d.vkey) == d.version
+        && d.updated == request.time;
+    }
+
+    match /sections/{id} {
+      allow read: if true;
+      allow create: if id in sectionIds()
+        && request.resource.data.keys().hasOnly(['text', 'editor', 'note', 'version', 'vkey', 'updated'])
+        && okText(request.resource.data)
+        && request.resource.data.version == 1
+        && existsAfter(/databases/$(db)/documents/revisions/$(id + '__' + request.resource.data.vkey));
+      allow update: if request.resource.data.keys().hasOnly(['text', 'editor', 'note', 'version', 'vkey', 'updated'])
+        && okText(request.resource.data)
+        && request.resource.data.version == resource.data.version + 1
+        && request.time > resource.data.updated + duration.value(2, 's')
+        && existsAfter(/databases/$(db)/documents/revisions/$(id + '__' + request.resource.data.vkey));
+      allow delete: if false;
+    }
+
+    match /revisions/{rid} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['section', 'text', 'editor', 'note', 'version', 'vkey', 'updated'])
+        && request.resource.data.section in sectionIds()
+        && okText(request.resource.data)
+        && rid == request.resource.data.section + '__' + request.resource.data.vkey
+        && getAfter(/databases/$(db)/documents/sections/$(request.resource.data.section)).data.version == request.resource.data.version
+        && getAfter(/databases/$(db)/documents/sections/$(request.resource.data.section)).data.text == request.resource.data.text;
+      allow update, delete: if false;
+    }
+
+    match /{other=**} {
+      allow read, write: if false;
+    }
+  }
+}

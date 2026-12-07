@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CraftGRN project</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b636e; --line:#d0d7de; --soft:#f6f8fa; --accent:#1f5f99; --warn:#8a5a00; --warnbg:#fff4d6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Helvetica, "Nimbus Sans", Arial, sans-serif; color:var(--ink); background:#fff; font-size:15px; line-height:1.5; }
+  header { border-bottom:1px solid var(--line); padding:14px 28px; display:flex; align-items:baseline; gap:24px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  header a { color:var(--accent); text-decoration:none; font-size:14px; }
+  nav.modules { display:flex; gap:4px; padding:0 28px; border-bottom:1px solid var(--line); background:var(--soft); }
+  nav.modules button { border:0; background:none; padding:10px 16px; font:inherit; font-weight:bold; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; }
+  nav.modules button.on { color:var(--ink); border-bottom-color:var(--accent); }
+  nav.sections { display:flex; gap:16px; padding:10px 28px 0; flex-wrap:wrap; font-size:14px; }
+  nav.sections a { color:var(--accent); text-decoration:none; }
+  main { padding:8px 28px 60px; max-width:1200px; }
+  section.sec { border-top:1px solid var(--line); margin-top:22px; padding-top:6px; }
+  .sechead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .sechead h2 { font-size:18px; margin:8px 0; flex:1 1 auto; }
+  .meta { color:var(--muted); font-size:12.5px; }
+  button.act { font:inherit; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:4px; padding:3px 10px; cursor:pointer; }
+  button.act.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.act:disabled { opacity:.5; cursor:default; }
+  .view table { border-collapse:collapse; margin:8px 0; font-size:13.5px; }
+  .view th, .view td { border:1px solid var(--line); padding:4px 8px; vertical-align:top; text-align:left; }
+  .view th { background:var(--soft); }
+  .view li:has(> input[type=checkbox]) { list-style:none; margin-left:-1.3em; }
+  .view input[type=checkbox] { margin-right:6px; cursor:pointer; }
+  .view h1 { font-size:17px; } .view h2 { font-size:16px; } .view h3 { font-size:15px; }
+  .view code { font-family: Helvetica, "Nimbus Sans", Arial, sans-serif; background:var(--soft); padding:0 3px; }
+  .empty { color:var(--muted); font-style:italic; }
+  textarea { width:100%; min-height:340px; font-family: Helvetica, "Nimbus Sans", Arial, sans-serif; font-size:14px; line-height:1.45; border:1px solid var(--line); border-radius:4px; padding:8px; }
+  .editrow { display:flex; gap:8px; align-items:center; margin:6px 0; flex-wrap:wrap; font-size:13px; }
+  .editrow input { font:inherit; border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+  .banner { background:var(--warnbg); color:var(--warn); border:1px solid #e6c46a; border-radius:4px; padding:6px 10px; margin:6px 0; font-size:13.5px; }
+  .hist { border:1px solid var(--line); border-radius:4px; margin:8px 0; max-height:360px; overflow:auto; }
+  .hist table { width:100%; border-collapse:collapse; font-size:13px; }
+  .hist td, .hist th { border-bottom:1px solid var(--line); padding:4px 8px; text-align:left; }
+  .hist th { background:var(--soft); position:sticky; top:0; }
+  #status { position:fixed; right:16px; bottom:12px; font-size:12.5px; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:4px; padding:3px 8px; }
+  .help { color:var(--muted); font-size:13px; margin:10px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CraftGRN project</h1>
+  <a href="../">Package site</a>
+  <span class="meta">Anyone with this link can edit. Every save is kept in History and can be restored.</span>
+</header>
+<nav class="modules" id="modnav"></nav>
+<nav class="sections" id="secnav"></nav>
+<main id="main"></main>
+<div id="status">connecting...</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, connectFirestoreEmulator, doc, onSnapshot, writeBatch, serverTimestamp, collection, query, orderBy,
+         startAt, endAt, getDocs, documentId } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const CONFIG = __FIREBASE_CONFIG__;
+const MODULES = [
+  { id: "m1", name: "Module 1 - CraftTFBS (TF binding sites)" },
+  { id: "m2", name: "Module 2 - CraftTFregulon (TF -> target genes)" },
+  { id: "m3", name: "Module 3 - CraftDiffNet (condition networks)" },
+];
+const SECTIONS = [
+  { id: "todo", name: "To-do" },
+  { id: "decisions", name: "Agreed decisions" },
+  { id: "model_cards", name: "Model cards" },
+  { id: "data_sources", name: "Data sources" },
+];
+
+const params = new URLSearchParams(location.search);
+const app = initializeApp(CONFIG);
+const db = getFirestore(app);
+if (params.get("emulator")) connectFirestoreEmulator(db, "127.0.0.1", Number(params.get("emulator")) || 8080);
+
+const state = {};          // sid -> {text, version, editor, note, updated}
+const editing = {};        // sid -> {base: version, baseText}
+let current = (location.hash.match(/^#(m[123])/) || [])[1] || "m1";
+const $ = (s, el = document) => el.querySelector(s);
+const status = (t) => { $("#status").textContent = t; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (ts) => ts && ts.toDate ? ts.toDate().toLocaleString() : "";
+const pad = (v) => String(v).padStart(6, "0");
+
+function render() {
+  $("#modnav").innerHTML = MODULES.map((m) => `<button data-m="${m.id}" class="${m.id === current ? "on" : ""}">${esc(m.name)}</button>`).join("");
+  $("#secnav").innerHTML = SECTIONS.map((s) => `<a href="#${current}__${s.id}">${esc(s.name)}</a>`).join("");
+  $("#main").innerHTML = SECTIONS.map((s) => `<section class="sec" id="${current}__${s.id}"></section>`).join("") +
+    `<p class="help">Edit a section with its Edit button (Markdown: <b>**bold**</b>, lists with "- ", to-do items with "- [ ] " / "- [x] ", tables with "|").
+     Ticking a to-do checkbox saves at once. History lists every saved version; Restore saves an old version as a new one.</p>`;
+  for (const s of SECTIONS) drawSection(`${current}__${s.id}`);
+}
+
+function drawSection(sid) {
+  const el = document.getElementById(sid);
+  if (!el) return;
+  const name = SECTIONS.find((s) => sid.endsWith("__" + s.id)).name;
+  const d = state[sid];
+  const e = editing[sid];
+  const meta = d ? `version ${d.version} - saved ${fmt(d.updated)}${d.editor ? " by " + esc(d.editor) : ""}${d.note ? " - " + esc(d.note) : ""}` : "not written yet";
+  let body;
+  if (e) {
+    const moved = d && d.version !== e.base;
+    body = `${moved ? `<div class="banner">Someone saved a newer version (${d.version}) while you were editing. Saving now replaces it; their text stays in History.
+              <button class="act" data-a="theirs">Discard mine, load theirs</button></div>` : ""}
+      <textarea data-t="1">${esc(e.text)}</textarea>
+      <div class="editrow">
+        <label>Your name (optional) <input data-n="1" size="18" maxlength="60" value="${esc(localStorage.getItem("craftgrn_editor") || "")}"></label>
+        <label>What changed (optional) <input data-c="1" size="40" maxlength="200"></label>
+        <button class="act primary" data-a="save">Save</button>
+        <button class="act" data-a="cancel">Cancel</button>
+      </div>`;
+  } else {
+    const html = d && d.text.trim() ? DOMPurify.sanitize(marked.parse(d.text, { gfm: true })) : `<p class="empty">Empty. Click Edit to add content.</p>`;
+    body = `<div class="view">${html}</div>`;
+  }
+  el.innerHTML = `<div class="sechead"><h2>${esc(name)}</h2><span class="meta">${meta}</span>
+      ${e ? "" : `<button class="act" data-a="edit">Edit</button>`}<button class="act" data-a="hist">History</button></div>
+      <div data-h="1"></div>${body}`;
+  el.querySelectorAll(".view input[type=checkbox]").forEach((cb, i) => {
+    cb.disabled = false;
+    cb.addEventListener("change", () => toggleTask(sid, i, cb.checked));
+  });
+  el.querySelector("textarea")?.addEventListener("input", (ev) => { e.text = ev.target.value; });
+}
+
+async function save(sid, text, editor, note) {
+  const d = state[sid];
+  const version = (d ? d.version : 0) + 1;
+  const vkey = pad(version);
+  const rec = { text, editor: editor || "", note: note || "", version, vkey, updated: serverTimestamp() };
+  const b = writeBatch(db);
+  b.set(doc(db, "sections", sid), rec);
+  b.set(doc(db, "revisions", `${sid}__${vkey}`), { section: sid, ...rec });
+  status("saving...");
+  try { await b.commit(); status("saved"); return true; }
+  catch (err) {
+    status("save failed");
+    alert("Save failed: " + (String(err.code || err.message).includes("permission") ?
+      "someone saved this section at the same moment, or the text is too long (limit 400,000 characters). Your text is still in the editor; try Save again." : err.message));
+    return false;
+  }
+}
+
+function toggleTask(sid, i, checked) {
+  const d = state[sid]; if (!d) return;
+  let n = -1;
+  const lines = d.text.split("\n").map((ln) => {
+    const m = ln.match(/^(\s*[-*+]\s+)\[([ xX])\](.*)$/);
+    if (!m) return ln;
+    n += 1;
+    return n === i ? `${m[1]}[${checked ? "x" : " "}]${m[3]}` : ln;
+  });
+  save(sid, lines.join("\n"), localStorage.getItem("craftgrn_editor") || "", `${checked ? "ticked" : "unticked"} a to-do item`);
+}
+
+async function showHistory(sid) {
+  const box = document.getElementById(sid).querySelector("[data-h]");
+  if (box.innerHTML) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="hist">loading...</div>`;
+  const q = query(collection(db, "revisions"), orderBy(documentId()), startAt(sid + "__000000"), endAt(sid + "__999999"));
+  const snap = await getDocs(q);
+  const rows = snap.docs.map((r) => r.data()).reverse();
+  box.innerHTML = `<div class="hist"><table><tr><th>Version</th><th>Saved</th><th>By</th><th>What changed</th><th></th></tr>${
+    rows.map((r) => `<tr><td>${r.version}</td><td>${fmt(r.updated)}</td><td>${esc(r.editor)}</td><td>${esc(r.note)}</td>
+      <td><button class="act" data-v="${r.vkey}">View</button> <button class="act" data-r="${r.vkey}">Restore</button></td></tr>`).join("")
+  }</table><div data-pv="1"></div></div>`;
+  const byKey = Object.fromEntries(rows.map((r) => [r.vkey, r]));
+  box.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => {
+    box.querySelector("[data-pv]").innerHTML = `<div class="view" style="padding:8px;border-top:1px solid var(--line)">${DOMPurify.sanitize(marked.parse(byKey[b.dataset.v].text || ""))}</div>`;
+  }));
+  box.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", async () => {
+    const r = byKey[b.dataset.r];
+    if (!confirm(`Restore version ${r.version}? It is saved as a new version; nothing is lost.`)) return;
+    if (await save(sid, r.text, localStorage.getItem("craftgrn_editor") || "", `restored version ${r.version}`)) box.innerHTML = "";
+  }));
+}
+
+document.addEventListener("click", async (ev) => {
+  const m = ev.target.closest("[data-m]");
+  if (m) { current = m.dataset.m; location.hash = current; render(); return; }
+  const a = ev.target.closest("[data-a]");
+  if (!a) return;
+  const sid = a.closest("section.sec").id;
+  const d = state[sid];
+  if (a.dataset.a === "edit") { editing[sid] = { base: d ? d.version : 0, text: d ? d.text : "" }; drawSection(sid); }
+  else if (a.dataset.a === "cancel") { delete editing[sid]; drawSection(sid); }
+  else if (a.dataset.a === "theirs") { editing[sid] = { base: d.version, text: d.text }; drawSection(sid); }
+  else if (a.dataset.a === "hist") { showHistory(sid); }
+  else if (a.dataset.a === "save") {
+    const el = document.getElementById(sid);
+    const editor = el.querySelector("[data-n]").value.trim();
+    localStorage.setItem("craftgrn_editor", editor);
+    a.disabled = true;
+    if (await save(sid, editing[sid].text, editor, el.querySelector("[data-c]").value.trim())) { delete editing[sid]; }
+    drawSection(sid);
+  }
+});
+
+for (const m of MODULES) for (const s of SECTIONS) {
+  const sid = `${m.id}__${s.id}`;
+  onSnapshot(doc(db, "sections", sid), (snap) => {
+    if (snap.metadata.hasPendingWrites) return;
+    if (snap.exists()) state[sid] = snap.data(); else delete state[sid];
+    status("live");
+    if (sid.startsWith(current + "__")) drawSection(sid);
+  }, (err) => status("offline: " + err.code));
+}
+render();
+</script>
+</body>
+</html>

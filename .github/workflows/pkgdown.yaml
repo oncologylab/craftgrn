@@ -3,6 +3,8 @@ name: pkgdown
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "pkgdown/project/content/**"
   workflow_dispatch:
 
 permissions:

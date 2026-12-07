@@ -12,6 +12,7 @@ await chk('snapshot client time', setDoc(doc(db, 'pages/m1'), { state: 'AA', md,
 await chk('delete page', deleteDoc(doc(db, 'pages/m1')), false);
 await chk('manuscript snapshot ok', setDoc(doc(db, 'pages/ms'), { state: 'AA', md: { figures: 'x' }, upTo: Timestamp.now(), versionAt: Timestamp.now(), t: serverTimestamp(), by: 'x' }), true);
 await chk('unknown page', setDoc(doc(db, 'pages/m9'), { state: 'AA', md, upTo: Timestamp.now(), versionAt: Timestamp.now(), t: serverTimestamp(), by: 'x' }), false);
+await chk('results section ok', setDoc(doc(db, 'pages/m2'), { state: 'AA', md: { todo: 'a', results: 'r' }, upTo: Timestamp.now(), versionAt: Timestamp.now(), t: serverTimestamp(), by: 'x' }), true);
 await chk('unknown section', setDoc(doc(db, 'pages/ms'), { state: 'AA', md: { evil: 'x' }, upTo: Timestamp.now(), versionAt: Timestamp.now(), t: serverTimestamp(), by: 'x' }), false);
 const u = doc(collection(db, 'pages/m1/updates'));
 await chk('update ok', setDoc(u, { u: 'AA', t: serverTimestamp(), by: 'x' }), true);

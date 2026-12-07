@@ -42,11 +42,12 @@ const MODULES = [
   { id: "m1", name: "Module 1 - CraftTFBS", sub: "TF binding sites" },
   { id: "m2", name: "Module 2 - CraftTFregulon", sub: "TF -> target genes" },
   { id: "m3", name: "Module 3 - CraftDiffNet", sub: "condition networks" },
-  { id: "ms", name: "Manuscript", sub: "figures and text", sections: [{ id: "figures", name: "Figures" }] },
+  { id: "ms", name: "Manuscript", sub: "figures and text", sections: [{ id: "figures", name: "Figures" }, { id: "results", name: "Files" }] },
 ];
 const MODULE_SECTIONS = [
   { id: "todo", name: "To-do" },
   { id: "decisions", name: "Agreed decisions" },
+  { id: "results", name: "Results" },
   { id: "model_cards", name: "Model cards" },
   { id: "data_sources", name: "Data sources" },
 ];
@@ -469,24 +470,64 @@ window.craftgrnSeed = async (mid, sectionsMd, note) => {
   return page.markdownAll();
 };
 
-// ---------- admin: insert a block before a heading and add a change-log line (one-off content moves) ----------
-window.craftgrnInsertBefore = async (mid, sid, headingText, html, logLine, note) => {
-  if (!page || page.mid !== mid) throw new Error("open the page first");
-  const ed = page.editors[sid]; let at = -1, lastList = -1, lastListNode = null;
-  ed.state.doc.forEach((n, pos) => {
-    if (n.type.name === "heading" && n.textContent.trim() === headingText && at < 0) at = pos;
-    if (n.type.name === "bulletList") { lastList = pos; lastListNode = n; }
-  });
-  if (at < 0) throw new Error("heading not found: " + headingText);
-  if (ed.getText().includes(new DOMParser().parseFromString(html, "text/html").querySelector("h1,h2,h3")?.textContent || "\u0000")) throw new Error("already inserted");
-  ed.commands.insertContentAt(at, html);
-  if (logLine) {
-    let lp = -1, ln = null; ed.state.doc.forEach((n, pos) => { if (n.type.name === "bulletList" && pos > at) { lp = pos; ln = n; } });
-    if (ln) ed.commands.insertContentAt(lp + ln.nodeSize - 1, `<li><p>${esc(logLine)}</p></li>`);
-  }
-  await page.writeSnapshot(note);
-  return page.markdownAll()[sid];
+// ---------- scripted edits (tools/page_edit.mjs) ----------
+// Same path as a person typing: the change goes through the editor, syncs live and is kept in Version history.
+//   read                                   -> Markdown of every section
+//   replace        section md              -> section text = md
+//   append         section md              -> md added at the end of the section
+//   replace_under  section heading md [level] -> text below the heading (to the next heading of the same or higher level) = md;
+//                                             heading added at the end if missing
+//   insert_before  section heading md      -> md inserted just above the heading
+//   upsert_line    section heading key md  -> the bullet containing `key` becomes md; else md is added as a bullet under the heading
+//   check          section text [checked]  -> tick (or untick) the checklist item containing text
+window.craftgrnEdit = async (o) => {
+  if (!page) throw new Error("page not open");
+  if (o.op === "read") return page.markdownAll();
+  const ed = page.editors[o.section]; if (!ed) throw new Error("no section " + o.section + " on " + page.mid);
+  const html = o.md != null ? markdownToHtml(o.md) : "";
+  const blocks = []; ed.state.doc.forEach((n, pos) => blocks.push({ n, pos }));
+  const end = () => ed.state.doc.content.size;
+  const findHeading = (t) => blocks.find((b) => b.n.type.name === "heading" && b.n.textContent.trim() === String(t).trim());
+  const regionEnd = (h) => { const nx = blocks.find((b) => b.pos > h.pos && b.n.type.name === "heading" && b.n.attrs.level <= h.n.attrs.level); return nx ? nx.pos : end(); };
+  const lvl = Math.min(Math.max(+(o.level || 2), 1), 3);
+  const isEmptyDoc = () => ed.state.doc.childCount === 1 && ed.state.doc.firstChild.type.name === "paragraph" && !ed.state.doc.firstChild.textContent;
+  const appendAtEnd = (h) => { if (isEmptyDoc()) ed.commands.setContent(h); else ed.commands.insertContentAt(end(), h); };
+  if (o.op === "replace") ed.commands.setContent(html);
+  else if (o.op === "append") appendAtEnd(html);
+  else if (o.op === "insert_before") { const h = findHeading(o.heading); if (!h) throw new Error("heading not found: " + o.heading); ed.commands.insertContentAt(h.pos, html); }
+  else if (o.op === "replace_under") {
+    const h = findHeading(o.heading);
+    if (!h) appendAtEnd(`<h${lvl}>${esc(o.heading)}</h${lvl}>` + html);
+    else { const from = h.pos + h.n.nodeSize, to = regionEnd(h); ed.commands.insertContentAt(from === to ? from : { from, to }, html || "<p></p>"); }
+  } else if (o.op === "upsert_line") {
+    const inline = marked.parseInline(o.md || ""); let hit = null;
+    const hasKey = (n) => { if (n.textContent.includes(o.key)) return true; let f = false;
+      n.descendants((t) => { if (t.marks.some((m) => m.type.name === "link" && String(m.attrs.href || "").includes(o.key))) f = true; return !f; }); return f; };
+    ed.state.doc.descendants((n, pos) => { if (!hit && n.type.name === "listItem" && hasKey(n)) hit = { n, pos }; return !hit; });
+    if (hit) ed.commands.insertContentAt({ from: hit.pos, to: hit.pos + hit.n.nodeSize }, `<li><p>${inline}</p></li>`);
+    else {
+      const h = o.heading ? findHeading(o.heading) : null;
+      if (o.heading && !h) appendAtEnd(`<h${lvl}>${esc(o.heading)}</h${lvl}><ul><li><p>${inline}</p></li></ul>`);
+      else {
+        const to = h ? regionEnd(h) : end();
+        const last = blocks.filter((b) => b.pos < to && (!h || b.pos > h.pos)).pop();
+        if (last && last.n.type.name === "bulletList") ed.commands.insertContentAt(last.pos + last.n.nodeSize - 1, `<li><p>${inline}</p></li>`);
+        else if (!h) appendAtEnd(`<ul><li><p>${inline}</p></li></ul>`);
+        else ed.commands.insertContentAt(to, `<ul><li><p>${inline}</p></li></ul>`);
+      }
+    }
+  } else if (o.op === "check") {
+    let hit = null;
+    ed.state.doc.descendants((n, pos) => { if (!hit && n.type.name === "taskItem" && n.textContent.includes(o.text)) hit = { n, pos }; return !hit; });
+    if (!hit) throw new Error("checklist item not found: " + o.text);
+    ed.chain().command(({ tr }) => { tr.setNodeMarkup(hit.pos, null, { ...hit.n.attrs, checked: o.checked !== false }); return true; }).run();
+  } else throw new Error("unknown op " + o.op);
+  await page.writeSnapshot(o.note || "updated by script");
+  await page.flush();
+  return page.markdownAll()[o.section];
 };
+window.craftgrnOpen = (mid) => openModule(mid);
+window.craftgrnSaved = () => !!page && !page.pending && !page.outbox.length;
 
 // ---------- shell ----------
 let lastActivity = Date.now();

@@ -8,8 +8,8 @@ from pathlib import Path
 
 PROJECT = "craftgrn-setup"
 BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents/pages"
-MODULE_SECTIONS = ["todo", "decisions", "model_cards", "data_sources"]
-PAGES = {"m1": MODULE_SECTIONS, "m2": MODULE_SECTIONS, "m3": MODULE_SECTIONS, "ms": ["figures"]}  # ms = Manuscript
+MODULE_SECTIONS = ["todo", "decisions", "results", "model_cards", "data_sources"]
+PAGES = {"m1": MODULE_SECTIONS, "m2": MODULE_SECTIONS, "m3": MODULE_SECTIONS, "ms": ["figures", "results"]}  # ms = Manuscript
 out = Path(__file__).resolve().parent / "content"
 meta = {}
 for m, sections in PAGES.items():

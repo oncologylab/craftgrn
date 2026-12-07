@@ -1,2 +1,2 @@
 {"hosting": {"public": "public", "cleanUrls": true,
-  "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}]}}
+  "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "no-cache"}, {"key": "X-Robots-Tag", "value": "noindex, nofollow"}]}]}}

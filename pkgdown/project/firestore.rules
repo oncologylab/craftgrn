@@ -8,10 +8,10 @@ service cloud.firestore {
     function okModule(m) { return m in ['m1', 'm2', 'm3', 'ms']; }
     function okName(s) { return s is string && s.size() <= 60; }
     function okMd(md) {
-      return md is map && md.keys().hasOnly(['todo', 'decisions', 'model_cards', 'data_sources', 'figures'])
+      return md is map && md.keys().hasOnly(['todo', 'decisions', 'results', 'model_cards', 'data_sources', 'figures'])
         && md.get('todo', '') is string && md.get('decisions', '') is string
         && md.get('model_cards', '') is string && md.get('data_sources', '') is string
-        && md.get('figures', '') is string;
+        && md.get('figures', '') is string && md.get('results', '') is string;
     }
 
     match /pages/{m} {

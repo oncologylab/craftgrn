@@ -64,7 +64,13 @@ button.lnk:hover { background:#f3f4f6; border-color:var(--line); color:var(--ink
 .ProseMirror p { margin:7px 0; }
 .ProseMirror ul, .ProseMirror ol { padding-left:22px; }
 .ProseMirror li > p { margin:3px 0; }
-.ProseMirror a { color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(47,91,234,.3); }
+.ProseMirror a { color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(47,91,234,.3); cursor:pointer; }
+#linkbubble { position:absolute; z-index:40; display:flex; align-items:center; gap:4px; background:#fff; border:1px solid var(--line2); border-radius:10px; box-shadow:0 6px 24px rgba(20,30,60,.14); padding:5px 6px; font-size:13px; max-width:calc(100vw - 16px); }
+#linkbubble .lbopen { display:inline-flex; align-items:center; gap:5px; background:var(--accent); color:#fff; text-decoration:none; border-radius:7px; padding:4px 11px; font-weight:600; }
+#linkbubble .lbopen svg { width:14px; height:14px; }
+#linkbubble .lburl { color:var(--muted); padding:0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px; }
+#linkbubble button { border:0; background:none; color:var(--ink2); border-radius:7px; padding:4px 9px; cursor:pointer; font-size:13px; }
+#linkbubble button:hover { background:var(--bg); }
 .ProseMirror code { font-family:var(--font); background:#f3f4f6; padding:1px 5px; border-radius:4px; font-size:.92em; }
 .ProseMirror mark { background:#fff1a8; border-radius:2px; padding:0 1px; }
 .ProseMirror hr { border:0; border-top:1px solid var(--line); margin:20px 0; }

@@ -426,6 +426,34 @@ function doLink(e) {
   else e.chain().focus().extendMarkRange("link").setLink({ href: url.trim() }).run();
 }
 
+// ---------- link bubble (click a link: Open / Edit / Remove; Ctrl or Cmd + click opens it) ----------
+let linkBubble = null;
+function hideLinkBubble() { if (linkBubble) { linkBubble.remove(); linkBubble = null; } }
+function editorOf(node) { return page && Object.values(page.editors).find((ed) => ed.view.dom.contains(node)); }
+function onLinkClick(ev) {
+  if (ev.target.closest("#linkbubble")) return;
+  const a = ev.target.closest(".ProseMirror a[href]");
+  if (!a) { hideLinkBubble(); return; }
+  const href = a.getAttribute("href");
+  if (ev.ctrlKey || ev.metaKey) { ev.preventDefault(); window.open(href, "_blank", "noopener"); return; }
+  ev.preventDefault();
+  hideLinkBubble();
+  const ed = editorOf(a);
+  const b = document.createElement("div"); b.id = "linkbubble";
+  const shown = href.replace(/^https?:\/\//, "");
+  b.innerHTML = `<a class="lbopen" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${ICONS.link || ""}<span>Open</span></a>
+    <span class="lburl" title="${esc(href)}">${esc(shown.length > 60 ? shown.slice(0, 57) + "..." : shown)}</span>
+    <button class="lbedit" title="Edit link">Edit</button><button class="lbdel" title="Remove link">Remove</button>`;
+  document.body.appendChild(b); linkBubble = b;
+  const r = a.getBoundingClientRect();
+  const left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - b.offsetWidth - 8));
+  b.style.left = left + "px"; b.style.top = (r.bottom + scrollY + 6) + "px";
+  b.querySelector(".lbopen").addEventListener("click", () => setTimeout(hideLinkBubble, 0));
+  const select = () => { const pos = ed.view.posAtDOM(a, 0) + 1; ed.chain().focus().setTextSelection(pos).extendMarkRange("link").run(); };
+  b.querySelector(".lbedit").addEventListener("click", () => { hideLinkBubble(); if (ed) { select(); doLink(ed); } });
+  b.querySelector(".lbdel").addEventListener("click", () => { hideLinkBubble(); if (ed) { select(); ed.chain().focus().unsetLink().run(); } });
+}
+
 // ---------- version history ----------
 async function showHistory(sid) {
   const dlg = $("#histdlg"); const box = $("#histbody");
@@ -584,6 +612,9 @@ function start() {
     if (dom && dom.scrollIntoView) { const y = dom.getBoundingClientRect().top + scrollY - $(".top").offsetHeight - 16; scrollTo({ top: y, behavior: "smooth" }); }
   });
   $("#mebtn").addEventListener("click", () => askName(true));
+  document.addEventListener("click", onLinkClick, true);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hideLinkBubble(); });
+  addEventListener("resize", hideLinkBubble);
   $("#histclose").addEventListener("click", () => $("#histdlg").close());
   buildToolbar();
   addEventListener("online", () => page && page.status());

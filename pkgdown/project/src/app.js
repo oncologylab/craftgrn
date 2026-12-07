@@ -506,7 +506,9 @@ window.craftgrnSeed = async (mid, sectionsMd, note) => {
 //   replace_under  section heading md [level] -> text below the heading (to the next heading of the same or higher level) = md;
 //                                             heading added at the end if missing
 //   insert_before  section heading md      -> md inserted just above the heading
-//   upsert_line    section heading key md  -> the bullet containing `key` becomes md; else md is added as a bullet under the heading
+//   upsert_line    section heading key md  -> the bullet or checklist item whose own line contains `key` (text or link) gets md as
+//                                             its line (sub-items kept; '[x] ' / '[ ] ' sets a checklist tick); else md is added under
+//                                             the heading (a checklist line joins the checklist)
 //   check          section text [checked]  -> tick (or untick) the checklist item containing text
 window.craftgrnEdit = async (o) => {
   if (!page) throw new Error("page not open");
@@ -528,20 +530,33 @@ window.craftgrnEdit = async (o) => {
     if (!h) appendAtEnd(`<h${lvl}>${esc(o.heading)}</h${lvl}>` + html);
     else { const from = h.pos + h.n.nodeSize, to = regionEnd(h); ed.commands.insertContentAt(from === to ? from : { from, to }, html || "<p></p>"); }
   } else if (o.op === "upsert_line") {
-    const inline = marked.parseInline(o.md || ""); let hit = null;
+    // md may be a checklist line ("[ ] text" / "[x] text", optional leading "* "); the item keeps its type and its sub-items
+    const tm = /^\s*(?:[*+-]\s+)?\[([ xX])\]\s+/.exec(o.md || "");
+    const body = tm ? (o.md || "").slice(tm[0].length) : (o.md || "").replace(/^\s*[*+-]\s+/, "");
+    const inline = marked.parseInline(body); let hit = null;
     const hasKey = (n) => { if (n.textContent.includes(o.key)) return true; let f = false;
       n.descendants((t) => { if (t.marks.some((m) => m.type.name === "link" && String(m.attrs.href || "").includes(o.key))) f = true; return !f; }); return f; };
-    ed.state.doc.descendants((n, pos) => { if (!hit && n.type.name === "listItem" && hasKey(n)) hit = { n, pos }; return !hit; });
-    if (hit) ed.commands.insertContentAt({ from: hit.pos, to: hit.pos + hit.n.nodeSize }, `<li><p>${inline}</p></li>`);
-    else {
+    const own = (n) => n.firstChild && n.firstChild.type.name === "paragraph" ? n.firstChild : null;
+    ed.state.doc.descendants((n, pos) => {
+      if (!hit && (n.type.name === "listItem" || n.type.name === "taskItem") && own(n) && hasKey(own(n))) hit = { n, pos };
+      return !hit; });
+    if (hit) {
+      const p = own(hit.n), from = hit.pos + 1;
+      ed.commands.insertContentAt({ from, to: from + p.nodeSize }, `<p>${inline}</p>`);
+      const now = ed.state.doc.nodeAt(hit.pos);
+      if (tm && now && now.type.name === "taskItem")
+        ed.chain().command(({ tr }) => { tr.setNodeMarkup(hit.pos, null, { ...now.attrs, checked: tm[1] !== " " }); return true; }).run();
+    } else {
+      const li = tm ? `<li data-type="taskItem" data-checked="${tm[1] !== " "}"><p>${inline}</p></li>` : `<li><p>${inline}</p></li>`;
+      const listName = tm ? "taskList" : "bulletList", wrap = tm ? `<ul data-type="taskList">${li}</ul>` : `<ul>${li}</ul>`;
       const h = o.heading ? findHeading(o.heading) : null;
-      if (o.heading && !h) appendAtEnd(`<h${lvl}>${esc(o.heading)}</h${lvl}><ul><li><p>${inline}</p></li></ul>`);
+      if (o.heading && !h) appendAtEnd(`<h${lvl}>${esc(o.heading)}</h${lvl}>` + wrap);
       else {
         const to = h ? regionEnd(h) : end();
         const last = blocks.filter((b) => b.pos < to && (!h || b.pos > h.pos)).pop();
-        if (last && last.n.type.name === "bulletList") ed.commands.insertContentAt(last.pos + last.n.nodeSize - 1, `<li><p>${inline}</p></li>`);
-        else if (!h) appendAtEnd(`<ul><li><p>${inline}</p></li></ul>`);
-        else ed.commands.insertContentAt(to, `<ul><li><p>${inline}</p></li></ul>`);
+        if (last && last.n.type.name === listName) ed.commands.insertContentAt(last.pos + last.n.nodeSize - 1, li);
+        else if (!h) appendAtEnd(wrap);
+        else ed.commands.insertContentAt(to, wrap);
       }
     }
   } else if (o.op === "check") {

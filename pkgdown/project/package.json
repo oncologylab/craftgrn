@@ -1,0 +1,33 @@
+{
+ "name": "craftgrn-project-page",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build": "node build.mjs firebase_web_config.json"
+ },
+ "dependencies": {
+  "@tiptap/core": "2.27.3",
+  "@tiptap/extension-collaboration": "2.27.3",
+  "@tiptap/extension-collaboration-cursor": "2.26.2",
+  "@tiptap/extension-highlight": "2.27.3",
+  "@tiptap/extension-link": "2.27.3",
+  "@tiptap/extension-placeholder": "2.27.3",
+  "@tiptap/extension-table": "2.27.3",
+  "@tiptap/extension-table-cell": "2.27.3",
+  "@tiptap/extension-table-header": "2.27.3",
+  "@tiptap/extension-table-row": "2.27.3",
+  "@tiptap/extension-task-item": "2.27.3",
+  "@tiptap/extension-task-list": "2.27.3",
+  "@tiptap/extension-underline": "2.27.3",
+  "@tiptap/pm": "2.27.3",
+  "@tiptap/starter-kit": "2.27.3",
+  "esbuild": "0.28.2",
+  "firebase": "10.14.1",
+  "marked": "12.0.2",
+  "turndown": "7.2.5",
+  "turndown-plugin-gfm": "1.0.2",
+  "y-prosemirror": "1.3.7",
+  "y-protocols": "1.0.7",
+  "yjs": "13.6.33"
+ }
+}

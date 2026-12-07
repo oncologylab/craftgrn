@@ -1,32 +1,40 @@
 # CraftGRN project page
 
-Editable project page (to-do, agreed decisions, model cards, data sources per module) at
-<https://oncologylab.github.io/craftgrn/project/>. Anyone with the link can read and edit; no sign-in.
+Shared to-do / agreed decisions / model cards / data sources for Modules 1-3, plus the Manuscript figure plan, at
+<https://craftgrn-setup.web.app> and <https://oncologylab.github.io/craftgrn/project/> (same page).
+Anyone with the link can read and edit; no sign-in. Editing works like Google Docs: a formatting toolbar, live
+editing by several people at once (names and cursors shown), automatic saving, and Version history per section.
 
 | Path | What it is |
 |---|---|
-| `index.template.html` | The page (plain HTML + Firebase JS SDK + marked + DOMPurify from CDNs) |
-| `build_page.py` | Fills the public Firebase web config into the template -> `pkgdown/assets/project/index.html` (pkgdown copies `pkgdown/assets/` to the site root) |
+| `src/app.js`, `src/shell.js` | The whole page: layout and styles (`shell.js`), TipTap editor + Yjs shared document synced through Firestore (`app.js`) |
+| `src/index.html` | Minimal loader of `app.js` |
+| `../assets/project/index.html` | The same loader on the GitHub site; it loads `app.js` from Firebase Hosting, so it never needs a site rebuild |
+| `build.mjs`, `package.json` | Bundle into `public/` (`npm install && npm run build`) |
+| `firebase.json` | Firebase Hosting config (serves `public/`) |
 | `firebase_web_config.json` | Firebase web config of project `craftgrn-setup` (public by design; not a secret) |
 | `firestore.rules` | Database rules (deployed to the live project) |
-| `test_rules.mjs` | Rule tests for the Firestore emulator |
-| `backup.py` | Daily export of every section into `content/` (run by `.github/workflows/project-backup.yml`) |
-| `content/` | Backup copy: one Markdown file per section + `sections.json` (version, saved time, editor, note) |
+| `tests/` | Rule tests and a two-user browser test, run against the Firestore emulator |
+| `backup.py`, `content/` | Daily Markdown copy of every section (`.github/workflows/project-backup.yml`) |
 
-## How editing is protected
+## How the data are stored
 
-- Section ids are fixed (`m1`-`m3` x `todo`, `decisions`, `model_cards`, `data_sources`); other writes are refused.
-- Every save writes an immutable revision in the same batch; History in the page lists them and Restore saves an
-  old version as a new one. Revisions and sections cannot be deleted.
-- A save based on an outdated version is refused (the page warns before replacing someone else's newer text).
-- Text <= 400,000 characters per section; at most one save per section every 2 seconds.
-- Markdown is sanitised (no scripts or event handlers run).
+- `pages/{m1,m2,m3,ms}` (ms = Manuscript, one section `figures`): the page's shared document (Yjs state) + a Markdown copy of each section.
+- `pages/{m}/updates`: every edit, append-only; each open page applies them in real time.
+- `pages/{m}/versions`: saved versions (automatically every 10 minutes of editing, and before a restore); never
+  changed or deleted. Version history shows them; Restore puts an old version back as a new edit.
+- `pages/{m}/presence`: who has the page open and where their cursor is.
+- `sections`, `revisions`: the earlier Markdown page (2026-12-07), read-only.
 
-## Maintenance
+## Release a change to the page (about 10 s; both addresses show it at once)
 
-- Change the page: edit `index.template.html`, run `python -I pkgdown/project/build_page.py`, commit both files.
-- Change the rules: edit `firestore.rules`, run the emulator tests
-  (`firebase emulators:exec --only firestore --project demo-craftgrn "node test_rules.mjs"`), then deploy them
-  (Firebase console > Firestore > Rules, or the Firebase rules API).
-- Undo vandalism: open History on the section and Restore the last good version. If the database is ever lost,
-  `content/` holds the last daily copy.
+```
+cd pkgdown/project && npm install && npm run build
+firebase deploy --only hosting --project craftgrn-setup     # Firebase login or a service-account key
+```
+
+Rules: edit `firestore.rules`, run `firebase emulators:exec --only firestore "node tests/test_rules.mjs"`, then
+`firebase deploy --only firestore:rules --project craftgrn-setup`.
+
+Undo vandalism: open Version history on the section and Restore the last good version. If the database is ever
+lost, `content/` holds the last daily copy.

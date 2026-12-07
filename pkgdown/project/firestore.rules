@@ -1,55 +1,66 @@
 rules_version = '2';
-// CraftGRN project page (https://oncologylab.github.io/craftgrn/project/).
-// Anyone with the link can read and edit; no sign-in.
-// Safeguards: fixed section ids, validated fields and size, one save per section per 2 s,
-// every save must write an immutable revision in the same batch (full history, restorable),
-// optimistic versioning (a save based on an old version is rejected), nothing can be deleted.
+// CraftGRN project page (https://craftgrn-setup.web.app). Anyone with the link can read and edit; no sign-in.
+// pages/{m} (m1-m3 = modules, ms = manuscript): latest snapshot of the page's shared document (Yjs state + Markdown copy per section).
+// pages/{m}/updates: append-only live edits; pages/{m}/versions: immutable saved versions (Version history);
+// pages/{m}/presence: who is here and where their cursor is. Edits and versions can never be changed or deleted.
 service cloud.firestore {
   match /databases/{db}/documents {
-
-    function sectionIds() {
-      return ['m1__todo', 'm1__decisions', 'm1__model_cards', 'm1__data_sources',
-              'm2__todo', 'm2__decisions', 'm2__model_cards', 'm2__data_sources',
-              'm3__todo', 'm3__decisions', 'm3__model_cards', 'm3__data_sources'];
+    function okModule(m) { return m in ['m1', 'm2', 'm3', 'ms']; }
+    function okName(s) { return s is string && s.size() <= 60; }
+    function okMd(md) {
+      return md is map && md.keys().hasOnly(['todo', 'decisions', 'model_cards', 'data_sources', 'figures'])
+        && md.get('todo', '') is string && md.get('decisions', '') is string
+        && md.get('model_cards', '') is string && md.get('data_sources', '') is string
+        && md.get('figures', '') is string;
     }
 
-    function okText(d) {
-      return d.text is string && d.text.size() <= 400000
-        && d.editor is string && d.editor.size() <= 60
-        && d.note is string && d.note.size() <= 200
-        && d.version is int
-        && d.vkey is string && d.vkey.size() == 6 && int(d.vkey) == d.version
-        && d.updated == request.time;
-    }
-
-    match /sections/{id} {
+    match /pages/{m} {
       allow read: if true;
-      allow create: if id in sectionIds()
-        && request.resource.data.keys().hasOnly(['text', 'editor', 'note', 'version', 'vkey', 'updated'])
-        && okText(request.resource.data)
-        && request.resource.data.version == 1
-        && existsAfter(/databases/$(db)/documents/revisions/$(id + '__' + request.resource.data.vkey));
-      allow update: if request.resource.data.keys().hasOnly(['text', 'editor', 'note', 'version', 'vkey', 'updated'])
-        && okText(request.resource.data)
-        && request.resource.data.version == resource.data.version + 1
-        && request.time > resource.data.updated + duration.value(2, 's')
-        && existsAfter(/databases/$(db)/documents/revisions/$(id + '__' + request.resource.data.vkey));
+      allow create, update: if okModule(m)
+        && request.resource.data.keys().hasOnly(['state', 'md', 'upTo', 't', 'by', 'versionAt'])
+        && request.resource.data.state is string && request.resource.data.state.size() <= 700000
+        && okMd(request.resource.data.md)
+        && request.resource.data.upTo is timestamp
+        && request.resource.data.versionAt is timestamp
+        && request.resource.data.t == request.time
+        && okName(request.resource.data.by);
       allow delete: if false;
+
+      match /updates/{id} {
+        allow read: if true;
+        allow create: if okModule(m)
+          && request.resource.data.keys().hasOnly(['u', 't', 'by'])
+          && request.resource.data.u is string && request.resource.data.u.size() <= 700000
+          && request.resource.data.t == request.time
+          && okName(request.resource.data.by);
+        allow update, delete: if false;
+      }
+      match /versions/{id} {
+        allow read: if true;
+        allow create: if okModule(m)
+          && request.resource.data.keys().hasOnly(['state', 'md', 't', 'by', 'note'])
+          && request.resource.data.state is string && request.resource.data.state.size() <= 700000
+          && okMd(request.resource.data.md)
+          && request.resource.data.t == request.time
+          && okName(request.resource.data.by)
+          && request.resource.data.note is string && request.resource.data.note.size() <= 200;
+        allow update, delete: if false;
+      }
+      match /presence/{cid} {
+        allow read: if true;
+        allow create, update: if okModule(m)
+          && request.resource.data.keys().hasOnly(['aw', 'name', 't'])
+          && request.resource.data.aw is string && request.resource.data.aw.size() <= 8000
+          && okName(request.resource.data.name)
+          && request.resource.data.t == request.time;
+        allow delete: if true;
+      }
     }
 
-    match /revisions/{rid} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['section', 'text', 'editor', 'note', 'version', 'vkey', 'updated'])
-        && request.resource.data.section in sectionIds()
-        && okText(request.resource.data)
-        && rid == request.resource.data.section + '__' + request.resource.data.vkey
-        && getAfter(/databases/$(db)/documents/sections/$(request.resource.data.section)).data.version == request.resource.data.version
-        && getAfter(/databases/$(db)/documents/sections/$(request.resource.data.section)).data.text == request.resource.data.text;
-      allow update, delete: if false;
-    }
+    // Previous Markdown page (2026-12-07): kept read-only for reference.
+    match /sections/{id} { allow read: if true; allow write: if false; }
+    match /revisions/{id} { allow read: if true; allow write: if false; }
 
-    match /{other=**} {
-      allow read, write: if false;
-    }
+    match /{other=**} { allow read, write: if false; }
   }
 }

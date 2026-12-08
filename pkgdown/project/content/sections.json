@@ -1,50 +1,70 @@
 {
  "m1__data_sources": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:07.621Z",
-  "version": 1
+  "editor": "Module 1 update",
+  "saved": "2026-12-08T04:55:23.984Z"
  },
  "m1__decisions": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:07.226Z",
-  "version": 1
+  "editor": "Module 1 update",
+  "saved": "2026-12-08T04:55:23.984Z"
  },
  "m1__model_cards": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:07.417Z",
-  "version": 1
+  "editor": "Module 1 update",
+  "saved": "2026-12-08T04:55:23.984Z"
+ },
+ "m1__results": {
+  "editor": "Module 1 update",
+  "saved": "2026-12-08T04:55:23.984Z"
  },
  "m1__todo": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:07.077Z",
-  "version": 1
+  "editor": "Module 1 update",
+  "saved": "2026-12-08T04:55:23.984Z"
  },
  "m2__data_sources": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:08.170Z",
-  "version": 1
+  "editor": "Module 2 update",
+  "saved": "2026-12-07T23:25:37.716Z"
  },
  "m2__decisions": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:07.887Z",
-  "version": 1
+  "editor": "Module 2 update",
+  "saved": "2026-12-07T23:25:37.716Z"
  },
  "m2__model_cards": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:08.015Z",
-  "version": 1
+  "editor": "Module 2 update",
+  "saved": "2026-12-07T23:25:37.716Z"
+ },
+ "m2__results": {
+  "editor": "Module 2 update",
+  "saved": "2026-12-07T23:25:37.716Z"
  },
  "m2__todo": {
-  "editor": "Slack canvas",
-  "note": "copied from the Slack canvas on 2026-12-07",
-  "saved": "2026-12-07T17:22:07.756Z",
-  "version": 1
+  "editor": "Module 2 update",
+  "saved": "2026-12-07T23:25:37.716Z"
+ },
+ "m3__data_sources": {
+  "editor": "Module 3 update",
+  "saved": "2026-12-07T21:08:47.538Z"
+ },
+ "m3__decisions": {
+  "editor": "Module 3 update",
+  "saved": "2026-12-07T21:08:47.538Z"
+ },
+ "m3__model_cards": {
+  "editor": "Module 3 update",
+  "saved": "2026-12-07T21:08:47.538Z"
+ },
+ "m3__results": {
+  "editor": "Module 3 update",
+  "saved": "2026-12-07T21:08:47.538Z"
+ },
+ "m3__todo": {
+  "editor": "Module 3 update",
+  "saved": "2026-12-07T21:08:47.538Z"
+ },
+ "ms__figures": {
+  "editor": "Project page",
+  "saved": "2026-12-07T20:12:15.728Z"
+ },
+ "ms__results": {
+  "editor": "Project page",
+  "saved": "2026-12-07T20:12:15.728Z"
  }
 }

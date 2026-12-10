@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+python/dist/
+python/build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# R
+R/inst/shared/
+.Rproj.user/
+.Rhistory
+.RData
+*.Rcheck/
+craftgrn_*.tar.gz
+R/src/*.o
+R/src/*.so
+R/src/*.dll
+# local
+AGENTS.md
+dev-plan.MD

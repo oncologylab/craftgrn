@@ -1,0 +1,195 @@
+# Shipped model registry, model download / cache, model bundles (model.json card + LightGBM text models).
+
+.model_url <- "https://example.invalid/craftgrn-models/v0.2.0"  # placeholder until the bundle is hosted
+.input_keys <- c("ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac")
+.kinds <- c(model = "per-TF model", fallback_motif_x_signal = "fallback: untrained motif x signal",
+            fallback_motif = "fallback: motif alone (no model)")
+
+.cache_dir <- function(path = NULL) {
+  if (!is.null(path)) return(path)
+  env <- Sys.getenv("CRAFTGRN_CACHE")
+  if (nzchar(env)) return(env)
+  tools::R_user_dir("craftgrn", "cache")
+}
+
+# binding_call cutoffs per target precision (held-out LOCO scores of the line's training rows; NA = not calibrated)
+.cutoff_cols <- c("0.5" = "cutoff_p50", "0.6" = "cutoff_p60", "0.7" = "cutoff_p70")
+
+.cutoff_col <- function(target_precision) {
+  if (!is.numeric(target_precision) || length(target_precision) != 1L ||
+      !any(abs(target_precision - as.numeric(names(.cutoff_cols))) < 1e-9))
+    stop("target_precision must be one of 0.5, 0.6, 0.7", call. = FALSE)
+  unname(.cutoff_cols[abs(target_precision - as.numeric(names(.cutoff_cols))) < 1e-9])
+}
+
+.reg_env <- new.env(parent = emptyenv())
+
+.registry <- function(genome) {
+  .check_genome(genome)
+  if (is.null(.reg_env[[genome]])) {
+    r <- utils::read.delim(.shared("models", paste0("registry_", genome, ".tsv")), colClasses = "character",
+                           na.strings = character(), quote = "", comment.char = "")
+    r$bytes <- as.numeric(r$bytes)
+    r$prior_experiments <- as.numeric(r$prior_experiments)
+    for (c in .cutoff_cols) r[[c]] <- suppressWarnings(as.numeric(r[[c]]))
+    .reg_env[[genome]] <- r
+  }
+  .reg_env[[genome]]
+}
+
+#' List the shipped per-TF models and fallbacks
+#'
+#' @param genome `"hg38"` or `"mm10"`.
+#' @param input Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`.
+#' @return A data frame with one row per TF and input: model kind, training data tier, scoring, features, the motif
+#'   matrices scored per input part (`motif_A` for ATAC / DNase, `motif_K` for H3K27ac; `"HOCOMOCO:<id>"`,
+#'   `"JASPAR:<id>+<id>"` or `"de novo"`), `motif_flags` (models whose training tables were scored with more than one
+#'   matrix set), the `binding_call` cutoffs for target precision 0.5 / 0.6 / 0.7 (`cutoff_p50`, `cutoff_p60`,
+#'   `cutoff_p70`; `NA` = no calibrated cutoff, `cutoff_note` says why) and download size in bytes.
+#' @examples
+#' head(list_models("hg38", "ATAC"))
+#' @export
+list_models <- function(genome, input = NULL) {
+  r <- .registry(genome)
+  if (!is.null(input)) {
+    if (!input %in% .input_keys) stop("input must be one of ", paste(.input_keys, collapse = ", "), call. = FALSE)
+    r <- r[r$input == input, , drop = FALSE]
+  }
+  out <- r[c("tf", "input", "kind", "tier", "scoring", "features", "motif_A", "motif_K", "motif_flags",
+              unname(.cutoff_cols), "cutoff_note", "bytes")]
+  out$kind <- unname(.kinds[out$kind])
+  rownames(out) <- NULL
+  out
+}
+
+.archive_dir <- function(archive) sub("\\.tar\\.gz$", "", archive)
+
+.sha256 <- function(path) digest::digest(file = path, algo = "sha256")
+
+.unpack <- function(tgz, entry, cache) {
+  got <- .sha256(tgz)
+  if (!identical(got, entry$sha256))
+    stop("checksum mismatch for ", entry$archive, ": expected ", entry$sha256, ", got ", got, call. = FALSE)
+  d <- file.path(cache, "models", .archive_dir(entry$archive))
+  dir.create(dirname(d), recursive = TRUE, showWarnings = FALSE)
+  files <- utils::untar(tgz, list = TRUE)
+  if (any(startsWith(files, "/") | grepl("(^|/)\\.\\.(/|$)", files))) stop("unsafe path in ", tgz, call. = FALSE)
+  utils::untar(tgz, exdir = dirname(d))
+  d
+}
+
+# Folder of one model: a local bundle (`model_dir` / CRAFTGRN_MODEL_DIR) or the cache, downloading when absent.
+.fetch_model <- function(entry, cache = NULL, model_dir = NULL) {
+  local <- if (!is.null(model_dir)) model_dir else Sys.getenv("CRAFTGRN_MODEL_DIR")
+  if (nzchar(local)) {
+    d <- file.path(local, .archive_dir(entry$archive))
+    if (file.exists(file.path(d, "model.json"))) return(d)
+    tgz <- file.path(local, entry$archive)
+    if (!file.exists(tgz)) stop("model ", entry$archive, " not found under ", local, call. = FALSE)
+    return(.unpack(tgz, entry, .cache_dir(cache)))
+  }
+  c <- .cache_dir(cache)
+  d <- file.path(c, "models", .archive_dir(entry$archive))
+  if (file.exists(file.path(d, "model.json"))) return(d)
+  base <- Sys.getenv("CRAFTGRN_MODEL_URL", .model_url)
+  if (grepl("example.invalid", base, fixed = TRUE))
+    stop("the CraftGRN model bundle has no download location yet: set CRAFTGRN_MODEL_URL, or CRAFTGRN_MODEL_DIR ",
+         "to a local copy of the bundle", call. = FALSE)
+  dir.create(c, recursive = TRUE, showWarnings = FALSE)
+  tmp <- tempfile(fileext = ".tar.gz", tmpdir = c)
+  on.exit(unlink(tmp))
+  utils::download.file(paste0(base, "/", entry$archive), tmp, mode = "wb", quiet = TRUE)
+  .unpack(tmp, entry, c)
+}
+
+#' Download shipped models into the cache
+#'
+#' Downloads and verifies (SHA-256) the model archives of the selected TFs. Set the environment variable
+#' `CRAFTGRN_MODEL_DIR` to use a local copy of the model bundle instead.
+#'
+#' @inheritParams list_models
+#' @param tfs Optional character vector of TF symbols (default: all).
+#' @param cache Cache folder (default `tools::R_user_dir("craftgrn", "cache")` or `CRAFTGRN_CACHE`).
+#' @return The registry rows fetched (invisibly).
+#' @export
+download_models <- function(genome, tfs = NULL, input = NULL, cache = NULL) {
+  r <- .registry(genome)
+  r <- r[r$kind == "model", , drop = FALSE]
+  if (!is.null(tfs)) r <- r[toupper(r$tf) %in% toupper(tfs), , drop = FALSE]
+  if (!is.null(input)) r <- r[r$input == input, , drop = FALSE]
+  for (i in seq_len(nrow(r))) .fetch_model(r[i, ], cache)
+  invisible(r)
+}
+
+.new_model <- function(card, start_model, prior_model = NULL, prior_table = NULL, motif = NULL, parts = NULL) {
+  structure(list(card = card, start_model = start_model, prior_model = prior_model, prior_table = prior_table,
+                 motif = motif, parts = parts), class = "craftgrn_tfbs_model")
+}
+
+#' @export
+print.craftgrn_tfbs_model <- function(x, ...) {
+  c <- x$card
+  cat(sprintf("CraftGRN TFBS model: %s (%s), input %s, features %s, scoring %s, source %s\n", c$tf, c$genome,
+              c$input, paste(unlist(c$features), collapse = " + "), c$scoring,
+              if (is.null(c$source)) "shipped" else c$source))
+  invisible(x)
+}
+
+.read_text <- function(path) readChar(path, file.size(path), useBytes = TRUE)
+
+#' Read or write a TFBS model bundle
+#'
+#' A model bundle is a folder with `model.json` (model card), `start_model.txt` (LightGBM text model) and, where
+#' used, `prior_model.txt`, `prior_table.tsv.gz` and a motif file. `load_model()` refuses a genome or input that
+#' does not match the card.
+#'
+#' @param path Model folder.
+#' @param genome,input Optional expected genome and input.
+#' @return `load_model()`: a `craftgrn_tfbs_model`; `save_model()`: the folder path (invisibly).
+#' @export
+load_model <- function(path, genome = NULL, input = NULL) {
+  card <- jsonlite::read_json(file.path(path, "model.json"))
+  if (!is.null(genome) && card$genome != genome)
+    stop("model ", path, " is for ", card$genome, ", not ", genome, call. = FALSE)
+  if (!is.null(input) && gsub(" + ", "+", card$input, fixed = TRUE) != input)
+    stop("model ", path, " takes input ", card$input, ", not ", input, call. = FALSE)
+  card$features <- as.character(unlist(card$features))
+  card$prior_features <- as.character(unlist(card$prior_features))
+  f <- function(x) file.path(path, x)
+  pt <- if (file.exists(f("prior_table.tsv.gz"))) {
+    t <- utils::read.delim(gzfile(f("prior_table.tsv.gz")), colClasses = "numeric")
+    t[c("bin", "n_experiments")]
+  }
+  motif <- NULL
+  for (nm in c("motif.jaspar", "denovo_motif.jaspar"))
+    if (file.exists(f(nm))) motif <- lapply(.read_jaspar(readLines(f(nm))), function(m) m[c("id", "counts")])
+  prior <- if (file.exists(f("prior_model.txt"))) .read_text(f("prior_model.txt"))
+  parts <- if (identical(card$scoring, "combine")) list(load_model(f("local")), load_model(f("shipped")))
+  .new_model(card, .read_text(f("start_model.txt")), prior, pt, motif, parts)
+}
+
+#' @rdname load_model
+#' @param model A `craftgrn_tfbs_model`.
+#' @export
+save_model <- function(model, path) {
+  dir.create(path, recursive = TRUE, showWarnings = FALSE)
+  if (!is.null(model$parts)) {
+    save_model(model$parts[[1L]], file.path(path, "local"))
+    save_model(model$parts[[2L]], file.path(path, "shipped"))
+  }
+  card <- model$card
+  card$features <- I(card$features)
+  card$prior_features <- I(card$prior_features)
+  jsonlite::write_json(card, file.path(path, "model.json"), auto_unbox = TRUE, pretty = TRUE, digits = NA,
+                       null = "null", na = "null")
+  writeChar(model$start_model, file.path(path, "start_model.txt"), eos = NULL, useBytes = TRUE)
+  if (!is.null(model$prior_model)) writeChar(model$prior_model, file.path(path, "prior_model.txt"), eos = NULL)
+  if (!is.null(model$prior_table)) {
+    con <- gzfile(file.path(path, "prior_table.tsv.gz"), "w")
+    utils::write.table(format(model$prior_table, scientific = FALSE, trim = TRUE), con, sep = "\t",
+                       quote = FALSE, row.names = FALSE)
+    close(con)
+  }
+  if (!is.null(model$motif)) writeLines(.write_jaspar(model$motif, card$tf), file.path(path, "motif.jaspar"))
+  invisible(path)
+}

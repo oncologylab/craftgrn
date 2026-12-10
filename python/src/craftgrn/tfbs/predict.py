@@ -1,0 +1,223 @@
+"""predict_tfbs(): score every region of every input sample for the requested TFs with the shipped (or given) models."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Sequence
+from typing import Any
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+
+from craftgrn.core.genome import Fasta
+from craftgrn.core.object import CraftGRN
+from craftgrn.tfbs.features import DENOVO_KEY, MotifSpec, SampleRegions, feature_matrix, pct, sample_regions
+from craftgrn.tfbs.motifs import motif_library
+from craftgrn.tfbs.registry import TFBSModel, cutoff_column, fetch_model, load_model, registry
+
+OUT_COLUMNS = ["sample_id", "tf", "chrom", "start", "end", "binding_score", "binding_call", "model", "input"]
+
+
+def _booster(text: str) -> lgb.Booster:
+    return lgb.Booster(model_str=text)
+
+
+def motif_spec(m: TFBSModel) -> tuple[MotifSpec | None, str]:
+    """Motif matrices a model scores with, and their cache key.
+
+    A model archive may carry its own matrices (motif.jaspar / denovo_motif.jaspar). When its card names matrices
+    per part (`motif_parts`, e.g. {'K': ['MA0466.4']} for an H3K27ac model trained on JASPAR 2024 scores), each
+    part of the sample is scanned with those; parts it does not name use the built-in library matrices."""
+    if m.parts is not None:
+        return None, ""
+    tf, genome = m.card["tf"], m.card["genome"]
+    need = {"f_pwm", "f_dn"} & set(m.features + m.card.get("prior_features", []))
+    if not need:
+        return None, ""
+    lib = motif_library(genome).get(tf)
+    named: list[tuple[str, list[tuple[str, np.ndarray]]]] = []
+    if m.motif is not None and m.card.get("motif_parts"):
+        own = dict(m.motif)
+        named = [(u, [(i, own[i]) for i in ids]) for u, ids in sorted(m.card["motif_parts"].items())]
+        if lib is not None:
+            named.append(("*", lib))
+        elif not any(u == "*" for u, _ in named):
+            named.append(("*", named[0][1]))
+    elif m.motif is not None:
+        named = [("*", list(m.motif))]
+    elif lib is not None:
+        named = [("*", lib)]
+    else:
+        raise ValueError(f"no built-in motif for {tf} ({genome})")
+    key = tf + "|" + ";".join(f"{u}={','.join(i for i, _ in mats)}" for u, mats in named)
+    if "f_dn" in need:
+        key += DENOVO_KEY
+    return {u: [c for _, c in mats] for u, mats in named}, key
+
+
+def _specs(m: TFBSModel, genome: str) -> list[tuple[MotifSpec | None, str]]:
+    """Motif specs of a model and of the parts of a combined model."""
+    if m.parts is not None:
+        return [x for p in m.parts for x in _specs(p, genome)]
+    return [motif_spec(m)]
+
+
+def score_model(m: TFBSModel, sr: SampleRegions, served_as: str = "native", threads: int = 1) -> np.ndarray:
+    """Score one model on one sample's regions (start model, TF prior model, or their 50 / 50 percentile blend)."""
+    if m.parts is not None:
+        loc, shp = m.parts
+        return 0.5 * pct(score_model(loc, sr, served_as, threads)) + 0.5 * pct(score_model(shp, sr, served_as, threads))
+    motif, mkey = motif_spec(m)
+    start = _booster(m.start_model).predict(
+        feature_matrix(sr, m.features, motif, mkey, served_as=served_as), num_threads=threads
+    )
+    scoring = m.card.get("scoring", "model")
+    if scoring == "model":
+        return np.asarray(start, np.float64)
+    assert m.prior_model is not None and m.prior_table is not None
+    prior = sr.prior(m.prior_table, int(m.card["prior_experiments"]))
+    pv = _booster(m.prior_model).predict(
+        feature_matrix(sr, m.card["prior_features"], motif, mkey, prior, served_as=served_as), num_threads=threads
+    )
+    if scoring == "prior":
+        return np.asarray(pv, np.float64)
+    return 0.5 * pct(np.asarray(start, np.float64)) + 0.5 * pct(np.asarray(pv, np.float64))
+
+
+def fallback_spec(tf: str, genome: str) -> tuple[MotifSpec, str]:
+    mats = motif_library(genome)[tf]
+    return {"*": [c for _, c in mats]}, tf + "|*=" + ",".join(i for i, _ in mats)
+
+
+def score_fallback(kind: str, sr: SampleRegions, tf: str, genome: str) -> np.ndarray:
+    spec, key = fallback_spec(tf, genome)
+    m = pct(np.nan_to_num(sr.motif_max(key, spec), nan=-np.inf))
+    if kind == "fallback_motif":
+        return m
+    sig = sr.atac if sr.atac is not None else sr.k27
+    assert sig is not None
+    return m * pct(sig)
+
+
+def resolve(genome: str, tf: str, input: str) -> tuple[pd.Series, str] | None:
+    """Registry line serving `tf` for `input`, and how ('native', 'partial' or 'subset').
+
+    Order: the TF's best model (a16 pick) given `input` when the cross-input test chose it for that input
+    (serve_given_<input> = 'b'), else the line trained on `input`, else a subset input (DNase -> ATAC;
+    ATAC+H3K27ac -> ATAC, then H3K27ac).
+    """
+    r = registry(genome)
+    t = r[r.tf.str.upper() == tf.upper()]
+    if input in ("ATAC", "H3K27ac"):
+        b = t[(t.a16_tf_pick == "yes") & (t[f"serve_given_{input}"] == "b") & (t.input != input)]
+        if len(b):
+            return b.iloc[0], "partial"
+    hit = t[t.input == input]
+    if len(hit):
+        return hit.iloc[0], "native"
+    for alt in {"DNase": ["ATAC"], "ATAC+H3K27ac": ["ATAC", "H3K27ac"]}.get(input, []):
+        hit = t[t.input == alt]
+        if len(hit):
+            return hit.iloc[0], "subset"
+    return None
+
+
+def predict_tfbs(
+    obj: CraftGRN,
+    tfs: Sequence[str] | None = None,
+    samples: Sequence[str] | None = None,
+    models: dict[str, TFBSModel] | None = None,
+    fasta: str | None = None,
+    cache: str | os.PathLike[str] | None = None,
+    model_dir: str | os.PathLike[str] | None = None,
+    threads: int = 1,
+    target_precision: float = 0.6,
+    verbose: bool = True,
+) -> CraftGRN:
+    """Predict TF binding in every region of every input sample.
+
+    tfs: TF symbols (default: all with a shipped model or fallback for the sample's input). models: local
+    models (TF -> TFBSModel from train_tfbs_model / combine_with_pretrained) used instead of shipped ones.
+    Adds obj.tfbs (sample_id, tf, chrom, start, end, binding_score, binding_call, model, input) and writes it.
+    binding_score ranks regions within a sample (not a probability). binding_call is 'bound' where binding_score >=
+    the line's cutoff for target_precision (0.5, 0.6 or 0.7): the lowest score whose precision reached that value on
+    held-out (leave-one-cell-type-out) scores of the model's training rows. The realised precision depends on the share
+    of bound regions in the user's peaks.
+    binding_call is NA where the line has no calibrated cutoff (see list_models()).
+    """
+    ccol = cutoff_column(target_precision)
+    md, g = obj.metadata, obj.genome
+    fa = fasta or obj.fasta
+    fa_obj = Fasta(fa) if fa else None
+    ins = md[md.assay.isin(("ATAC", "DNase", "H3K27ac")) & (md.role == "input")]
+    sids = list(dict.fromkeys(ins.sample_id)) if samples is None else list(samples)
+    if not sids:
+        raise ValueError("no input samples (ATAC / DNase / H3K27ac peak files with role 'input')")
+    models = {k.upper(): v for k, v in (models or {}).items()}
+    out = []
+    loaded: dict[str, TFBSModel] = {}
+    for sid in sids:
+        sr = sample_regions(md, sid, g, fa_obj)
+        reg = registry(g)
+        want = list(tfs) if tfs is not None else sorted(set(reg[reg.input == sr.input].tf) | set(models))
+        jobs: list[tuple[str, Any, str, str, float]] = []  # (tf, model or fallback line, how, label, cutoff)
+        for tf in want:
+            local = models.get(tf.upper())
+            if local is not None:
+                if local.card["genome"] != g:
+                    raise ValueError(f"model for {tf} is for {local.card['genome']}, object is {g}")
+                need = {"f_atac", "f_k27"} & set(local.features)
+                have = {f for f, v in (("f_atac", sr.atac), ("f_k27", sr.k27)) if v is not None}
+                jobs.append(
+                    (
+                        tf,
+                        local,
+                        "native" if need <= have else "partial",
+                        "local model",
+                        float(local.card.get(ccol, np.nan)),
+                    )
+                )
+                continue
+            hit = resolve(g, tf, sr.input)
+            if hit is None:
+                if verbose:
+                    print(f"[craftgrn] {sid}: no model or fallback for {tf} with input {sr.input}; skipped")
+                continue
+            e, how = hit
+            if e.kind != "model":
+                jobs.append((tf, e, "fallback", e.kind.replace("_", " "), float(e[ccol])))
+                continue
+            if e.archive not in loaded:
+                loaded[e.archive] = load_model(fetch_model(e, cache, model_dir), genome=g)
+            note = ", partial input; cutoff from native input)" if how == "partial" else ")"
+            label = f"{e.input} model (tier {e.tier}{note}"
+            jobs.append((tf, loaded[e.archive], "partial" if how == "partial" else "native", label, float(e[ccol])))
+        # one threaded motif scan per sample for every TF (the region sequences are read once)
+        req: dict[str, MotifSpec] = {}
+        for _, mo, how, _, _ in jobs:
+            for spec, key in _specs(mo, g) if how != "fallback" else [fallback_spec(mo.tf, g)]:
+                if spec is not None:
+                    req[key] = spec
+        if req:
+            sr.prefetch(req, threads)
+        for tf, mo, how, label, cut in jobs:
+            s = score_fallback(mo.kind, sr, mo.tf, g) if how == "fallback" else score_model(mo, sr, how, threads)
+            call = None if np.isnan(cut) else np.where(s >= cut, "bound", "unbound")
+            out.append(_frame(sid, tf, sr, s, call, label))
+        if verbose:
+            print(f"[craftgrn] {sid}: {len(sr)} regions ({sr.input}), {len(want)} TF(s) requested")
+    obj.tfbs = pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=OUT_COLUMNS)
+    obj.save()
+    return obj
+
+
+def _frame(sid: str, tf: str, sr: SampleRegions, s: np.ndarray, call: np.ndarray | None, label: str) -> pd.DataFrame:
+    d = sr.regions[["chrom", "start", "end"]].copy()
+    d.insert(0, "tf", tf)
+    d.insert(0, "sample_id", sid)
+    d["binding_score"] = s
+    d["binding_call"] = pd.Series(call if call is not None else [pd.NA] * len(d), dtype="string").to_numpy()
+    d["model"] = label
+    d["input"] = sr.input
+    return d

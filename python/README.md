@@ -1,0 +1,35 @@
+# craftgrn (Python)
+
+CraftGRN Module 1 (CraftTFBS): per-TF binding-site prediction from ATAC / DNase / H3K27ac peaks and DNA sequence.
+The R package `craftgrn` has the same functions, object and outputs.
+
+## Install
+
+    pip install craftgrn
+
+## Use
+
+One metadata table describes every file (one row per file):
+`sample_id, condition, cell_type, replicate, genome, assay, tf, file_type, path, role`.
+
+```python
+import craftgrn as cg
+
+obj = cg.create_craftgrn_object("metadata.tsv", "my_project")
+obj = cg.predict_tfbs(obj, tfs=["CTCF", "FOXA1"])
+cg.export_tfbs(obj, "my_project/bed")
+```
+
+Command line:
+
+    craftgrn init --metadata metadata.tsv --output my_project
+    craftgrn tfbs predict --project my_project --tfs CTCF,FOXA1
+
+Shipped models are downloaded on first use into a cache (`CRAFTGRN_CACHE`), checked against their SHA-256,
+and can be read from a local copy instead (`CRAFTGRN_MODEL_DIR`). With your own TF ChIP
+(`role = training_label`), `train_tfbs_model()` trains a local per-TF model and
+`combine_with_pretrained()` blends it with the shipped one.
+
+`binding_score` ranks regions within a sample; `binding_call` is empty until calibrated cutoffs ship.
+
+License: GPL-3.0-or-later.

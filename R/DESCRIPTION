@@ -1,0 +1,31 @@
+Package: craftgrn
+Type: Package
+Title: Predict Transcription Factor Binding Sites from Chromatin Data
+Version: 0.2.0
+Authors@R:
+    person("Yaoxiang", "Li", role = c("aut", "cre"), email = "liyaoxiang@outlook.com")
+Description: Predicts transcription factor binding sites from ATAC-seq, DNase-seq
+    and H3K27ac peaks with pre-trained per-transcription-factor gradient boosting
+    models (CraftTFBS, module 1 of CraftGRN). All analyses start from one metadata
+    table with one row per file. Local models can be trained from ChIP-seq,
+    CUT&Tag or CUT&RUN peaks, blended with the pre-trained models and evaluated
+    with an openness-matched metric. Identical results to the 'craftgrn' Python
+    package.
+License: GPL-3
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    digest (>= 0.6.24),
+    jsonlite,
+    lightgbm (>= 4.3.0),
+    Rcpp,
+    stats,
+    tools,
+    utils
+LinkingTo: Rcpp
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3
+URL: https://github.com/oncologylab/craftgrn
+BugReports: https://github.com/oncologylab/craftgrn/issues

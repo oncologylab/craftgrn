@@ -1,0 +1,6 @@
+sample_id	condition	cell_type	replicate	genome	assay	tf	file_type	path	role
+A	control	cellA	1	hg38	ATAC		narrowPeak	cellA_atac.narrowPeak	input
+B	control	cellB	1	hg38	ATAC		narrowPeak	cellB_atac.narrowPeak	input
+B	control	cellB	1	hg38	H3K27ac		bed	cellB_h3k27ac.bed	input
+A	control	cellA	1	hg38	TF_ChIP	CTCF	narrowPeak	cellA_ctcf_chip.narrowPeak	evaluation
+B	control	cellB	1	hg38	TF_ChIP	CTCF	narrowPeak	cellB_ctcf_chip.narrowPeak	evaluation

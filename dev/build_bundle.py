@@ -1,0 +1,353 @@
+"""Build the CraftGRN Module 1 model bundle and registry from the episcope model store (maintainer tool, not shipped).
+
+Writes
+  <out>/<genome>/<set>/<TF>/  model files (start_model.txt [+ prior_model.txt, prior_table.tsv.gz], denovo_motif.txt)
+  <out>/<genome>/<set>/<TF>.tar.gz   one archive per model (the download unit)
+  shared/models/registry_<genome>.tsv  one line per served (TF, input): model archive, sha256, features, scoring, tier
+  shared/motifs/<genome>.jaspar   motif counts of every TF the registry needs (HOCOMOCO v13 primary, else all JASPAR2024)
+
+Usage: python dev/build_bundle.py --out DIR [--genomes hg38,mm10] [--tfs CTCF,FOXA1]
+Needs the episcope benchmark scripts (motif resolution: motif_maps in 01_tfbs_step1p_pool.py) and pysam on PYTHONPATH.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import re
+import sys
+import tarfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+EPI = Path("/data/homes/yl814/package/episcope/dev/benchmark")
+STORE = Path("/data/homes/yl814/episcope_test/tfbs_chip_catalogue/models")
+REPO = Path(__file__).resolve().parents[1]
+H13 = Path("/data/homes/yl814/genome/H13CORE_jaspar_format.txt")
+JPFM = Path("/data/homes/yl814/genome/JASPAR2024_CORE_vertebrates_non-redundant_pfms_jaspar.txt")
+INPUTS = {"ATAC": "ATAC", "H3K27ac": "H3K27ac", "ATAC + H3K27ac": "ATAC+H3K27ac", "DNase": "DNase"}
+CUTOFF_COLUMNS = ("cutoff_p50", "cutoff_p60", "cutoff_p70")
+INPUT_UNITS = {"ATAC": "A", "DNase": "A", "H3K27ac": "K", "ATAC+H3K27ac": "AK"}
+
+
+def _load(name: str, fname: str):
+    spec = importlib.util.spec_from_file_location(name, EPI / fname)
+    m = importlib.util.module_from_spec(spec)
+    sys.modules[name] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+def sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def read_h13() -> dict[str, np.ndarray]:
+    out, name, rows = {}, None, []
+    for line in open(H13):
+        line = line.strip()
+        if line.startswith(">"):
+            if name:
+                out[name] = np.array(rows, float)
+            name, rows = line[1:].split()[0], []
+        elif line:
+            rows.append([float(x) for x in line.split()])
+    if name:
+        out[name] = np.array(rows, float)
+    return out  # name -> 4 x w
+
+
+def read_jaspar(path: Path) -> dict[str, np.ndarray]:
+    out, name, rows = {}, None, []
+    for line in open(path):
+        line = line.strip()
+        if line.startswith(">"):
+            if name:
+                out[name] = np.array(rows, float)
+            name, rows = line[1:].split()[0], []
+        elif line:
+            rows.append([float(x) for x in line.split("[")[1].split("]")[0].split()])
+    if name:
+        out[name] = np.array(rows, float)
+    return out
+
+
+class Motifs:
+    """TF label -> list of (matrix id, 4 x w counts): HOCOMOCO v13 primary, else every JASPAR2024 matrix of the TF."""
+
+    def __init__(self, g: str) -> None:
+        pool = _load("pool1p", "01_tfbs_step1p_pool.py")
+        self.pr, js = pool.motif_maps(g)
+        self.h13 = read_h13()
+        pfm = read_jaspar(JPFM)
+        cmap = pd.read_csv(Path("/data/homes/yl814/package/episcope/inst/extdata/genome") / f"JASPAR2024_{g}.txt", sep="\t")
+        cmap = cmap.assign(TF=cmap.gene_symbol.str.upper().str.split("::")).explode("TF")
+        cmap["id"] = cmap.motif.str.rsplit("_", n=1).str[1]
+        ids = {tf: [i for i in x.id.unique() if i in pfm] for tf, x in cmap.groupby("TF")}
+        self.js = {lab: ids[key] for lab, key in js.items() if ids.get(key)}
+        self.pfm = pfm
+
+    def get(self, tf: str) -> tuple[str, list[tuple[str, np.ndarray]]]:
+        t = tf.upper()
+        if t in self.pr:
+            return "HOCOMOCO v13", [(self.pr[t], self.h13[self.pr[t]])]
+        if t in self.js:
+            return "JASPAR2024", [(i, self.pfm[i]) for i in self.js[t]]
+        return "", []
+
+
+def scan_choice(tables: pd.DataFrame, g: str, tf: str, unit: str, keys: list[str], model_set: str) -> tuple[str, str]:
+    """Matrix set that reproduces the stored pwm of the model's training tables for one unit (dev/motif_scan.py
+    output): the candidate matching most tables (ties: HOCOMOCO, then fewer matrices). Returns (candidate, flag)."""
+    import motif_scan
+
+    paths = set()
+    for k in keys:
+        d = motif_scan.table_dir(g, k, model_set)
+        paths.add(str(d / f"{unit}.parquet") if d is not None else "")
+    t = tables[(tables.genome == g) & (tables.tf == tf) & (tables.unit == unit) & tables.table.isin(paths)]
+    t = t.drop_duplicates("table")
+    if not len(t):
+        return "", ""
+    votes: dict[str, int] = {}
+    for m in t.match:
+        if m in ("other", "table missing", "no candidate matrix", ""):
+            continue
+        for c in m.split(";"):
+            votes[c] = votes.get(c, 0) + 1
+    if not votes:
+        return "", f"{unit}: no table reproduced ({len(t)} tables)"
+    best = sorted(votes, key=lambda c: (-votes[c], not c.startswith("HOCOMOCO"), c.count("+"), c))[0]
+    n, hit = len(t), votes[best]
+    return best, "" if hit == n else f"{unit}: {best} reproduces {hit} of {n} training tables"
+
+
+def library_cand(src: str, mats: list[tuple[str, np.ndarray]]) -> str:
+    """Motifs.get() result in the motif_used notation ('HOCOMOCO:id' or 'JASPAR:id+id')."""
+    return ("HOCOMOCO:" if src.startswith("HOCOMOCO") else "JASPAR:") + "+".join(i for i, _ in mats)
+
+
+def candidate_mats(mo: "Motifs", cand: str) -> list[tuple[str, np.ndarray]]:
+    src, ids = cand.split(":", 1)
+    if src == "HOCOMOCO":
+        return [(ids, mo.h13[ids])]
+    return [(i, mo.pfm[i]) for i in ids.split("+")]
+
+
+def manifest_row(set_dir: Path, g: str, tf: str) -> dict:
+    m = pd.read_csv(set_dir / "model_manifest.csv", keep_default_na=False)
+    m = m[(m.genome == g) & (m.tf == tf)]
+    if len(m) != 1:
+        raise ValueError(f"{set_dir.name}/{g}/{tf}: {len(m)} manifest lines")
+    return m.iloc[0].to_dict()
+
+
+FEATURE_TEXT = {"ATAC percentile + PWM max percentile (within row)": "f_atac;f_pwm",
+                "H3K27ac percentile + PWM max percentile (within row)": "f_k27;f_pwm"}
+
+
+def feats(x: str) -> list[str]:
+    return FEATURE_TEXT.get(x, x).split(";")
+
+
+def write_tsv_gz(df: pd.DataFrame, path: Path) -> None:
+    df.to_csv(path, sep="\t", index=False, compression={"method": "gzip", "mtime": 0})
+
+
+def build_model(row: pd.Series, out: Path, g: str, mo: "Motifs | None" = None,
+                scan: pd.DataFrame | None = None, extra: dict[str, str] | None = None) -> dict:
+    """extra: unit -> matrix candidate for a part the model is also served on (partial input, Step 4 option b: the
+    other input's tables were scored with the matrices of that input's own models)."""
+    mp = Path(row.model_path)
+    mp = mp if mp.is_absolute() else STORE.parent / mp
+    set_name = mp.parent.parent.name if mp.is_file() else mp.parent.parent.name
+    set_dir = STORE / set_name
+    man = manifest_row(set_dir, g, row.tf)
+    dst = out / g / set_name / row.tf
+    dst.mkdir(parents=True, exist_ok=True)
+    card: dict = dict(genome=g, tf=row.tf, input=row.input, model_set=set_name, pick=row.pick, tier=row.tier,
+                      tier_note=row.tier_note, status=row.status)
+    if mp.is_dir():  # TF prior model: start + prior model (+ blend)
+        (dst / "start_model.txt").write_bytes((mp / "start_model.txt").read_bytes())
+        (dst / "prior_model.txt").write_bytes((mp / "prior_model.txt").read_bytes())
+        write_tsv_gz(pd.read_parquet(mp / "prior_table.parquet"), dst / "prior_table.tsv.gz")
+        card.update(features=feats(man["start_model_features"]), prior_features=feats(man["prior_model_features"]),
+                    prior_experiments=int(man["prior_experiments"]),
+                    scoring="blend" if str(man.get("blend", "")).startswith("0.5 x percentile") else "prior")
+        if man.get("scoring", "") and str(man["scoring"]).startswith("blend") != (card["scoring"] == "blend"):
+            raise ValueError(f"{set_name}/{row.tf}: blend / scoring columns disagree")
+        if card["scoring"] == "blend" and "blend" not in row.status:
+            raise ValueError(f"{set_name}/{row.tf}: picks status {row.status!r} vs blend")
+        train = man.get("training_rows", "")
+    else:
+        (dst / "start_model.txt").write_bytes(mp.read_bytes())
+        card.update(features=feats(man["features"]), prior_features=[], prior_experiments=0, scoring="model")
+        train = man.get("training_rows", "")
+        dn = mp.with_name(f"{row.tf}.denovo_pfm.json")
+        if "f_dn" in card["features"]:
+            d = json.loads(dn.read_text())
+            c = np.asarray(d["pfm_counts"], float).T
+            (dst / "denovo_motif.jaspar").write_text(jaspar_text([(f"denovo_{row.tf}", row.tf, c)]))
+            card["denovo_consensus"] = d.get("consensus", "")
+    for k in ("n_training_rows", "n_rows", "n_train_rows"):
+        if man.get(k, "") != "":
+            card["n_training_rows"] = int(float(man[k]))
+            break
+    for k in ("n_cell_types", "n_cells"):
+        if man.get(k, "") != "":
+            card["n_cell_types"] = int(float(man[k]))
+            break
+    card["training_rows"] = [x for x in str(train).split(";") if x]
+    if not card["training_rows"] and (set_dir / "model_experiments.csv").exists():
+        # sets whose manifest has no training_rows column list them in model_experiments.csv (one line per row)
+        ex = pd.read_csv(set_dir / "model_experiments.csv", keep_default_na=False, usecols=["genome", "tf", "key"])
+        card["training_rows"] = list(dict.fromkeys(ex.key[(ex.genome == g) & (ex.tf == row.tf)]))
+        if card.get("n_training_rows") not in (None, len(card["training_rows"])):
+            raise ValueError(f"{set_name}/{row.tf}: {len(card['training_rows'])} experiment rows vs manifest "
+                             f"n_training_rows {card['n_training_rows']}")
+    card["test_benchmarks_in_training"] = [x for x in str(man.get("test_benchmarks_in_training", "")).split(";") if x]
+    card["flags"] = str(man.get("fx_flags", "") or "")
+    for f in card["features"] + card["prior_features"]:
+        if f not in ("f_atac", "f_k27", "f_pwm", "f_dn", "f_prior"):
+            raise ValueError(f"unknown feature {f} in {set_name}/{row.tf}")
+    if mo is not None and scan is not None and "f_pwm" in card["features"] + card["prior_features"]:
+        # serve each part with the matrices its training tables were scored with (A: ATAC / DNase, K: H3K27ac)
+        units = list(INPUT_UNITS[INPUTS[row.input]])
+        lib = mo.get(row.tf)[1]
+        lib_ids = [i for i, _ in lib]
+        parts, used, flags = {}, {}, []
+        for u in units + [u for u in (extra or {}) if u not in units]:
+            if u in units:
+                cand, flag = scan_choice(scan, g, row.tf, u, card["training_rows"], set_name)
+            else:
+                cand = (extra or {})[u]
+                flag = "" if cand else f"{u}: partial input, the TF has no native {u} model; library matrix"
+            if flag:
+                flags.append(flag)
+            if not cand:
+                continue
+            mats = candidate_mats(mo, cand)
+            card.setdefault("motif_used", {})[u] = cand
+            if [i for i, _ in mats] != lib_ids:
+                parts[u] = [i for i, _ in mats]
+                used.update(dict(mats))
+        if parts:
+            card["motif_parts"] = parts
+            (dst / "motif.jaspar").write_text(jaspar_text([(i, row.tf, c) for i, c in used.items()]))
+        if flags:
+            card["motif_flags"] = flags
+    (dst / "model.json").write_text(json.dumps(card, indent=1, sort_keys=True) + "\n")
+    tgz = dst.parent / f"{row.tf}.tar.gz"
+    with tarfile.open(tgz, "w:gz", compresslevel=9) as tf:
+        for f in sorted(dst.iterdir()):
+            ti = tf.gettarinfo(str(f), arcname=f"{row.tf}/{f.name}")
+            ti.mtime, ti.uid, ti.gid, ti.uname, ti.gname = 0, 0, 0, "", ""
+            with open(f, "rb") as fh:
+                tf.addfile(ti, fh)
+    return dict(card, archive=f"{g}/{set_name}/{row.tf}.tar.gz", sha256=sha256(tgz), bytes=tgz.stat().st_size)
+
+
+def jaspar_text(mats: list[tuple[str, str, np.ndarray]]) -> str:
+    out = []
+    for mid, tf, c in mats:
+        out.append(f">{mid}\t{tf}\n")
+        for b, r in zip("ACGT", c):
+            out.append(f"{b} [ " + " ".join(repr(float(v)) for v in r) + " ]\n")
+    return "".join(out)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--genomes", default="hg38,mm10")
+    ap.add_argument("--tfs", default="")
+    ap.add_argument("--motif-scan", default="", help="motif_scan_tables.csv from dev/motif_scan.py")
+    a = ap.parse_args()
+    scan = pd.read_csv(a.motif_scan, keep_default_na=False) if a.motif_scan else None
+    out = Path(a.out)
+    picks = pd.read_csv(STORE / "picks.csv", keep_default_na=False)
+    for g in a.genomes.split(","):
+        mo = Motifs(g)
+        p = picks[(picks.genome == g) & picks.input.isin(list(INPUTS))]
+        if a.tfs:
+            p = p[p.tf.str.upper().isin({t.upper() for t in a.tfs.split(",")})]
+        reg, motif_tfs = [], set()
+        # partial-input lines (serve_given_<input> = b) last: they reuse the other input's served matrices
+        part = (p.serve_given_ATAC.str[:2] == "b:") | (p.serve_given_H3K27ac.str[:2] == "b:")
+        p = pd.concat([p[~part], p[part]])
+        other_used: dict[tuple[str, str], str] = {}  # (tf, unit) -> matrices of the TF's native model of that unit
+        for r in p.itertuples(index=False):
+            r = pd.Series(r._asdict())
+            base = dict(genome=g, tf=r.tf, input=INPUTS[r.input], tier=r.tier, a16_tf_pick=r.a16_tf_pick,
+                        serve_given_ATAC=r.serve_given_ATAC[:1] if r.serve_given_ATAC[:2] in ("b:", "c:") else "",
+                        serve_given_H3K27ac=r.serve_given_H3K27ac[:1] if r.serve_given_H3K27ac[:2] in ("b:", "c:") else "")
+            if r.status.startswith("fallback: untrained motif x signal"):
+                kind, features = "fallback_motif_x_signal", []
+            elif r.status.startswith("fallback: motif alone"):
+                kind, features = "fallback_motif", []
+            elif r.model_path and r.status.startswith("shipped"):
+                kind = ""
+            else:
+                continue  # AlphaGenome 2 fallback (needs a key) and rows without a model are not served in v1
+            if kind:
+                src, mats = mo.get(r.tf)
+                if not mats:
+                    print(f"skip {g} {r.tf} {r.input}: no motif", file=sys.stderr)
+                    continue
+                motif_tfs.add(r.tf)
+                # the fallback scores the library matrix on the input's own part (A = ATAC / DNase, K = H3K27ac)
+                unit = "K" if r.input == "H3K27ac" else "A"
+                lib = library_cand(src, mats)
+                reg.append(dict(base, kind=kind, model_set="", features="", prior_features="", scoring="",
+                                prior_experiments=0, motif=r.tf, archive="", sha256="", bytes=0,
+                                motif_A=lib if unit == "A" else "", motif_K=lib if unit == "K" else "",
+                                motif_flags=""))
+                continue
+            extra = {u: other_used.get((r.tf, u), "") for given, u in (("H3K27ac", "K"), ("ATAC", "A"))
+                     if r[f"serve_given_{given}"][:2] == "b:" and u not in INPUT_UNITS[INPUTS[r.input]]}
+            card = build_model(r, out, g, mo, scan, extra)
+            for u, cand in card.get("motif_used", {}).items():
+                if INPUTS[r.input] == {"A": "ATAC", "K": "H3K27ac"}[u]:
+                    other_used[(r.tf, u)] = cand
+            need = "f_pwm" in card["features"] + card["prior_features"]
+            if need:
+                _, mats = mo.get(r.tf)
+                if not mats:
+                    raise ValueError(f"{g} {r.tf}: model needs a motif, none resolved")
+                motif_tfs.add(r.tf)
+            used = dict(card.get("motif_used", {}))
+            if "f_dn" in card["features"]:  # de novo matrix learned from the training ChIP, shipped in the archive
+                used["K" if r.input == "H3K27ac" else "A"] = "de novo"
+            reg.append(dict(base, kind="model", model_set=card["model_set"], features=";".join(card["features"]),
+                            prior_features=";".join(card["prior_features"]), scoring=card["scoring"],
+                            prior_experiments=card["prior_experiments"], motif=r.tf if need else
+                            ("denovo" if "f_dn" in card["features"] else ""), archive=card["archive"],
+                            sha256=card["sha256"], bytes=card["bytes"],
+                            motif_A=used.get("A", ""), motif_K=used.get("K", ""),
+                            motif_flags="; ".join(card.get("motif_flags", []))))
+        rg = pd.DataFrame(reg).sort_values(["tf", "input"], kind="stable")
+        for c in CUTOFF_COLUMNS:  # filled by dev/apply_cutoffs.py from the calibration run
+            rg[c] = np.nan
+        rg["cutoff_note"] = "not yet calibrated"
+        sh = REPO / "shared"
+        (sh / "models").mkdir(parents=True, exist_ok=True)
+        (sh / "motifs").mkdir(parents=True, exist_ok=True)
+        rg.to_csv(sh / "models" / f"registry_{g}.tsv", sep="\t", index=False)
+        mats = []
+        for tf in sorted(motif_tfs):
+            src, mm = mo.get(tf)
+            mats += [(mid, tf, c) for mid, c in mm]
+        (sh / "motifs" / f"{g}.jaspar").write_text(jaspar_text(mats))
+        print(g, "registry lines", len(rg), "models", int((rg.kind == "model").sum()), "motif TFs", len(motif_tfs),
+              "archive MB", round(rg.bytes.sum() / 1e6, 1))
+
+
+if __name__ == "__main__":
+    main()

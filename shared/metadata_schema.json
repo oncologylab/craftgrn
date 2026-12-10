@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CraftGRN metadata table",
+  "description": "One row per file. Read by create_craftgrn_object() in R and Python.",
+  "version": 1,
+  "columns": {
+    "sample_id": {"required": true, "description": "Sample the file belongs to; prediction unit of predict_tfbs()."},
+    "condition": {"required": true, "description": "Condition label (e.g. control, treated)."},
+    "cell_type": {"required": true, "description": "Cell line / cell type; evaluation holds out whole cell types."},
+    "replicate": {"required": false, "description": "Replicate label (information only)."},
+    "genome": {"required": true, "values": ["hg38", "mm10"]},
+    "assay": {"required": true, "values": ["ATAC", "DNase", "H3K27ac", "TF_ChIP", "CUT&Tag", "CUT&RUN", "RNA", "reference"]},
+    "tf": {"required": false, "description": "TF symbol; required for TF_ChIP / CUT&Tag / CUT&RUN rows."},
+    "file_type": {"required": true, "values": ["narrowPeak", "bed", "bigwig", "bam", "counts", "tpm", "h5ad", "fasta"]},
+    "path": {"required": true, "description": "Absolute, or relative to the metadata file."},
+    "role": {"required": false, "default": "input", "values": ["input", "training_label", "evaluation"]}
+  },
+  "module1": {
+    "input_assays": ["ATAC", "DNase", "H3K27ac"],
+    "label_assays": ["TF_ChIP", "CUT&Tag", "CUT&RUN"],
+    "peak_file_types": ["narrowPeak", "bed"],
+    "signal_column": {"narrowPeak": 7, "bed": 5},
+    "reference_file_types": ["fasta"]
+  }
+}

@@ -1,0 +1,31 @@
+name: check
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install -e "python[dev]" build twine
+      - run: ruff check python && ruff format --check python && mypy python/src
+      - run: pytest python/tests
+      - run: python -m build python --outdir dist && twine check dist/*
+  r:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+      - run: bash dev/sync_shared.sh
+        shell: bash
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with: {working-directory: R, extra-packages: any::rcmdcheck}
+      - uses: r-lib/actions/check-r-package@v2
+        with: {working-directory: R, args: 'c("--as-cran", "--no-manual")'}

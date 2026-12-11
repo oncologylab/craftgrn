@@ -1,6 +1,10 @@
 # Shipped model registry, model download / cache, model bundles (model.json card + LightGBM text models).
 
-.model_url <- "https://example.invalid/craftgrn-models/v0.2.0"  # placeholder until the bundle is hosted
+# Models ship as one uncompressed tar per genome holding the per-model .tar.gz archives (shared/models/bundles.tsv).
+# The Zenodo record does not exist yet, so .model_url is a placeholder; CRAFTGRN_MODEL_URL replaces it ("{file}" is
+# filled with the bundle name, otherwise "/<bundle name>" is appended); CRAFTGRN_MODEL_DIR points at a local bundle.
+.model_url <- "https://zenodo.org/records/ZENODO_RECORD_PENDING/files/{file}?download=1"
+.pending <- "ZENODO_RECORD_PENDING"
 .input_keys <- c("ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac")
 .kinds <- c(model = "per-TF model", fallback_motif_x_signal = "fallback: untrained motif x signal",
             fallback_motif = "fallback: motif alone (no model)")
@@ -74,11 +78,20 @@ list_models <- function(genome, input = NULL) {
   dir.create(dirname(d), recursive = TRUE, showWarnings = FALSE)
   files <- utils::untar(tgz, list = TRUE)
   if (any(startsWith(files, "/") | grepl("(^|/)\\.\\.(/|$)", files))) stop("unsafe path in ", tgz, call. = FALSE)
-  utils::untar(tgz, exdir = dirname(d))
+  # unpack beside the target and move the finished folder into place: an interrupted unpack leaves no partial model
+  tmp <- tempfile(tmpdir = dirname(d))
+  on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
+  utils::untar(tgz, exdir = tmp)
+  if (!file.exists(file.path(d, "model.json"))) {
+    unlink(d, recursive = TRUE)
+    if (!file.rename(file.path(tmp, basename(d)), d)) stop("could not move model into ", d, call. = FALSE)
+  }
   d
 }
 
-# Folder of one model: a local bundle (`model_dir` / CRAFTGRN_MODEL_DIR) or the cache, downloading when absent.
+# Folder of one model: a local bundle (`model_dir` / CRAFTGRN_MODEL_DIR) or the cache. Without a local bundle the
+# genome's model bundle is downloaded once (when a model of that genome is first needed), checked and kept in the
+# cache; each model is unpacked from it on first use and checked against its own SHA-256.
 .fetch_model <- function(entry, cache = NULL, model_dir = NULL) {
   local <- if (!is.null(model_dir)) model_dir else Sys.getenv("CRAFTGRN_MODEL_DIR")
   if (nzchar(local)) {
@@ -91,21 +104,62 @@ list_models <- function(genome, input = NULL) {
   c <- .cache_dir(cache)
   d <- file.path(c, "models", .archive_dir(entry$archive))
   if (file.exists(file.path(d, "model.json"))) return(d)
+  bundle <- .fetch_bundle(sub("/.*$", "", entry$archive), c)
+  tmp <- tempfile(tmpdir = c)
+  on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
+  utils::untar(bundle, files = entry$archive, exdir = tmp)
+  tgz <- file.path(tmp, entry$archive)
+  if (!file.exists(tgz)) stop("model ", entry$archive, " is missing from ", bundle, call. = FALSE)
+  .unpack(tgz, entry, c)
+}
+
+.bundles <- function() {
+  utils::read.delim(.shared("models", "bundles.tsv"), colClasses = "character", na.strings = character())
+}
+
+.bundle_url <- function(name) {
   base <- Sys.getenv("CRAFTGRN_MODEL_URL", .model_url)
-  if (grepl("example.invalid", base, fixed = TRUE))
+  if (grepl(.pending, base, fixed = TRUE))
     stop("the CraftGRN model bundle has no download location yet: set CRAFTGRN_MODEL_URL, or CRAFTGRN_MODEL_DIR ",
          "to a local copy of the bundle", call. = FALSE)
-  dir.create(c, recursive = TRUE, showWarnings = FALSE)
-  tmp <- tempfile(fileext = ".tar.gz", tmpdir = c)
-  on.exit(unlink(tmp))
-  utils::download.file(paste0(base, "/", entry$archive), tmp, mode = "wb", quiet = TRUE)
-  .unpack(tmp, entry, c)
+  if (grepl("{file}", base, fixed = TRUE)) gsub("{file}", name, base, fixed = TRUE)
+  else paste0(sub("/+$", "", base), "/", name)
+}
+
+# The genome's model bundle in the cache, verified. A failed or interrupted download leaves no file behind: it is
+# written to a .part file and renamed only after its SHA-256 matches, so a new call simply retries.
+.fetch_bundle <- function(genome, cache, src = NULL) {
+  b <- .bundles()
+  row <- b[b$genome == genome, , drop = FALSE]
+  if (!nrow(row)) stop("no model bundle is listed for genome ", genome, call. = FALSE)
+  dst <- file.path(cache, "bundles", row$file[1])
+  if (file.exists(dst)) return(dst)
+  if (is.null(src)) src <- .bundle_url(row$file[1])
+  dir.create(dirname(dst), recursive = TRUE, showWarnings = FALSE)
+  part <- paste0(dst, ".part")
+  ok <- FALSE
+  on.exit(if (!ok) unlink(part), add = TRUE)
+  old <- options(timeout = max(3600, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
+  utils::download.file(src, part, mode = "wb", quiet = TRUE)
+  got <- .sha256(part)
+  if (!identical(got, row$sha256[1]))
+    stop("checksum mismatch for model bundle ", row$file[1], " (downloaded from ", src, "): expected ",
+         row$sha256[1], ", got ", got, ". The download was deleted; run the call again to retry, or download the ",
+         "bundle yourself, unpack it and set CRAFTGRN_MODEL_DIR to that folder", call. = FALSE)
+  file.rename(part, dst)
+  ok <- TRUE
+  dst
 }
 
 #' Download shipped models into the cache
 #'
-#' Downloads and verifies (SHA-256) the model archives of the selected TFs. Set the environment variable
+#' Downloads and verifies (SHA-256) the model archives of the selected TFs. The first model of a genome downloads
+#' that genome's model bundle once (hg38 about 354 MB, mm10 about 91 MB); it is checked by SHA-256, kept in the
+#' cache, and every model is unpacked from it and checked against its own SHA-256. Set the environment variable
 #' `CRAFTGRN_MODEL_DIR` to use a local copy of the model bundle instead.
+#'
+#' The model files are licensed separately from the package code: models CC BY 4.0.
 #'
 #' @inheritParams list_models
 #' @param tfs Optional character vector of TF symbols (default: all).

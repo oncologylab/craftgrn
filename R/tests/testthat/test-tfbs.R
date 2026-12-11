@@ -47,3 +47,16 @@ test_that("a shipped model without a download location gives a clear error", {
   tf <- m$tf[m$kind == "per-TF model"][1]
   expect_error(predict_tfbs(obj, tfs = tf, samples = "A", cache = tempfile(), verbose = FALSE), "no download location")
 })
+
+test_that("a corrupted model bundle is deleted and gives an actionable error", {
+  srv <- tempfile()
+  dir.create(srv)
+  writeLines("not a bundle", file.path(srv, "b.tar"))
+  cache <- tempfile()
+  dir.create(cache)
+  local_bundles <- data.frame(file = "b.tar", genome = "gx", sha256 = strrep("0", 64), bytes = "1")
+  testthat::local_mocked_bindings(.bundles = function() local_bundles)
+  expect_error(.fetch_bundle("gx", cache, src = paste0("file://", file.path(srv, "b.tar"))),
+               "checksum mismatch for model bundle b.tar.*run the call again")
+  expect_length(list.files(cache, recursive = TRUE), 0)
+})

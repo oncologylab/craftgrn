@@ -30,6 +30,7 @@ and can be read from a local copy instead (`CRAFTGRN_MODEL_DIR`). With your own 
 (`role = training_label`), `train_tfbs_model()` trains a local per-TF model and
 `combine_with_pretrained()` blends it with the shipped one.
 
-`binding_score` ranks regions within a sample; `binding_call` is empty until calibrated cutoffs ship.
+`binding_score` ranks regions within a sample; `binding_call` (bound / unbound) uses the model's calibrated
+cutoff for `target_precision` (0.5, 0.6 default, 0.7) and is empty where a model has no calibrated cutoff.
 
-License: GPL-3.0-or-later.
+License: package code GPL-3.0-or-later; models: CC BY 4.0 (downloaded model files, separate from the code).

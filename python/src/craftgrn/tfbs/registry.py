@@ -22,8 +22,11 @@ import pandas as pd
 from craftgrn.core.genome import check_genome
 from craftgrn.core.resources import shared_path
 
-# Placeholder until the bundle is hosted (Zenodo or similar); set CRAFTGRN_MODEL_URL to use another location.
-MODEL_URL = "https://example.invalid/craftgrn-models/v0.2.0"
+# Models ship as one uncompressed tar per genome holding the per-model .tar.gz archives (shared/models/bundles.tsv).
+# The Zenodo record does not exist yet, so MODEL_URL is a placeholder. CRAFTGRN_MODEL_URL replaces it ("{file}" is
+# filled with the bundle name, otherwise "/<bundle name>" is appended); CRAFTGRN_MODEL_DIR points at a local bundle.
+MODEL_URL = "https://zenodo.org/records/ZENODO_RECORD_PENDING/files/{file}?download=1"
+_PENDING = "ZENODO_RECORD_PENDING"
 INPUT_KEYS = ("ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac")
 KINDS = {
     "model": "per-TF model",
@@ -98,7 +101,11 @@ def _model_dir(entry: pd.Series, cache: Path) -> Path:
 def fetch_model(
     entry: pd.Series, cache: str | os.PathLike[str] | None = None, model_dir: str | os.PathLike[str] | None = None
 ) -> Path:
-    """Folder of one model: a local bundle (`model_dir` / CRAFTGRN_MODEL_DIR) or the cache, downloading when absent."""
+    """Folder of one model: a local bundle (`model_dir` / CRAFTGRN_MODEL_DIR) or the cache, fetching when absent.
+
+    Without a local bundle the genome's model bundle is downloaded once, when a model of that genome is first
+    needed, checked against its SHA-256 and kept in the cache; each model is unpacked from it on first use and
+    checked against its own SHA-256."""
     local = model_dir or os.environ.get("CRAFTGRN_MODEL_DIR")
     if local:
         d = Path(local) / Path(entry.archive).with_suffix("").with_suffix("")
@@ -112,22 +119,69 @@ def fetch_model(
     d = _model_dir(entry, c)
     if (d / "model.json").exists():
         return d
-    base = os.environ.get("CRAFTGRN_MODEL_URL", MODEL_URL)
-    if "example.invalid" in base:
-        raise RuntimeError(
-            "the CraftGRN model bundle has no download location yet: set CRAFTGRN_MODEL_URL, or "
-            "CRAFTGRN_MODEL_DIR to a local copy of the bundle"
-        )
-    c.mkdir(parents=True, exist_ok=True)
-    with (
-        tempfile.NamedTemporaryFile(dir=c, suffix=".tar.gz", delete=False) as tmp,
-        urllib.request.urlopen(f"{base}/{entry.archive}", timeout=120) as resp,
-    ):
-        shutil.copyfileobj(resp, tmp)
+    bundle = fetch_bundle(entry.archive.split("/")[0], c)
+    with tempfile.NamedTemporaryFile(dir=c, suffix=".tar.gz", delete=False) as tmp, tarfile.open(bundle) as tf:
+        try:
+            fh = tf.extractfile(entry.archive)
+        except KeyError:
+            fh = None
+        if fh is None:
+            raise RuntimeError(f"model {entry.archive} is missing from {bundle}")
+        shutil.copyfileobj(fh, tmp)
     try:
         return _unpack(Path(tmp.name), entry, c)
     finally:
         Path(tmp.name).unlink(missing_ok=True)
+
+
+def bundles() -> pd.DataFrame:
+    """Model bundles of this release (one per genome): file, genome, sha256, bytes."""
+    b = pd.read_csv(shared_path("models", "bundles.tsv"), sep="\t", dtype=str, keep_default_na=False)
+    b["bytes"] = b["bytes"].astype(np.int64)
+    return b
+
+
+def bundle_url(name: str) -> str:
+    base = os.environ.get("CRAFTGRN_MODEL_URL", MODEL_URL)
+    if _PENDING in base:
+        raise RuntimeError(
+            "the CraftGRN model bundle has no download location yet: set CRAFTGRN_MODEL_URL, or "
+            "CRAFTGRN_MODEL_DIR to a local copy of the bundle"
+        )
+    return base.replace("{file}", name) if "{file}" in base else f"{base.rstrip('/')}/{name}"
+
+
+def fetch_bundle(genome: str, cache: str | os.PathLike[str] | None = None) -> Path:
+    """The genome's model bundle in the cache, verified; downloaded when absent, resuming a partial download.
+
+    A bundle that fails its SHA-256 check is deleted (never kept or unpacked) and an error says how to retry."""
+    b = bundles()
+    row = b[b.genome == genome]
+    if row.empty:
+        raise RuntimeError(f"no model bundle is listed for genome {genome}")
+    name, want = row.file.iloc[0], row.sha256.iloc[0]
+    dst = cache_dir(cache) / "bundles" / name
+    if dst.exists():
+        return dst
+    src = bundle_url(name)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    part = dst.with_name(name + ".part")
+    have = part.stat().st_size if part.exists() else 0
+    req = urllib.request.Request(src, headers={"Range": f"bytes={have}-"} if have else {})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        resumed = have > 0 and getattr(resp, "status", None) == 206
+        with open(part, "ab" if resumed else "wb") as fh:
+            shutil.copyfileobj(resp, fh, 1 << 20)
+    got = _sha256(part)
+    if got != want:
+        part.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"checksum mismatch for model bundle {name} (downloaded from {src}): expected {want}, got {got}. "
+            "The download was deleted; run the call again to retry, or download the bundle yourself, unpack it and "
+            "set CRAFTGRN_MODEL_DIR to that folder"
+        )
+    os.replace(part, dst)
+    return dst
 
 
 def _unpack(tgz: Path, entry: pd.Series, cache: Path) -> Path:
@@ -136,18 +190,25 @@ def _unpack(tgz: Path, entry: pd.Series, cache: Path) -> Path:
         raise RuntimeError(f"checksum mismatch for {entry.archive}: expected {entry.sha256}, got {got}")
     d = _model_dir(entry, cache)
     d.parent.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(tgz) as tf:
-        names = tf.getnames()
-        if any(n.startswith(("/", "..")) or "/../" in n for n in names):
+    with tarfile.open(tgz) as tf, tempfile.TemporaryDirectory(dir=d.parent) as tmp:
+        if any(n.startswith(("/", "..")) or "/../" in n for n in tf.getnames()):
             raise RuntimeError(f"unsafe path in {tgz}")
-        tf.extractall(d.parent, filter="data")
+        tf.extractall(tmp, filter="data")
+        # the finished folder moves into place in one step: an interrupted unpack never leaves a partial model
+        if not (d / "model.json").exists():
+            shutil.rmtree(d, ignore_errors=True)
+            os.replace(Path(tmp) / d.name, d)
     return d
 
 
 def download_models(
     genome: str, tfs: list[str] | None = None, input: str | None = None, cache: str | os.PathLike[str] | None = None
 ) -> pd.DataFrame:
-    """Download (and verify) model archives into the cache; returns the registry lines fetched."""
+    """Download (and verify) model archives into the cache; returns the registry lines fetched.
+
+    The first model of a genome downloads that genome's bundle once (hg38 about 354 MB, mm10 about 91 MB; exact
+    sizes in `bundles()`); it stays in the cache and every model is unpacked from it and checked by SHA-256.
+    The model files are licensed separately from the package code: models CC BY 4.0."""
     r = registry(genome)
     r = r[r.kind == "model"]
     if tfs:

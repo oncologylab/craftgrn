@@ -75,3 +75,44 @@ def test_missing_bundle_location(example: Path, tmp_path: Path, monkeypatch: pyt
     tf = cg.list_models("hg38", "ATAC").query("kind == 'per-TF model'").tf.iloc[0]
     with pytest.raises(RuntimeError, match="no download location"):
         cg.predict_tfbs(obj, [tf], samples=["A"], cache=tmp_path / "cache", verbose=False)
+
+
+def _fake_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, good: bool) -> Path:
+    """A one-model bundle served from a file:// URL; `good=False` lists a wrong bundle checksum."""
+    import hashlib
+    import io
+    import tarfile
+
+    from craftgrn.tfbs import registry as R
+
+    card = io.BytesIO()
+    with tarfile.open(fileobj=card, mode="w:gz") as t:
+        data = b"{}"
+        ti = tarfile.TarInfo("M1/model.json")
+        ti.size = len(data)
+        t.addfile(ti, io.BytesIO(data))
+    srv = tmp_path / "srv"
+    srv.mkdir()
+    with tarfile.open(srv / "b.tar", "w") as t:
+        ti = tarfile.TarInfo("gx/M1.tar.gz")
+        ti.size = len(card.getvalue())
+        t.addfile(ti, io.BytesIO(card.getvalue()))
+    sha = hashlib.sha256((srv / "b.tar").read_bytes()).hexdigest()
+    row = pd.DataFrame(dict(file=["b.tar"], genome=["gx"], sha256=[sha if good else "0" * 64], bytes=[1]))
+    monkeypatch.setattr(R, "bundles", lambda: row)
+    monkeypatch.delenv("CRAFTGRN_MODEL_DIR", raising=False)
+    monkeypatch.setenv("CRAFTGRN_MODEL_URL", srv.as_uri())
+    entry = pd.Series(dict(archive="gx/M1.tar.gz", sha256=hashlib.sha256(card.getvalue()).hexdigest()))
+    return R.fetch_model(entry, tmp_path / "cache")
+
+
+def test_bundle_download_and_unpack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    d = _fake_bundle(tmp_path, monkeypatch, good=True)
+    assert (d / "model.json").exists() and (tmp_path / "cache" / "bundles" / "b.tar").exists()
+
+
+def test_corrupted_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    with pytest.raises(RuntimeError, match="checksum mismatch for model bundle b.tar.*run the call again"):
+        _fake_bundle(tmp_path, monkeypatch, good=False)
+    left = list((tmp_path / "cache").rglob("*"))
+    assert not [p for p in left if p.is_file()], left

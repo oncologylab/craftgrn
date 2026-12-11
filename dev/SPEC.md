@@ -30,9 +30,14 @@ Calibration run 2026-12-10 (calibration/run/cutoffs_final.csv; C8 reproduction v
 identical). Lines with a cutoff at t = 0.5 / 0.6 / 0.7: 1,397 / 1,233 / 1,047 of 3,673 calibrated lines. By source (lines,
 with a 0.6 cutoff, median prevalence, median recall at 0.6): LOCO refit 882, 597, 0.127, 0.10; chromosome split refit 996,
 588, 0.095, 0.30; untrained fallback on training rows 1,795, 48, 0.190, 0.11 (1,717 fallback lines have no training row).
-Registry: hg38 864 / 2,930 lines with a 0.6 cutoff, mm10 369 / 2,066 (mm10 fallback 1 / 1,240); DNase, flagged-row and
-de novo lines 'not yet calibrated' (hg38 1,072, mm10 251). Recall at 0.6 is low on LOCO lines (median 0.10): bound calls
-are few but precise; use binding_score for ranking.
+DNase, flagged-row (FX) and de novo (L2) lines: calibration/run/cutoffs_add67.csv (same rule, addenda 6-10a; reproduction
+vs stored records exact on own and random-TF arms: FX 80,586 / 80,586 and 86,306 / 86,306); 1,323 lines, cutoff at
+t = 0.5 / 0.6 / 0.7: 560 / 444 / 357 (lines, with a 0.6 cutoff, median prevalence, median recall at 0.6: DNase LOCO 153,
+90, 0.061, 0.11; FX LOCO 424, 83, 0.048, 0.005; FX chromosome split 663, 220, 0.022, 0.37; de novo LOCO 14, 6, 0.136,
+0.04; de novo chromosome split 62, 45, 0.129, 0.34); 7 de novo lines without a held-out unit stay 'not yet calibrated'.
+Registry (all 4,996 lines): cutoff at t = 0.5 / 0.6 / 0.7 on 1,957 / 1,677 / 1,404; hg38 1,208 / 2,930 lines with a 0.6
+cutoff, mm10 469 / 2,066 (mm10 fallback 1 / 1,240). Recall at 0.6 is low on LOCO lines (median 0.10): bound calls are
+few but precise; use binding_score for ranking.
 
 ## Models (shared/models/registry_<genome>.tsv, built from episcope models/picks.csv)
 One line per genome x TF x input (ATAC, DNase, H3K27ac, ATAC+H3K27ac): kind model (start / prior / blend scoring,
@@ -41,7 +46,16 @@ Serving order: partial input (the TF's a16 pick model when serve_given_<input> =
 native input -> subset
 (DNase -> ATAC; ATAC+H3K27ac -> ATAC, then H3K27ac). AlphaGenome 2 (tier G) is NOT in v0.2.
 hg38 2,930 lines (2,375 models, 555 fallbacks; 1,469 TFs); mm10 2,066 (826 models, 1,240 fallbacks; 1,135 TFs).
-Archives 354 MB (hg38) + 91 MB (mm10), one .tar.gz per model, downloaded on demand (hosting URL: placeholder).
+One .tar.gz per model, shipped as one uncompressed tar per genome (Zenodo, option A): craftgrn-models-0.2.0-<genome>.tar,
+hg38 about 354 MB, mm10 about 91 MB, listed with sha256 / bytes in shared/models/bundles.tsv (dev/build_zenodo.py builds the
+bundles, MANIFEST.md5 and zenodo_metadata.json OUTSIDE the repo). A genome's bundle is downloaded once, when a model of that
+genome is first needed, to <cache>/bundles/<name>.part (Python resumes with an HTTP Range request, R retries cleanly), checked
+by sha256 and only then renamed; a mismatch deletes the file and raises an error that says to rerun or use CRAFTGRN_MODEL_DIR.
+Each model is unpacked from the bundle into a temporary folder, checked by its own sha256 and moved into place in one rename,
+so an interrupted fetch never leaves a half-unpacked model. The URL is a placeholder (ZENODO_RECORD_PENDING) until the
+record exists; CRAFTGRN_MODEL_URL overrides it ("{file}" = bundle name), CRAFTGRN_MODEL_DIR uses a local copy.
+Licences: models: CC BY 4.0 (model files / bundles, zenodo_metadata.json); package code GPL-3 (R DESCRIPTION, Python
+pyproject: code only).
 
 ## Feature engine (bit-compatible with the episcope training tables)
 pct = average rank / n within the sample; peak union per file max, summed (ATAC / DNase) or max (H3K27ac);
@@ -51,7 +65,10 @@ Motif matrices per model part: the library (HOCOMOCO v13 primary, else all JASPA
 the model card names `motif_parts` {A: ids, K: ids} with the matrices in the archive's motif.jaspar (the matrices its
 training tables were scored with, found by dev/motif_scan.py; H3K27ac tables mostly JASPAR 2024). Registry columns
 motif_A / motif_K record the matrix set scored per part ("HOCOMOCO:<id>", "JASPAR:<id>+<id>", "de novo"; fallbacks:
-the library matrix on the input's part), motif_flags the models whose training tables disagree; list_models() shows
+the library matrix on the input's part), motif_flags the models whose training tables disagree and the H3K27ac (K)
+parts trained with a JASPAR matrix although the library has a HOCOMOCO matrix for the TF (user decision 2026-12-10, option
+b: served with the trained matrix, note "K: trained with JASPAR matrix; HOCOMOCO retrain planned for a later release";
+hg38 653 / mm10 254 lines, dev/k_jaspar_trained_lines.tsv, dev/k_jaspar_lines.py); list_models() shows
 them in both languages (no motif_source column).
 Speed: per sample the region sequences are read once and every TF's matrices are scanned in one pass
 (threads: Python thread pool over 256 kb region chunks, R OpenMP over regions; float32 sums, results identical for

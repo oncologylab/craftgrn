@@ -59,3 +59,34 @@ test_that("a corrupted model bundle is deleted and gives an actionable error", {
                "checksum mismatch for model bundle b.tar.*run the call again")
   expect_length(list.files(cache, recursive = TRUE), 0)
 })
+
+test_that("DNase input follows the cross-input serving order", {
+  hit <- .resolve("hg38", "NRF1", "DNase") # serve_given_DNase = b: the ATAC pick model given DNase
+  expect_equal(c(hit$entry$input, hit$how), c("ATAC", "partial"))
+  hit <- .resolve("hg38", "E2F6", "DNase") # serve_given_DNase = c: the line trained on DNase
+  expect_equal(c(hit$entry$input, hit$how), c("DNase", "native"))
+  hit <- .resolve("hg38", "ATF3", "ATAC") # serve_given_ATAC = b on a DNase pick
+  expect_equal(c(hit$entry$input, hit$how), c("DNase", "partial"))
+  old <- .registry("hg38")
+  old$serve_given_DNase <- NULL # a registry from before 0.2.1
+  testthat::local_mocked_bindings(.registry = function(genome) old)
+  hit <- .resolve("hg38", "NRF1", "DNase")
+  expect_equal(c(hit$entry$input, hit$how), c("DNase", "native"))
+})
+
+test_that("an ATAC model scores DNase input with the same features", {
+  skip_on_cran()
+  md_path <- training_metadata()
+  obj <- create_craftgrn_object(md_path, tempfile())
+  m <- train_tfbs_model(obj, "CTCF", small_config(), evaluate = FALSE)
+  a <- predict_tfbs(obj, tfs = "CTCF", samples = "A", models = list(CTCF = m), verbose = FALSE)$tfbs
+  md <- utils::read.delim(md_path, colClasses = "character", na.strings = character())
+  md$assay[md$sample_id == "A" & md$assay == "ATAC"] <- "DNase"
+  dn_path <- file.path(dirname(md_path), "dn.tsv")
+  utils::write.table(md, dn_path, sep = "\t", quote = FALSE, row.names = FALSE)
+  dn <- create_craftgrn_object(dn_path, tempfile())
+  d <- predict_tfbs(dn, tfs = "CTCF", samples = "A", models = list(CTCF = m), verbose = FALSE)$tfbs
+  expect_equal(unique(a$input), "ATAC")
+  expect_equal(unique(d$input), "DNase")
+  expect_identical(d$binding_score, a$binding_score)
+})

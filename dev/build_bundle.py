@@ -7,6 +7,9 @@ Writes
   shared/motifs/<genome>.jaspar   motif counts of every TF the registry needs (HOCOMOCO v13 primary, else all JASPAR2024)
 
 Usage: python dev/build_bundle.py --out DIR [--genomes hg38,mm10] [--tfs CTCF,FOXA1]
+       python dev/build_bundle.py --serve-only ARCHIVE_DIR --out REPORT_DIR
+--serve-only refreshes only the serve_given_<input> columns of the existing registry from picks.csv and keeps every
+model archive (and the archive-derived columns) unchanged; see serve_only().
 Needs the episcope benchmark scripts (motif resolution: motif_maps in 01_tfbs_step1p_pool.py) and pysam on PYTHONPATH.
 """
 from __future__ import annotations
@@ -31,6 +34,15 @@ JPFM = Path("/data/homes/yl814/genome/JASPAR2024_CORE_vertebrates_non-redundant_
 INPUTS = {"ATAC": "ATAC", "H3K27ac": "H3K27ac", "ATAC + H3K27ac": "ATAC+H3K27ac", "DNase": "DNase"}
 CUTOFF_COLUMNS = ("cutoff_p50", "cutoff_p60", "cutoff_p70")
 INPUT_UNITS = {"ATAC": "A", "DNase": "A", "H3K27ac": "K", "ATAC+H3K27ac": "AK"}
+# cross-input serving columns of picks.csv (Step 4: "b: ..." = serve the TF's a16 pick model given that input,
+# "c: ..." = serve the line trained on that input); a column missing from an older picks.csv counts as empty
+SERVE_INPUTS = ("ATAC", "H3K27ac", "DNase")
+
+
+def serve_flag(r: pd.Series, given: str) -> str:
+    """'b', 'c' or '' for picks row `r` and input `given`."""
+    v = str(r.get(f"serve_given_{given}", ""))
+    return v[:1] if v[:2] in ("b:", "c:") else ""
 
 
 def _load(name: str, fname: str):
@@ -263,13 +275,109 @@ def jaspar_text(mats: list[tuple[str, str, np.ndarray]]) -> str:
     return "".join(out)
 
 
+def _library_ids(g: str) -> dict[str, list[str]]:
+    """TF -> library matrix ids (shared/motifs/<genome>.jaspar, written by the full build)."""
+    out: dict[str, list[str]] = {}
+    for line in open(REPO / "shared" / "motifs" / f"{g}.jaspar"):
+        if line.startswith(">"):
+            mid, tf = line[1:].rstrip("\n").split("\t")[:2]
+            out.setdefault(tf, []).append(mid)
+    return out
+
+
+def _archive_card(archives: Path, rel: str, sha: str) -> dict:
+    f = archives / rel
+    if sha256(f) != sha:
+        raise SystemExit(f"{rel}: sha256 differs from the registry")
+    with tarfile.open(f) as t:
+        m = [x for x in t.getmembers() if x.name.endswith("/model.json")]
+        return json.loads(t.extractfile(m[0]).read())
+
+
+def serve_only(archives: Path, genomes: list[str], report: Path) -> None:
+    """Refresh the serve_given_<input> columns of shared/models/registry_<genome>.tsv from picks.csv.
+
+    Every other column stays as built, so each line keeps its released archive (same sha256). A new partial-input
+    flag 'b' on a part (A = ATAC / DNase, K = H3K27ac) the line was not trained on is kept only when the released
+    archive already scores that part with the matrices a full build would give it (the TF's native model of that
+    input, else the library matrix); otherwise the line keeps its previous value and is listed in
+    serve_only_left_out.csv. Report files: serve_only_changes.csv, serve_only_left_out.csv."""
+    picks = pd.read_csv(STORE / "picks.csv", keep_default_na=False, dtype=str)
+    changes, left = [], []
+    for g in genomes:
+        path = REPO / "shared" / "models" / f"registry_{g}.tsv"
+        rg = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
+        before = rg.copy()
+        cols = [f"serve_given_{x}" for x in SERVE_INPUTS]
+        for c in cols:
+            if c not in rg:
+                rg.insert(rg.columns.get_loc("serve_given_H3K27ac") + 1 if c == "serve_given_DNase" else
+                          len(rg.columns), c, "")
+        p = picks[(picks.genome == g) & picks.input.isin(list(INPUTS))].copy()
+        p["input"] = p.input.map(INPUTS)
+        p = p.set_index(["tf", "input"])
+        assert p.index.is_unique
+        lib = _library_ids(g)
+        native = {(r.tf, r.input): r for r in rg.itertuples(index=False)}
+        for i, r in rg.iterrows():
+            pr = p.loc[(r.tf, r.input)]
+            assert pr.a16_tf_pick == r.a16_tf_pick and pr.tier == r.tier, (g, r.tf, r.input)
+            for x in SERVE_INPUTS:
+                c, new, old = f"serve_given_{x}", serve_flag(pr, x), r[f"serve_given_{x}"]
+                if new == old:
+                    continue
+                u = INPUT_UNITS[x]
+                motif_col, flag_add = f"motif_{u}", ""
+                if new == "b" and r.kind == "model" and u not in INPUT_UNITS[r.input] and \
+                        "f_pwm" in (r.features + ";" + r.prior_features).split(";"):
+                    nat = native.get((r.tf, x))
+                    want = nat.__getattribute__(motif_col) if nat is not None and nat.kind == "model" else ""
+                    want = "" if want == "de novo" else want
+                    card = _archive_card(archives, r.archive, r.sha256)
+                    has = (card.get("motif_parts") or {}).get(u)
+                    lib_ids = lib.get(r.tf, [])
+                    want_ids = want.split(":", 1)[1].split("+") if want else lib_ids
+                    served = list(has) if has else lib_ids
+                    ok = served == want_ids and (card.get("motif_used", {}).get(u, want) == want)
+                    if not ok:
+                        left.append(dict(genome=g, tf=r.tf, input=r.input, column=c, old=old, picks=new,
+                                         archive_part=("+".join(served) if served else ""),
+                                         build_part=("+".join(want_ids) if want_ids else ""),
+                                         reason=f"archive scores part {u} with a different matrix set than a "
+                                                f"full build would; needs a new archive (not on Zenodo)"))
+                        continue
+                    if r[motif_col] != want:
+                        rg.at[i, motif_col] = want
+                    if not want:
+                        flag_add = f"{u}: partial input, the TF has no native {u} model; library matrix"
+                        fl = [f for f in rg.at[i, "motif_flags"].split("; ") if f]
+                        if flag_add not in fl:
+                            rg.at[i, "motif_flags"] = "; ".join(fl + [flag_add])
+                rg.at[i, c] = new
+                changes.append(dict(genome=g, tf=r.tf, input=r.input, column=c, old=old, new=new,
+                                    a16_tf_pick=r.a16_tf_pick, kind=r.kind, note=flag_add))
+        keep = [c for c in before.columns if c not in cols + ["motif_A", "motif_K", "motif_flags"]]
+        assert (rg[keep] == before[keep]).all().all() and len(rg) == len(before)
+        rg.to_csv(path, sep="\t", index=False)
+        print(g, "registry lines", len(rg), "serve cells changed",
+              sum(1 for x in changes if x["genome"] == g), "left out", sum(1 for x in left if x["genome"] == g))
+    report.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(changes).to_csv(report / "serve_only_changes.csv", index=False)
+    pd.DataFrame(left, columns=["genome", "tf", "input", "column", "old", "picks", "archive_part", "build_part",
+                                "reason"]).to_csv(report / "serve_only_left_out.csv", index=False)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--genomes", default="hg38,mm10")
     ap.add_argument("--tfs", default="")
     ap.add_argument("--motif-scan", default="", help="motif_scan_tables.csv from dev/motif_scan.py")
+    ap.add_argument("--serve-only", default="", help="released archive dir: refresh only the serve_given_* columns")
     a = ap.parse_args()
+    if a.serve_only:
+        serve_only(Path(a.serve_only), a.genomes.split(","), Path(a.out))
+        return
     scan = pd.read_csv(a.motif_scan, keep_default_na=False) if a.motif_scan else None
     out = Path(a.out)
     picks = pd.read_csv(STORE / "picks.csv", keep_default_na=False)
@@ -279,15 +387,17 @@ def main() -> None:
         if a.tfs:
             p = p[p.tf.str.upper().isin({t.upper() for t in a.tfs.split(",")})]
         reg, motif_tfs = [], set()
+        for given in SERVE_INPUTS:
+            if f"serve_given_{given}" not in p:
+                p = p.assign(**{f"serve_given_{given}": ""})
         # partial-input lines (serve_given_<input> = b) last: they reuse the other input's served matrices
-        part = (p.serve_given_ATAC.str[:2] == "b:") | (p.serve_given_H3K27ac.str[:2] == "b:")
+        part = np.logical_or.reduce([p[f"serve_given_{x}"].str[:2] == "b:" for x in SERVE_INPUTS])
         p = pd.concat([p[~part], p[part]])
         other_used: dict[tuple[str, str], str] = {}  # (tf, unit) -> matrices of the TF's native model of that unit
         for r in p.itertuples(index=False):
             r = pd.Series(r._asdict())
             base = dict(genome=g, tf=r.tf, input=INPUTS[r.input], tier=r.tier, a16_tf_pick=r.a16_tf_pick,
-                        serve_given_ATAC=r.serve_given_ATAC[:1] if r.serve_given_ATAC[:2] in ("b:", "c:") else "",
-                        serve_given_H3K27ac=r.serve_given_H3K27ac[:1] if r.serve_given_H3K27ac[:2] in ("b:", "c:") else "")
+                        **{f"serve_given_{x}": serve_flag(r, x) for x in SERVE_INPUTS})
             if r.status.startswith("fallback: untrained motif x signal"):
                 kind, features = "fallback_motif_x_signal", []
             elif r.status.startswith("fallback: motif alone"):
@@ -310,8 +420,8 @@ def main() -> None:
                                 motif_A=lib if unit == "A" else "", motif_K=lib if unit == "K" else "",
                                 motif_flags=""))
                 continue
-            extra = {u: other_used.get((r.tf, u), "") for given, u in (("H3K27ac", "K"), ("ATAC", "A"))
-                     if r[f"serve_given_{given}"][:2] == "b:" and u not in INPUT_UNITS[INPUTS[r.input]]}
+            extra = {INPUT_UNITS[x]: other_used.get((r.tf, INPUT_UNITS[x]), "") for x in SERVE_INPUTS
+                     if serve_flag(r, x) == "b" and INPUT_UNITS[x] not in INPUT_UNITS[INPUTS[r.input]]}
             card = build_model(r, out, g, mo, scan, extra)
             for u, cand in card.get("motif_used", {}).items():
                 if INPUTS[r.input] == {"A": "ATAC", "K": "H3K27ac"}[u]:

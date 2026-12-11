@@ -62,11 +62,11 @@ def main() -> None:
     m.save(out / "py_model")
     o = cg.predict_tfbs(o, ["CTCF"], models={"CTCF": m}, verbose=False)
     o.tfbs.to_csv(out / "py_local_pred.tsv", sep="\t", index=False)
+    cg.export_tfbs(o, out / "py_export")  # local predictions, as in R (predict_tfbs replaces o.tfbs in place)
     tfs = a.tfs.split(",")
     if a.model_dir:
         o2 = cg.predict_tfbs(o, tfs, model_dir=a.model_dir, verbose=False)
         o2.tfbs.to_csv(out / "py_shipped_pred.tsv", sep="\t", index=False)
-    cg.export_tfbs(o, out / "py_export")
     (out / "parity.R").write_text(R_SCRIPT)
     env = dict(os.environ, R_LIBS=a.rlib + ":" + os.environ.get("R_LIBS", ""))
     subprocess.run(["Rscript", str(out / "parity.R"), str(out), str(mdf), a.tfs, a.model_dir], check=True, env=env)

@@ -104,13 +104,14 @@ def resolve(genome: str, tf: str, input: str) -> tuple[pd.Series, str] | None:
     """Registry line serving `tf` for `input`, and how ('native', 'partial' or 'subset').
 
     Order: the TF's best model (a16 pick) given `input` when the cross-input test chose it for that input
-    (serve_given_<input> = 'b'), else the line trained on `input`, else a subset input (DNase -> ATAC;
-    ATAC+H3K27ac -> ATAC, then H3K27ac).
+    (serve_given_<input> = 'b'; ATAC, DNase or H3K27ac; a column missing from an older registry counts as empty),
+    else the line trained on `input`, else a subset input (DNase -> ATAC; ATAC+H3K27ac -> ATAC, then H3K27ac).
     """
     r = registry(genome)
     t = r[r.tf.str.upper() == tf.upper()]
-    if input in ("ATAC", "H3K27ac"):
-        b = t[(t.a16_tf_pick == "yes") & (t[f"serve_given_{input}"] == "b") & (t.input != input)]
+    col = f"serve_given_{input}"
+    if input in ("ATAC", "DNase", "H3K27ac") and col in t.columns:
+        b = t[(t.a16_tf_pick == "yes") & (t[col] == "b") & (t.input != input)]
         if len(b):
             return b.iloc[0], "partial"
     hit = t[t.input == input]

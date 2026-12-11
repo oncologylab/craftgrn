@@ -1,6 +1,6 @@
 """CraftGRN: per-TF binding-site prediction from ATAC / DNase / H3K27ac peaks and sequence (Module 1, CraftTFBS)."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from craftgrn.core.object import CraftGRN, create_craftgrn_object, load_craftgrn_object, summarize_object  # noqa: E402
 from craftgrn.tfbs.export import export_tfbs  # noqa: E402

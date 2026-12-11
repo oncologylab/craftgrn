@@ -1,7 +1,7 @@
 Package: craftgrn
 Type: Package
 Title: Predict Transcription Factor Binding Sites from Chromatin Data
-Version: 0.2.0
+Version: 0.2.1
 Authors@R:
     person("Yaoxiang", "Li", role = c("aut", "cre"), email = "liyaoxiang@outlook.com")
 Description: Predicts transcription factor binding sites from ATAC-seq, DNase-seq

@@ -116,3 +116,31 @@ def test_corrupted_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
         _fake_bundle(tmp_path, monkeypatch, good=False)
     left = list((tmp_path / "cache").rglob("*"))
     assert not [p for p in left if p.is_file()], left
+
+
+def test_dnase_input_serving_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    from craftgrn.tfbs import predict as P
+
+    hit = P.resolve("hg38", "NRF1", "DNase")  # serve_given_DNase = b: the ATAC pick model given DNase
+    assert hit is not None and (hit[0].input, hit[1]) == ("ATAC", "partial")
+    hit = P.resolve("hg38", "E2F6", "DNase")  # serve_given_DNase = c: the line trained on DNase
+    assert hit is not None and (hit[0].input, hit[1]) == ("DNase", "native")
+    hit = P.resolve("hg38", "ATF3", "ATAC")  # serve_given_ATAC = b on a DNase pick
+    assert hit is not None and (hit[0].input, hit[1]) == ("DNase", "partial")
+    old = P.registry("hg38").drop(columns="serve_given_DNase")  # a registry from before 0.2.1
+    monkeypatch.setattr(P, "registry", lambda genome: old)
+    hit = P.resolve("hg38", "NRF1", "DNase")
+    assert hit is not None and (hit[0].input, hit[1]) == ("DNase", "native")
+
+
+def test_atac_model_scores_dnase_input(training_metadata: Path, tmp_path: Path) -> None:
+    obj = cg.create_craftgrn_object(training_metadata, tmp_path / "proj")
+    m = cg.train_tfbs_model(obj, "CTCF", SMALL, evaluate=False)
+    a = cg.predict_tfbs(obj, ["CTCF"], samples=["A"], models={"CTCF": m}, verbose=False).tfbs
+    md = pd.read_csv(training_metadata, sep="\t", dtype=str, keep_default_na=False)
+    md.loc[(md.sample_id == "A") & (md.assay == "ATAC"), "assay"] = "DNase"
+    md.to_csv(tmp_path / "dn.tsv", sep="\t", index=False)
+    dn = cg.create_craftgrn_object(tmp_path / "dn.tsv", tmp_path / "dn")
+    d = cg.predict_tfbs(dn, ["CTCF"], samples=["A"], models={"CTCF": m}, verbose=False).tfbs
+    assert set(a.input) == {"ATAC"} and set(d.input) == {"DNase"}
+    assert np.array_equal(a.binding_score.to_numpy(), d.binding_score.to_numpy())

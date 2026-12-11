@@ -1,10 +1,11 @@
 ## Submission
 
-Update of craftgrn from 0.1.7 to 0.2.0. The package has been rewritten:
-it now predicts transcription factor binding sites with pre-trained
-per-transcription-factor gradient boosting models (module 1 of CraftGRN).
-The former topic-modelling functions were removed; no CRAN package depends
-on craftgrn.
+Update of craftgrn to 0.2.1. 0.2.0 (submitted 2026-12-11) rewrote the
+package: it predicts transcription factor binding sites with pre-trained
+per-transcription-factor gradient boosting models (module 1 of CraftGRN);
+the former topic-modelling functions were removed and no CRAN package depends
+on craftgrn. 0.2.1 updates the model registry (which model serves which input;
+model files unchanged) and serves DNase input by the cross-input rule.
 
 Pre-trained model files (CC BY 4.0) are not shipped in the tarball. They are
 downloaded on first use from Zenodo (doi:10.5281/zenodo.25076872), checked

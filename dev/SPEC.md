@@ -42,10 +42,15 @@ few but precise; use binding_score for ranking.
 ## Models (shared/models/registry_<genome>.tsv, built from episcope models/picks.csv)
 One line per genome x TF x input (ATAC, DNase, H3K27ac, ATAC+H3K27ac): kind model (start / prior / blend scoring,
 features f_atac f_k27 f_pwm f_dn f_prior) or fallback (untrained motif x signal, motif alone); archive + sha256.
-Serving order: partial input (the TF's a16 pick model when serve_given_<input> = b, Step 4 cross-input rule) ->
+Serving order: partial input (the TF's a16 pick model when serve_given_<input> = b, Step 4 cross-input rule; columns
+serve_given_ATAC / serve_given_H3K27ac / serve_given_DNase (0.2.1), a missing column = empty) ->
 native input -> subset
 (DNase -> ATAC; ATAC+H3K27ac -> ATAC, then H3K27ac). AlphaGenome 2 (tier G) is NOT in v0.2.
 hg38 2,930 lines (2,375 models, 555 fallbacks; 1,469 TFs); mm10 2,066 (826 models, 1,240 fallbacks; 1,135 TFs).
+0.2.1 registry: serve_given_* refreshed from picks.csv 8e0d2389 with `dev/build_bundle.py --serve-only <archive dir>`
+(archives and sha256 unchanged, the 0.2.0 Zenodo bundles serve 0.2.1). A new 'b' on a part the archive does not score
+with the matrices a full build would give it is left out (hg38 ASCL1 / CEBPA / RELA / TCF7L2 ATAC given H3K27ac keep
+'c': the archive would need the TF's JASPAR K matrices); it needs a new archive in a later model release.
 One .tar.gz per model, shipped as one uncompressed tar per genome (Zenodo, option A): craftgrn-models-0.2.0-<genome>.tar,
 hg38 about 354 MB, mm10 about 91 MB, listed with sha256 / bytes in shared/models/bundles.tsv (dev/build_zenodo.py builds the
 bundles, MANIFEST.md5 and zenodo_metadata.json OUTSIDE the repo). A genome's bundle is downloaded once, when a model of that

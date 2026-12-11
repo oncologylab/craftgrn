@@ -72,13 +72,15 @@
 }
 
 # Registry row serving `tf` for `input`, and how ("native", "partial" or "subset"). Order: the TF's best model
-# (a16 pick) given `input` when the cross-input test chose it (serve_given_<input> = "b"), else the line trained on
-# `input`, else a subset input (DNase -> ATAC; ATAC+H3K27ac -> ATAC, then H3K27ac).
+# (a16 pick) given `input` when the cross-input test chose it (serve_given_<input> = "b"; ATAC, DNase or H3K27ac;
+# a column missing from an older registry counts as empty), else the line trained on `input`, else a subset input
+# (DNase -> ATAC; ATAC+H3K27ac -> ATAC, then H3K27ac).
 .resolve <- function(genome, tf, input) {
   r <- .registry(genome)
   t <- r[toupper(r$tf) == toupper(tf), , drop = FALSE]
-  if (input %in% c("ATAC", "H3K27ac")) {
-    b <- t[t$a16_tf_pick == "yes" & t[[paste0("serve_given_", input)]] == "b" & t$input != input, , drop = FALSE]
+  col <- paste0("serve_given_", input)
+  if (input %in% c("ATAC", "DNase", "H3K27ac") && col %in% names(t)) {
+    b <- t[t$a16_tf_pick == "yes" & t[[col]] == "b" & t$input != input, , drop = FALSE]
     if (nrow(b)) return(list(entry = b[1L, ], how = "partial"))
   }
   hit <- t[t$input == input, , drop = FALSE]

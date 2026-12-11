@@ -4,11 +4,14 @@ jobs:
   python:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+      - if: runner.os == 'macOS'
+        run: brew install libomp
       - uses: actions/setup-python@v5
         with: {python-version: "${{ matrix.python }}"}
       - run: pip install -e "python[dev]" build twine

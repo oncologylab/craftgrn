@@ -7,6 +7,8 @@ The R package `craftgrn` has the same functions, object and outputs.
 
     pip install craftgrn
 
+On macOS, LightGBM needs the OpenMP runtime: `brew install libomp`.
+
 ## Use
 
 One metadata table describes every file (one row per file):

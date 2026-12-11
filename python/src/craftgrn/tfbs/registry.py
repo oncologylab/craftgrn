@@ -23,10 +23,9 @@ from craftgrn.core.genome import check_genome
 from craftgrn.core.resources import shared_path
 
 # Models ship as one uncompressed tar per genome holding the per-model .tar.gz archives (shared/models/bundles.tsv).
-# The Zenodo record does not exist yet, so MODEL_URL is a placeholder. CRAFTGRN_MODEL_URL replaces it ("{file}" is
+# MODEL_URL is the Zenodo record (doi:10.5281/zenodo.25076872). CRAFTGRN_MODEL_URL replaces it ("{file}" is
 # filled with the bundle name, otherwise "/<bundle name>" is appended); CRAFTGRN_MODEL_DIR points at a local bundle.
-MODEL_URL = "https://zenodo.org/records/ZENODO_RECORD_PENDING/files/{file}?download=1"
-_PENDING = "ZENODO_RECORD_PENDING"
+MODEL_URL = "https://zenodo.org/records/25076872/files/{file}?download=1"
 INPUT_KEYS = ("ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac")
 KINDS = {
     "model": "per-TF model",
@@ -143,11 +142,6 @@ def bundles() -> pd.DataFrame:
 
 def bundle_url(name: str) -> str:
     base = os.environ.get("CRAFTGRN_MODEL_URL", MODEL_URL)
-    if _PENDING in base:
-        raise RuntimeError(
-            "the CraftGRN model bundle has no download location yet: set CRAFTGRN_MODEL_URL, or "
-            "CRAFTGRN_MODEL_DIR to a local copy of the bundle"
-        )
     return base.replace("{file}", name) if "{file}" in base else f"{base.rstrip('/')}/{name}"
 
 

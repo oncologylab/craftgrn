@@ -38,14 +38,13 @@ test_that("training needs ChIP labels", {
   expect_error(train_tfbs_model(obj, "CTCF", small_config()), "training_label")
 })
 
-test_that("a shipped model without a download location gives a clear error", {
-  withr_env <- Sys.getenv(c("CRAFTGRN_MODEL_DIR", "CRAFTGRN_MODEL_URL"), unset = NA)
-  Sys.unsetenv(c("CRAFTGRN_MODEL_DIR", "CRAFTGRN_MODEL_URL"))
-  on.exit(for (k in names(withr_env)) if (!is.na(withr_env[[k]])) do.call(Sys.setenv, as.list(withr_env[k])))
-  obj <- create_craftgrn_object(file.path(example_dir(), "metadata.tsv"), tempfile())
-  m <- list_models("hg38", "ATAC")
-  tf <- m$tf[m$kind == "per-TF model"][1]
-  expect_error(predict_tfbs(obj, tfs = tf, samples = "A", cache = tempfile(), verbose = FALSE), "no download location")
+test_that("model bundles resolve to the Zenodo record unless CRAFTGRN_MODEL_URL is set", {
+  old <- Sys.getenv("CRAFTGRN_MODEL_URL", unset = NA)
+  on.exit(if (is.na(old)) Sys.unsetenv("CRAFTGRN_MODEL_URL") else Sys.setenv(CRAFTGRN_MODEL_URL = old))
+  Sys.unsetenv("CRAFTGRN_MODEL_URL")
+  expect_equal(.bundle_url("b.tar"), "https://zenodo.org/records/25076872/files/b.tar?download=1")
+  Sys.setenv(CRAFTGRN_MODEL_URL = "https://example.org/m/")
+  expect_equal(.bundle_url("b.tar"), "https://example.org/m/b.tar")
 })
 
 test_that("a corrupted model bundle is deleted and gives an actionable error", {

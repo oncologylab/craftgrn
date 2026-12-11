@@ -52,8 +52,7 @@ bundles, MANIFEST.md5 and zenodo_metadata.json OUTSIDE the repo). A genome's bun
 genome is first needed, to <cache>/bundles/<name>.part (Python resumes with an HTTP Range request, R retries cleanly), checked
 by sha256 and only then renamed; a mismatch deletes the file and raises an error that says to rerun or use CRAFTGRN_MODEL_DIR.
 Each model is unpacked from the bundle into a temporary folder, checked by its own sha256 and moved into place in one rename,
-so an interrupted fetch never leaves a half-unpacked model. The URL is a placeholder (ZENODO_RECORD_PENDING) until the
-record exists; CRAFTGRN_MODEL_URL overrides it ("{file}" = bundle name), CRAFTGRN_MODEL_DIR uses a local copy.
+so an interrupted fetch never leaves a half-unpacked model. The bundles live in Zenodo record 25076872 (doi:10.5281/zenodo.25076872); CRAFTGRN_MODEL_URL overrides it ("{file}" = bundle name), CRAFTGRN_MODEL_DIR uses a local copy.
 Licences: models: CC BY 4.0 (model files / bundles, zenodo_metadata.json); package code GPL-3 (R DESCRIPTION, Python
 pyproject: code only).
 

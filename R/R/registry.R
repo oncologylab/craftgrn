@@ -1,10 +1,9 @@
 # Shipped model registry, model download / cache, model bundles (model.json card + LightGBM text models).
 
 # Models ship as one uncompressed tar per genome holding the per-model .tar.gz archives (shared/models/bundles.tsv).
-# The Zenodo record does not exist yet, so .model_url is a placeholder; CRAFTGRN_MODEL_URL replaces it ("{file}" is
+# .model_url is the Zenodo record (doi:10.5281/zenodo.25076872); CRAFTGRN_MODEL_URL replaces it ("{file}" is
 # filled with the bundle name, otherwise "/<bundle name>" is appended); CRAFTGRN_MODEL_DIR points at a local bundle.
-.model_url <- "https://zenodo.org/records/ZENODO_RECORD_PENDING/files/{file}?download=1"
-.pending <- "ZENODO_RECORD_PENDING"
+.model_url <- "https://zenodo.org/records/25076872/files/{file}?download=1"
 .input_keys <- c("ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac")
 .kinds <- c(model = "per-TF model", fallback_motif_x_signal = "fallback: untrained motif x signal",
             fallback_motif = "fallback: motif alone (no model)")
@@ -119,9 +118,6 @@ list_models <- function(genome, input = NULL) {
 
 .bundle_url <- function(name) {
   base <- Sys.getenv("CRAFTGRN_MODEL_URL", .model_url)
-  if (grepl(.pending, base, fixed = TRUE))
-    stop("the CraftGRN model bundle has no download location yet: set CRAFTGRN_MODEL_URL, or CRAFTGRN_MODEL_DIR ",
-         "to a local copy of the bundle", call. = FALSE)
   if (grepl("{file}", base, fixed = TRUE)) gsub("{file}", name, base, fixed = TRUE)
   else paste0(sub("/+$", "", base), "/", name)
 }

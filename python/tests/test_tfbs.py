@@ -68,13 +68,13 @@ def test_motif_needs_fasta(example: Path, tmp_path: Path) -> None:
         cg.train_tfbs_model(obj, "CTCF", SMALL)
 
 
-def test_missing_bundle_location(example: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("CRAFTGRN_MODEL_DIR", raising=False)
+def test_bundle_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    from craftgrn.tfbs import registry as R
+
     monkeypatch.delenv("CRAFTGRN_MODEL_URL", raising=False)
-    obj = cg.create_craftgrn_object(example / "metadata.tsv", tmp_path / "p")
-    tf = cg.list_models("hg38", "ATAC").query("kind == 'per-TF model'").tf.iloc[0]
-    with pytest.raises(RuntimeError, match="no download location"):
-        cg.predict_tfbs(obj, [tf], samples=["A"], cache=tmp_path / "cache", verbose=False)
+    assert R.bundle_url("b.tar") == "https://zenodo.org/records/25076872/files/b.tar?download=1"
+    monkeypatch.setenv("CRAFTGRN_MODEL_URL", "https://example.org/m/")
+    assert R.bundle_url("b.tar") == "https://example.org/m/b.tar"
 
 
 def _fake_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, good: bool) -> Path:

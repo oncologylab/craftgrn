@@ -11,7 +11,7 @@ Description: Predicts transcription factor binding sites from ATAC-seq, DNase-se
     CUT&Tag or CUT&RUN peaks, blended with the pre-trained models and evaluated
     with an openness-matched metric. Identical results to the 'craftgrn' Python
     package.
-License: GPL-3
+License: GPL (>= 3)
 Encoding: UTF-8
 Depends: R (>= 4.1)
 Imports:

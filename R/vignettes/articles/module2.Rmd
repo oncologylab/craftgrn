@@ -1,42 +1,39 @@
 ---
-title: "Module 2 - CraftTFregulon: TF target genes"
+title: "Module 2 - CraftTFregulon: target genes"
 ---
 
 <p class="text-muted"><a href="../index.html">&larr; CraftGRN overview</a></p>
 
 <div class="alert alert-warning" role="alert"><strong>In development.</strong> Module 2 is not in the package yet.
-This page describes what it will do; functions and examples are added when it is released.</div>
+Functions and examples come with its release.</div>
 
-CraftTFregulon links each TF's binding sites to the genes they regulate and assembles TF -> target gene networks
-(regulons) for each condition.
+Module 2 links each TF's binding sites to its target genes, per condition.
 
-## What it will do
+## Planned steps
 
-- **Binding.** Uses the TF binding sites predicted by Module 1, or measured TF ChIP-seq, CUT&Tag or CUT&RUN peaks
-  listed in the metadata table (measured binding is used where available).
-- **Enhancer -> gene links.** Connects each bound region to candidate target genes, using enhancer-to-gene link
-  maps and distance to the gene.
-- **Condition-specific regulons.** Scores and filters TF -> target links per condition, using RNA-seq of the same
-  samples when it is given.
-- **Export.** Writes the networks as edge tables, Cytoscape files, gene sets for enrichment analysis and genome
-  browser arcs.
+| step | what happens |
+|---|---|
+| Binding sites | from Module 1, or measured TF ChIP-seq, CUT&Tag or CUT&RUN peaks |
+| Region -> gene | link each binding site to candidate genes (enhancer-gene maps, distance) |
+| Per condition | score TF -> target genes, using RNA-seq when given |
+| Export | edge tables, Cytoscape files, gene sets, genome browser arcs |
 
 ## Planned functions
 
 | function | purpose |
 |---|---|
-| `link_tf_to_genes()` (planned) | candidate TF binding site -> gene links |
-| `infer_regulons()` (planned) | condition-specific TF -> target networks |
+| `link_tf_to_genes()` (planned) | binding sites -> candidate genes |
+| `infer_regulons()` (planned) | TF -> target genes per condition |
 | `export_grn()` (planned) | export to `tsv`, `graphml`, `gmt`, `bedpe` |
 
-The same functions will exist in R and Python, and as `craftgrn regulon ...` on the command line. Names may still
-change before the release.
+Same names in R and Python; command line `craftgrn regulon ...`. Names may change before release.
 
 ## Running it
 
-Module 2 starts from the same CraftGRN object as Module 1. Run Module 1 first and pass the object on, or start
-directly from your own TF binding data by adding those files, RNA-seq and a gene annotation to the metadata table.
-Its output, condition networks, is the input of [Module 3](module3.html).
+- After Module 1: pass the same object on.
+- On its own: add TF peaks, RNA-seq and a gene annotation to the metadata table.
+
+Its output is the input of [Module 3](module3.html).
 
 ---
 

@@ -1,31 +1,32 @@
 # CraftGRN
 
-CraftGRN builds gene regulatory networks from chromatin and expression data in three modules. It predicts where
-transcription factors (TFs) bind, links the bound sites to target genes, and compares the resulting networks across
-conditions. CraftGRN is available as an R package and as a Python package with a command line tool (`craftgrn` in
-both). R and Python have the same functions, the same project object and the same outputs, and they give identical
-results.
+CraftGRN builds gene regulatory networks from chromatin and expression data. It has three modules:
+
+1. find transcription factor (TF) binding sites,
+2. link them to target genes,
+3. compare the networks between conditions.
+
+CraftGRN runs in R, in Python and on the command line. All three give the same results.
 
 ![The three CraftGRN modules](pipeline.svg)
 
-## The three modules
+## Modules
 
-| Module | What it does | Main input | Output | Status |
+| Module | Task | Input | Output | Status |
 |---|---|---|---|---|
-| [**Module 1 - CraftTFBS**](articles/module1.html) | Predicts genome-wide TF binding sites with one pre-trained model per TF | ATAC-seq, DNase-seq or H3K27ac peaks and a genome FASTA | Binding score and bound / unbound call per TF and region | Available |
-| [**Module 2 - CraftTFregulon**](articles/module2.html) | Links TF binding sites to target genes and builds condition-specific regulons | Module 1 binding sites or your own TF ChIP; gene annotation; RNA-seq (optional) | TF -> target gene links per condition | In development |
-| [**Module 3 - CraftDiffNet**](articles/module3.html) | Compares condition networks and finds shared and condition-specific modules | Condition networks from Module 2 or your own TF -> target links | Network modules, their pathways and an interactive report | In development |
+| [Module 1 - CraftTFBS](articles/module1.html) | Predict binding sites, one model per TF | ATAC-seq, DNase-seq or H3K27ac peaks; genome FASTA | Binding score and call per TF and region | Available |
+| [Module 2 - CraftTFregulon](articles/module2.html) | Link binding sites to target genes | Binding sites (Module 1 or TF ChIP); gene annotation; RNA-seq (optional) | TF -> target genes per condition | In development |
+| [Module 3 - CraftDiffNet](articles/module3.html) | Compare networks between conditions | TF -> target genes per condition (Module 2 or your own) | Network modules, pathways, HTML report | In development |
 
-## One table, one object: run modules alone or together
+## Run modules alone or together
 
-Every analysis starts the same way: one metadata table (one row per input file) becomes one CraftGRN object.
-Each module adds its results to that object.
+Every analysis starts from one metadata table (one row per file). It becomes one CraftGRN object, and each
+module adds its results to it.
 
-- **One module on its own.** List the files a module needs in the table and call that module's functions.
-  Module 1 needs only chromatin peaks and a genome FASTA. Module 2 can start from your own TF ChIP, CUT&Tag or
-  CUT&RUN peaks instead of predicted binding sites, and Module 3 from your own TF -> target links.
-- **Modules together.** Pass the same object on: Module 1 binding sites become the input of Module 2, and the
-  Module 2 condition networks become the input of Module 3.
+| Use | How |
+|---|---|
+| One module | List the files that module needs and call its functions. Module 2 can start from TF ChIP, CUT&Tag or CUT&RUN peaks; Module 3 from your own TF -> target genes. |
+| Modules together | Pass the object on: Module 1 output is Module 2 input, Module 2 output is Module 3 input. |
 
 ```r
 library(craftgrn)
@@ -35,7 +36,7 @@ obj <- predict_tfbs(obj)                 # Module 1
 # obj <- find_consensus_clusters(obj)    # Module 3 (planned)
 ```
 
-Functions marked "planned" are not in the package yet; they arrive with the Module 2 and Module 3 releases.
+"Planned" functions arrive with the Module 2 and Module 3 releases.
 
 ## Install
 
@@ -45,12 +46,12 @@ Functions marked "planned" are not in the package yet; they arrive with the Modu
 | Tutorial | [Get started (R)](articles/craftgrn.html) | [Python tutorial](articles/python.html) |
 | Function reference | [R reference](reference/index.html) | [Python API reference](python/api/craftgrn.html) |
 
-R needs R >= 4.1; Python needs Python >= 3.11. On macOS, LightGBM needs the OpenMP runtime (`brew install libomp`).
-The R development version installs with `remotes::install_github("oncologylab/craftgrn", subdir = "R")`.
+Requires R >= 4.1 or Python >= 3.11. On macOS, install OpenMP first (`brew install libomp`).
+R development version: `remotes::install_github("oncologylab/craftgrn", subdir = "R")`.
 
-## Input: one metadata table
+## Metadata table
 
-Every analysis starts from one table (TSV or CSV) with one row per file:
+One TSV or CSV file, one row per input file:
 
 | column | meaning |
 |---|---|
@@ -63,8 +64,8 @@ Every analysis starts from one table (TSV or CSV) with one row per file:
 | `path` | file path, absolute or relative to the table |
 | `role` | `input` (peaks to score; the default), `training_label` (TF peaks for a local model) or `evaluation` (TF peaks for scoring) |
 
-A row with `assay = reference`, `file_type = fasta` gives the genome FASTA, which is needed for motif features.
-Modules 2 and 3 will add RNA-seq rows and a gene annotation row to the same table.
+Add the genome FASTA as a row with `assay = reference`, `file_type = fasta`. Modules 2 and 3 will add RNA-seq and
+gene annotation rows.
 
 ## Quick start (Module 1)
 
@@ -101,13 +102,12 @@ craftgrn tfbs train --project my_project --tf CTCF
 craftgrn tfbs evaluate --project my_project --tfs CTCF
 ```
 
-More on Module 1 (outputs, local training, evaluation): [Module 1 - CraftTFBS](articles/module1.html).
+Outputs, local training and evaluation: [Module 1 - CraftTFBS](articles/module1.html).
 
 ## Pre-trained models
 
-The shipped models are downloaded from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877))
-the first time one of them is used, checked against their SHA-256 and kept in a cache (`CRAFTGRN_CACHE`).
-`CRAFTGRN_MODEL_DIR` reads them from a local copy instead.
+Models download from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)) on first
+use, are checked by SHA-256 and cached (`CRAFTGRN_CACHE`). Set `CRAFTGRN_MODEL_DIR` to use a local copy.
 
 ## Citation
 
@@ -115,4 +115,4 @@ Manuscript in preparation.
 
 ## Licence
 
-Package code (R and Python): GPL (>= 3). Pre-trained model files: CC BY 4.0.
+Code: GPL (>= 3). Model files: CC BY 4.0.

@@ -14,13 +14,13 @@
     <rect x="170" y="25" width="170" height="100" rx="8" fill="#e8f0fb" stroke="#1f4e8c" stroke-width="1.5"/>
     <text x="255" y="52" font-weight="bold" fill="#1f4e8c">Module 1</text>
     <text x="255" y="72" font-weight="bold">CraftTFBS</text>
-    <text x="255" y="94">TF binding sites</text>
+    <text x="255" y="94">binding sites</text>
     <text x="255" y="113" font-size="11" fill="#2e7d32">available</text>
 
     <rect x="375" y="25" width="170" height="100" rx="8" fill="#f7f7f7" stroke="#777" stroke-dasharray="5,3"/>
     <text x="460" y="52" font-weight="bold" fill="#555">Module 2</text>
     <text x="460" y="72" font-weight="bold">CraftTFregulon</text>
-    <text x="460" y="94">TF -&gt; target genes</text>
+    <text x="460" y="94">target genes</text>
     <text x="460" y="113" font-size="11" fill="#8a6d00">in development</text>
 
     <rect x="580" y="25" width="170" height="100" rx="8" fill="#f7f7f7" stroke="#777" stroke-dasharray="5,3"/>

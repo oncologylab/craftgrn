@@ -5,36 +5,34 @@ title: "Module 3 - CraftDiffNet: condition networks"
 <p class="text-muted"><a href="../index.html">&larr; CraftGRN overview</a></p>
 
 <div class="alert alert-warning" role="alert"><strong>In development.</strong> Module 3 is not in the package yet.
-This page describes what it will do; functions and examples are added when it is released.</div>
+Functions and examples come with its release.</div>
 
-CraftDiffNet compares gene regulatory networks between conditions (for example treated versus control, or
-disease versus healthy) and finds the groups of TFs and target genes that are shared or specific to a condition.
+Module 3 compares networks between conditions (for example treated vs control). It finds groups of TFs and
+target genes that are shared or condition-specific.
 
-## What it will do
+## Planned steps
 
-- **Cluster each condition's network.** Tests clustering settings on each condition network, then clusters it
-  with several random starts and keeps how often each TF and gene falls in each cluster.
-- **Consensus across conditions.** Combines the condition clusters into consensus modules with soft memberships
-  for TFs and target genes, and shows which modules are gained, lost or shared between conditions.
-- **Biology of the modules.** Pathway enrichment of each module and an interactive HTML report to browse
-  modules, TFs, targets and pathways.
+| step | what happens |
+|---|---|
+| Per condition | choose settings, then cluster each network with several random starts |
+| Consensus | merge clusters into modules shared, gained or lost between conditions |
+| Biology | pathway enrichment per module; HTML report to browse modules, TFs and target genes |
 
 ## Planned functions
 
 | function | purpose |
 |---|---|
-| `parameter_sweep()` (planned) | choose clustering settings per condition network |
+| `parameter_sweep()` (planned) | choose clustering settings per condition |
 | `per_condition_clustering()` (planned) | cluster each condition network |
-| `find_consensus_clusters()` (planned) | consensus modules across conditions |
-| `find_functional_modules()` (planned) | pathways of the modules and the interactive report |
+| `find_consensus_clusters()` (planned) | modules across conditions |
+| `find_functional_modules()` (planned) | module pathways and HTML report |
 
-The same functions will exist in R and Python, and as `craftgrn diffnet ...` on the command line. Names may still
-change before the release.
+Same names in R and Python; command line `craftgrn diffnet ...`. Names may change before release.
 
 ## Running it
 
-Module 3 takes the condition networks that [Module 2](module2.html) adds to the CraftGRN object. It can also start
-from your own TF -> target links per condition.
+- After [Module 2](module2.html): pass the same object on.
+- On its own: give your own TF -> target genes per condition.
 
 ---
 

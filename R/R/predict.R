@@ -95,41 +95,37 @@
 
 #' Predict TF binding sites
 #'
-#' Scores every region of every input sample (ATAC, DNase and / or H3K27ac peaks with role `input`) for the
-#' requested TFs with the shipped per-TF model (or a fallback where no model exists), or with local models.
+#' Scores every region of every input sample (ATAC, DNase or H3K27ac peaks with role `input`) for the requested
+#' TFs. It uses the shipped per-TF models, a fallback where a TF has no model, or your own models.
 #'
-#' The region set of a sample is the union of its peak files; with ATAC and H3K27ac peaks the two unions are
-#' merged. `binding_score` ranks regions within a sample (not a probability). `binding_call` is `"bound"` where
-#' `binding_score` is at least the line's cutoff for `target_precision`: the lowest score whose precision reached that
-#' value on held-out (leave-one-cell-type-out) scores of the model's training rows. The realised precision depends on
-#' the share of bound regions in your peaks. `binding_call` is `NA` where the line has no calibrated cutoff (see
+#' A sample's regions are the union of its peak files; ATAC and H3K27ac unions are merged. `binding_score` ranks
+#' regions within a sample; it is not a probability. `binding_call` is `"bound"` where `binding_score` reaches the
+#' model's cutoff for `target_precision`. The cutoff is the lowest score that reached this precision on held-out
+#' (leave-one-cell-type-out) scores of the model's training data. Precision on your data depends on the share of
+#' bound regions in your peaks. `binding_call` is `NA` where the model has no calibrated cutoff (see
 #' [list_models()]).
 #'
 #' @param obj A `craftgrn` object from [create_craftgrn_object()].
-#' @param tfs TF symbols (default: every TF with a model or fallback for the sample's input, plus the TFs of
-#'   `models`; give `tfs` with `models` to score only the local models).
-#' @param samples Sample ids (default: all input samples).
-#' @param models Named list of local models (from [train_tfbs_model()] or [combine_with_pretrained()]), names =
-#'   TF symbols; used instead of shipped models.
+#' @param tfs TF symbols. Default: every TF with a model or fallback for the sample's input, plus the TFs in
+#'   `models`. Give `tfs` with `models` to score only your models.
+#' @param samples Sample IDs (default: all input samples).
+#' @param models Your models, as a list named by TF (from [load_model()], [train_tfbs_model()] or
+#'   [combine_with_pretrained()]). Used instead of the shipped models.
 #' @param fasta Genome FASTA path (default: the object's `reference` row).
-#' @param cache,model_dir Model cache folder and optional local model bundle (see [download_models()]).
-#' @param threads Threads for motif scanning (OpenMP, when available) and LightGBM; results do not depend on it.
+#' @param cache,model_dir Model cache folder and optional local copy of the model bundle (see [download_models()]).
+#' @param threads Threads for motif scanning (OpenMP, when available) and LightGBM. Results do not depend on it.
 #' @param target_precision Target precision of `binding_call`: 0.5, 0.6 (default) or 0.7.
 #' @param verbose Print progress messages.
-#' @return The object with `obj$tfbs` (sample_id, tf, chrom, start, end, binding_score, binding_call, model,
-#'   input); also written to `<project>/tfbs_predictions.tsv.gz`.
+#' @return The object with `obj$tfbs` (columns `sample_id`, `tf`, `chrom`, `start`, `end`, `binding_score`,
+#'   `binding_call`, `model`, `input`), also written to `<project>/tfbs_predictions.tsv.gz`.
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-#' md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
-#' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
-#' cfg <- training_config(default_params = params, use_motif = FALSE)
-#' m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-#' obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = m), verbose = FALSE)
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
+#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
+#' obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = model))
 #' head(obj$tfbs)
 #' \dontrun{
-#' # shipped models: downloads the hg38 model bundle (about 352 MB) on first use
+#' # shipped models (downloads the hg38 model bundle, about 352 MB, on first use)
 #' obj <- predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))
 #' }
 #' @export

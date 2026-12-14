@@ -5,26 +5,24 @@
 .features <- list(ATAC = c("f_atac", "f_pwm"), DNase = c("f_atac", "f_pwm"), H3K27ac = c("f_k27", "f_pwm"),
                   "ATAC+H3K27ac" = c("f_atac", "f_k27", "f_pwm"))
 
-#' Training settings for local TFBS models
+#' Training settings for TFBS models
 #'
-#' @param grid Hyperparameter search space: a list of lists with `num_leaves`, `learning_rate`, `n_estimators`.
-#'   Chosen by 2-fold cross-validation over training samples (median per-sample AUROC).
-#' @param default_params Parameters used when fewer than 2 training samples exist (no tuning possible).
-#' @param n_bound,n_unbound Regions drawn per training sample.
-#' @param chip_top ChIP / CUT&Tag / CUT&RUN peaks used per sample (strongest first).
+#' @param grid Hyperparameter grid: a list of lists with `num_leaves`, `learning_rate` and `n_estimators`. The
+#'   setting is chosen by 2-fold cross-validation over training samples (median per-sample AUROC).
+#' @param default_params Parameters used with fewer than 2 training samples, where tuning is not possible.
+#' @param n_bound,n_unbound Regions sampled per training sample.
+#' @param chip_top Strongest ChIP / CUT&Tag / CUT&RUN peaks used per sample.
 #' @param min_data_in_leaf LightGBM `min_data_in_leaf`.
-#' @param use_motif Include the motif feature (needs a motif for the TF and a genome FASTA).
+#' @param use_motif Use the motif feature (needs a motif for the TF and a genome FASTA).
 #' @param threads LightGBM threads.
 #' @param seed LightGBM seed.
 #' @return A `craftgrn_training_config` list.
-#' @details The Python package exposes the same settings as the dataclass `craftgrn.TrainingConfig` (same field
-#'   names and defaults); R uses a constructor function, the idiomatic form in R. The default grid is
-#'   `num_leaves` 7 / 31 x `learning_rate` 0.05 x `n_estimators` 100 / 300 (4 settings, the grid the shipped models
-#'   were tuned on).
+#' @details Python has the same settings, names and defaults in `craftgrn.TrainingConfig`. The default grid is the
+#'   one the shipped models were tuned on: `num_leaves` 7 or 31, `learning_rate` 0.05, `n_estimators` 100 or 300.
 #' @examples
-#' cfg <- training_config()
-#' length(cfg$grid)
-#' small <- training_config(grid = list(list(num_leaves = 7, learning_rate = 0.1, n_estimators = 50)))
+#' config <- training_config()
+#' length(config$grid)
+#' quick <- training_config(grid = list(list(num_leaves = 7, learning_rate = 0.1, n_estimators = 50)))
 #' @export
 training_config <- function(grid = NULL, default_params = list(num_leaves = 15, learning_rate = 0.05,
                                                                n_estimators = 300),
@@ -136,32 +134,32 @@ training_config <- function(grid = NULL, default_params = list(num_leaves = 15, 
   !is.na(n) & n %% 2 == 0
 }
 
-#' Train a local per-TF TFBS model
+#' Train a per-TF TFBS model on your data
 #'
-#' Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows of `tf` with role `training_label`; each such sample
-#' needs input peak files under the same `sample_id`. Features are within-sample percentiles of the input signal(s)
-#' and the TF's motif score; label = within-sample percentile of the ChIP signal among bound regions.
+#' Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows for `tf` with role `training_label`. Each of these
+#' samples needs input peak files under the same `sample_id`. The features are within-sample percentiles of the
+#' input signal and the TF's motif score. The label is the within-sample percentile of the ChIP signal among bound
+#' regions.
 #'
 #' @param obj A `craftgrn` object.
 #' @param tf TF symbol.
 #' @param config Settings from [training_config()].
-#' @param input Input to train on (default: from the first training sample's peak files).
-#' @param motif Optional motif: list of list(id, counts = positions x 4 count matrix); default the built-in motif.
-#' @param evaluate Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, else a
-#'   chromosome split (even chromosomes held out).
+#' @param input Input to train on (default: the input of the first training sample).
+#' @param motif Optional motif: a list of `list(id, counts)`, with `counts` a positions x 4 (A, C, G, T) count
+#'   matrix. Default: the TF's built-in motif.
+#' @param evaluate Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, otherwise
+#'   a chromosome split (even chromosomes held out).
 #' @param fasta Genome FASTA path (default: the object's `reference` row).
-#' @return A `craftgrn_tfbs_model` (card: training samples and cell types, chosen parameters, inner CV AUROC and,
-#'   with `evaluate = TRUE`, held-out metrics in `card$held_out`).
+#' @return A `craftgrn_tfbs_model`. Its card lists the training samples and cell types, the chosen parameters, the
+#'   inner CV AUROC and, with `evaluate = TRUE`, held-out metrics in `card$held_out`.
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-#' md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' # sample A has role training_label, sample B has role evaluation
+#' obj <- create_craftgrn_object(file.path(example_dir, "metadata_training.tsv"), tempfile())
 #' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
-#' cfg <- training_config(default_params = params, use_motif = FALSE)
-#' m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-#' m
-#' m$card$params
+#' config <- training_config(default_params = params, use_motif = FALSE)
+#' model <- train_tfbs_model(obj, "CTCF", config = config, input = "ATAC")
+#' model
 #' @export
 train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, motif = NULL, evaluate = TRUE,
                              fasta = NULL) {
@@ -226,25 +224,23 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
 
 #' Evaluate TFBS models on held-out ChIP
 #'
-#' Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role `evaluation`: TF-specific AUROC / AUPRC (bound vs
-#' unbound regions of equal openness; 0.5 AUROC = no better than openness), all-region AUROC / AUPRC, and the same
-#' model scored on another evaluation TF's labels of the same sample (random-TF control).
+#' Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role `evaluation`. Reports TF-specific AUROC and
+#' AUPRC (bound vs unbound regions of equal openness; AUROC 0.5 = no better than openness), AUROC and AUPRC over all
+#' regions, and a random-TF control: the same model scored on another evaluation TF's labels in the same sample.
 #'
 #' @inheritParams predict_tfbs
 #' @param random_tf Add the random-TF control.
-#' @param chip_top ChIP peaks used per sample (strongest first).
-#' @return A data frame, one row per sample and TF: `tf_specific_auroc`, `tf_specific_auprc`, `matched_pairs`,
-#'   `auroc_all_regions`, `auprc_all_regions`, `n_bound`, `n_regions` and, with `random_tf`, the random-TF control
-#'   (`random_tf`, `random_tf_specific_auroc`, `random_tf_specific_auprc`; needs a second evaluation TF in the sample).
+#' @param chip_top Strongest ChIP peaks used per sample.
+#' @return A data frame with one row per sample and TF: `tf_specific_auroc`, `tf_specific_auprc`, `matched_pairs`,
+#'   `auroc_all_regions`, `auprc_all_regions`, `n_bound`, `n_regions` and, with `random_tf`, the control columns
+#'   `random_tf`, `random_tf_specific_auroc` and `random_tf_specific_auprc` (needs a second evaluation TF in the
+#'   sample).
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-#' md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
-#' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
-#' cfg <- training_config(default_params = params, use_motif = FALSE)
-#' m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-#' evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = m))
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' # the example model was trained on sample A; sample B is held out
+#' obj <- create_craftgrn_object(file.path(example_dir, "metadata_training.tsv"), tempfile())
+#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
+#' evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = model))
 #' @export
 evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_dir = NULL, random_tf = TRUE,
                           fasta = NULL, chip_top = 50000L) {
@@ -298,24 +294,20 @@ evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_di
   out
 }
 
-#' Blend a local model with the shipped model of the same TF and input
+#' Combine your model with the shipped model of the same TF and input
 #'
-#' `binding_score` = 0.5 x percentile(local) + 0.5 x percentile(shipped).
+#' `binding_score` = 0.5 x percentile(your model) + 0.5 x percentile(shipped model).
 #'
-#' @param local A local model from [train_tfbs_model()].
+#' @param local Your model, from [train_tfbs_model()] or [load_model()].
 #' @inheritParams download_models
 #' @param model_dir Optional local copy of the model bundle.
 #' @return A `craftgrn_tfbs_model` with `scoring = "combine"`.
 #' @examples
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
 #' \dontrun{
-#' # needs the shipped hg38 CTCF ATAC model (downloads the hg38 model bundle, about 352 MB)
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-#' md$role[md$assay == "TF_ChIP"] <- "training_label"
-#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
-#' local <- train_tfbs_model(obj, "CTCF", config = training_config(use_motif = FALSE), input = "ATAC")
-#' both <- combine_with_pretrained(local)
-#' obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = both))
+#' # downloads the hg38 model bundle (about 352 MB) on first use
+#' combined <- combine_with_pretrained(model)
 #' }
 #' @export
 combine_with_pretrained <- function(local, cache = NULL, model_dir = NULL) {

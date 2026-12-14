@@ -7,28 +7,28 @@
 create_craftgrn_object(metadata, output_dir, base_dir = NULL)
 }
 \arguments{
-\item{metadata}{Path to a TSV / CSV metadata table, or a data frame.}
+\item{metadata}{Metadata table: a TSV / CSV path or a data frame. Relative paths in a file refer to its folder.}
 
 \item{output_dir}{Project folder to create.}
 
-\item{base_dir}{Folder that relative paths of a data-frame `metadata` refer to (default: working directory).}
+\item{base_dir}{Folder that relative paths in a data-frame `metadata` refer to (default: the working directory).}
 }
 \value{
 A `craftgrn` object.
 }
 \description{
-Every module starts from one metadata table with one row per file: `sample_id`, `condition`, `cell_type`,
-`replicate`, `genome`, `assay`, `tf`, `file_type`, `path`, `role`. The object holds the validated table and a
-project folder where results are written.
+Every module starts from one metadata table with one row per file. Its columns are `sample_id`, `condition`,
+`cell_type`, `replicate`, `genome`, `assay`, `tf`, `file_type`, `path` and `role`. The object holds the checked
+table and a project folder for results.
 }
 \details{
-Module 1 reads ATAC / DNase / H3K27ac peak files (`narrowPeak` signal = column 7, `bed` signal = column 5) with
-role `input`; TF ChIP / CUT&Tag / CUT&RUN peak files with role `training_label` (local training) or `evaluation`;
-an optional genome FASTA (assay `reference`, file_type `fasta`) is needed for motif scores.
+Module 1 uses three kinds of files:
+* input peaks: ATAC, DNase or H3K27ac, role `input` (signal in `narrowPeak` column 7 or `bed` column 5);
+* TF ChIP, CUT&Tag or CUT&RUN peaks, role `training_label` (training) or `evaluation`;
+* an optional genome FASTA (assay `reference`, file_type `fasta`), needed for motif scores.
 }
 \examples{
-ex <- system.file("shared", "example", package = "craftgrn")
-out <- file.path(tempdir(), "craftgrn_example")
-obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+example_dir <- system.file("shared", "example", package = "craftgrn")
+obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
 obj
 }

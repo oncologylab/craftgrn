@@ -18,15 +18,14 @@
 \item{...}{Unused.}
 }
 \value{
-`summary()`: the summary lines (class `summary.craftgrn`); the `print()` methods return their argument
+`summary()`: the summary lines (class `summary.craftgrn`). The `print()` methods return their argument
   invisibly.
 }
 \description{
-Summarise a CraftGRN object
+Lists the samples, Module 1 inputs, ChIP files and FASTA, and which steps can run.
 }
 \examples{
-ex <- system.file("shared", "example", package = "craftgrn")
-out <- file.path(tempdir(), "craftgrn_example")
-obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+example_dir <- system.file("shared", "example", package = "craftgrn")
+obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
 summary(obj)
 }

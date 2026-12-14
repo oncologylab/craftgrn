@@ -2,14 +2,14 @@
 % Please edit documentation in R/train.R
 \name{combine_with_pretrained}
 \alias{combine_with_pretrained}
-\title{Blend a local model with the shipped model of the same TF and input}
+\title{Combine your model with the shipped model of the same TF and input}
 \usage{
 combine_with_pretrained(local, cache = NULL, model_dir = NULL)
 }
 \arguments{
-\item{local}{A local model from [train_tfbs_model()].}
+\item{local}{Your model, from [train_tfbs_model()] or [load_model()].}
 
-\item{cache}{Cache folder (default `tools::R_user_dir("craftgrn", "cache")` or `CRAFTGRN_CACHE`).}
+\item{cache}{Cache folder (default: `CRAFTGRN_CACHE` or `tools::R_user_dir("craftgrn", "cache")`).}
 
 \item{model_dir}{Optional local copy of the model bundle.}
 }
@@ -17,17 +17,13 @@ combine_with_pretrained(local, cache = NULL, model_dir = NULL)
 A `craftgrn_tfbs_model` with `scoring = "combine"`.
 }
 \description{
-`binding_score` = 0.5 x percentile(local) + 0.5 x percentile(shipped).
+`binding_score` = 0.5 x percentile(your model) + 0.5 x percentile(shipped model).
 }
 \examples{
+example_dir <- system.file("shared", "example", package = "craftgrn")
+model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
 \dontrun{
-# needs the shipped hg38 CTCF ATAC model (downloads the hg38 model bundle, about 352 MB)
-ex <- system.file("shared", "example", package = "craftgrn")
-md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-md$role[md$assay == "TF_ChIP"] <- "training_label"
-obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
-local <- train_tfbs_model(obj, "CTCF", config = training_config(use_motif = FALSE), input = "ATAC")
-both <- combine_with_pretrained(local)
-obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = both))
+# downloads the hg38 model bundle (about 352 MB) on first use
+combined <- combine_with_pretrained(model)
 }
 }

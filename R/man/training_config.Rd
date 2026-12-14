@@ -2,7 +2,7 @@
 % Please edit documentation in R/train.R
 \name{training_config}
 \alias{training_config}
-\title{Training settings for local TFBS models}
+\title{Training settings for TFBS models}
 \usage{
 training_config(
   grid = NULL,
@@ -17,18 +17,18 @@ training_config(
 )
 }
 \arguments{
-\item{grid}{Hyperparameter search space: a list of lists with `num_leaves`, `learning_rate`, `n_estimators`.
-Chosen by 2-fold cross-validation over training samples (median per-sample AUROC).}
+\item{grid}{Hyperparameter grid: a list of lists with `num_leaves`, `learning_rate` and `n_estimators`. The
+setting is chosen by 2-fold cross-validation over training samples (median per-sample AUROC).}
 
-\item{default_params}{Parameters used when fewer than 2 training samples exist (no tuning possible).}
+\item{default_params}{Parameters used with fewer than 2 training samples, where tuning is not possible.}
 
-\item{n_bound, n_unbound}{Regions drawn per training sample.}
+\item{n_bound, n_unbound}{Regions sampled per training sample.}
 
-\item{chip_top}{ChIP / CUT&Tag / CUT&RUN peaks used per sample (strongest first).}
+\item{chip_top}{Strongest ChIP / CUT&Tag / CUT&RUN peaks used per sample.}
 
 \item{min_data_in_leaf}{LightGBM `min_data_in_leaf`.}
 
-\item{use_motif}{Include the motif feature (needs a motif for the TF and a genome FASTA).}
+\item{use_motif}{Use the motif feature (needs a motif for the TF and a genome FASTA).}
 
 \item{threads}{LightGBM threads.}
 
@@ -38,16 +38,14 @@ Chosen by 2-fold cross-validation over training samples (median per-sample AUROC
 A `craftgrn_training_config` list.
 }
 \description{
-Training settings for local TFBS models
+Training settings for TFBS models
 }
 \details{
-The Python package exposes the same settings as the dataclass `craftgrn.TrainingConfig` (same field
-  names and defaults); R uses a constructor function, the idiomatic form in R. The default grid is
-  `num_leaves` 7 / 31 x `learning_rate` 0.05 x `n_estimators` 100 / 300 (4 settings, the grid the shipped models
-  were tuned on).
+Python has the same settings, names and defaults in `craftgrn.TrainingConfig`. The default grid is the
+  one the shipped models were tuned on: `num_leaves` 7 or 31, `learning_rate` 0.05, `n_estimators` 100 or 300.
 }
 \examples{
-cfg <- training_config()
-length(cfg$grid)
-small <- training_config(grid = list(list(num_leaves = 7, learning_rate = 0.1, n_estimators = 50)))
+config <- training_config()
+length(config$grid)
+quick <- training_config(grid = list(list(num_leaves = 7, learning_rate = 0.1, n_estimators = 50)))
 }

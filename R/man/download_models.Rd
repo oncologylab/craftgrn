@@ -9,27 +9,26 @@ download_models(genome, tfs = NULL, input = NULL, cache = NULL)
 \arguments{
 \item{genome}{`"hg38"` or `"mm10"`.}
 
-\item{tfs}{Optional character vector of TF symbols (default: all).}
+\item{tfs}{TF symbols (default: all).}
 
 \item{input}{Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`.}
 
-\item{cache}{Cache folder (default `tools::R_user_dir("craftgrn", "cache")` or `CRAFTGRN_CACHE`).}
+\item{cache}{Cache folder (default: `CRAFTGRN_CACHE` or `tools::R_user_dir("craftgrn", "cache")`).}
 }
 \value{
 The registry rows fetched (invisibly).
 }
 \description{
-Downloads and verifies (SHA-256) the model archives of the selected TFs. The first model of a genome downloads
-that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB); it is checked by SHA-256, kept in the
-cache, and every model is unpacked from it and checked against its own SHA-256. Set the environment variable
-`CRAFTGRN_MODEL_DIR` to use a local copy of the model bundle instead.
+Downloads the models of the selected TFs and checks each against its SHA-256. The first download for a genome
+fetches that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB) and keeps it in the cache. Set the
+environment variable `CRAFTGRN_MODEL_DIR` to use a local copy of the bundle instead.
 }
 \details{
-The model files are licensed separately from the package code: models CC BY 4.0.
+The model files are licensed CC BY 4.0, separately from the package code.
 }
 \examples{
 \dontrun{
-# downloads the hg38 model bundle (about 352 MB) once into the cache
+# downloads the hg38 model bundle (about 352 MB) once
 download_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
 }
 }

@@ -47,27 +47,27 @@ def default_grid() -> list[dict[str, float]]:
 
 @dataclass
 class TrainingConfig:
-    """Search space and run settings for :func:`train_tfbs_model`.
+    """Training settings for TFBS models.
 
-    The R package takes the same fields, names and defaults through the constructor ``training_config()``.
+    R has the same settings, names and defaults in ``training_config()``.
 
     Attributes
     ----------
     grid : list of dict
-        Hyperparameter search space (``num_leaves``, ``learning_rate``, ``n_estimators``), chosen by 2-fold
-        cross-validation over training samples (median per-sample AUROC). Default: num_leaves 7 / 31 x
-        learning_rate 0.05 x n_estimators 100 / 300 (4 settings, the grid the shipped models were tuned on).
+        Hyperparameter grid (``num_leaves``, ``learning_rate``, ``n_estimators``). The setting is chosen by 2-fold
+        cross-validation over training samples (median per-sample AUROC). Default: the grid the shipped models were
+        tuned on, num_leaves 7 or 31, learning_rate 0.05, n_estimators 100 or 300.
     default_params : dict
-        Parameters used when fewer than 2 training samples exist (no tuning possible); default num_leaves 15,
-        learning_rate 0.05, n_estimators 300.
+        Parameters used with fewer than 2 training samples, where tuning is not possible (default num_leaves 15,
+        learning_rate 0.05, n_estimators 300).
     n_bound, n_unbound : int
-        Regions drawn per training sample (default 1500 bound, 3000 unbound).
+        Regions sampled per training sample (default 1500 bound, 3000 unbound).
     chip_top : int
-        ChIP / CUT&Tag / CUT&RUN peaks used per sample, strongest first (default 50000).
+        Strongest ChIP / CUT&Tag / CUT&RUN peaks used per sample (default 50000).
     min_data_in_leaf : int
         LightGBM ``min_data_in_leaf`` (default 50).
     use_motif : bool
-        Include the motif feature (needs a motif for the TF and a genome FASTA; default True).
+        Use the motif feature (needs a motif for the TF and a genome FASTA; default True).
     threads : int
         LightGBM threads (default 1).
     seed : int
@@ -76,9 +76,10 @@ class TrainingConfig:
     Examples
     --------
     >>> import craftgrn as cg
-    >>> len(cg.TrainingConfig().grid)
+    >>> config = cg.TrainingConfig()
+    >>> len(config.grid)
     4
-    >>> small = cg.TrainingConfig(grid=[dict(num_leaves=7, learning_rate=0.1, n_estimators=50)])
+    >>> quick = cg.TrainingConfig(grid=[dict(num_leaves=7, learning_rate=0.1, n_estimators=50)])
     """
 
     grid: list[dict[str, float]] = field(default_factory=default_grid)
@@ -269,50 +270,49 @@ def train_tfbs_model(
     evaluate: bool = True,
     fasta: str | None = None,
 ) -> TFBSModel:
-    """Train a per-TF model on the object's TF ChIP / CUT&Tag / CUT&RUN rows with role 'training_label'.
+    """Train a per-TF TFBS model on your data.
 
-    Each training sample needs input peak files under the same sample_id. Features are within-sample percentiles of
-    the input signal(s) and the TF's motif score; label = within-sample percentile of the ChIP signal among bound
-    regions. evaluate=True adds held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types,
-    else a chromosome split (even chromosomes held out).
+    Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows for ``tf`` with role ``training_label``. Each of these
+    samples needs input peak files under the same sample_id. The features are within-sample percentiles of the input
+    signal and the TF's motif score. The label is the within-sample percentile of the ChIP signal among bound regions.
 
     Parameters
     ----------
     obj : CraftGRN
-        The object.
+        A CraftGRN object.
     tf : str
         TF symbol.
     config : TrainingConfig or None, default None
         Settings (None: ``TrainingConfig()``).
     input : str or None, default None
-        Input to train on (None: from the first training sample's peak files).
+        Input to train on (None: the input of the first training sample).
     motif : list of (id, counts) or None, default None
-        Motif matrices (positions x 4 counts, A C G T); None: the built-in motif of the TF.
+        Motif matrices (positions x 4 counts, A C G T). None: the TF's built-in motif.
     evaluate : bool, default True
-        Add held-out metrics to the model card.
+        Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, otherwise a chromosome
+        split (even chromosomes held out).
     fasta : str or None, default None
         Genome FASTA path (None: the object's ``reference`` row).
 
     Returns
     -------
     TFBSModel
-        Card: training samples and cell types, chosen parameters, inner CV AUROC and, with ``evaluate``, held-out
-        metrics in ``card["held_out"]``.
+        Its card lists the training samples and cell types, the chosen parameters, the inner CV AUROC and, with
+        ``evaluate``, held-out metrics in ``card["held_out"]``.
 
     Examples
     --------
+    Sample A has role training_label, sample B has role evaluation:
+
     >>> import tempfile
-    >>> import pandas as pd
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> ex = shared_path("example")
-    >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
-    >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
-    >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
+    >>> example_dir = shared_path("example")
+    >>> obj = cg.create_craftgrn_object(example_dir / "metadata_training.tsv", tempfile.mkdtemp())
     >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
-    >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
-    >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
-    >>> m.card["params"]
+    >>> config = cg.TrainingConfig(default_params=params, use_motif=False)
+    >>> model = cg.train_tfbs_model(obj, "CTCF", config=config, input="ATAC")
+    >>> model.card["params"]
     {'num_leaves': 7, 'learning_rate': 0.1, 'n_estimators': 20}
     """
     cfg = config or TrainingConfig()
@@ -408,18 +408,18 @@ def evaluate_tfbs(
 ) -> pd.DataFrame:
     """Evaluate TFBS models on held-out ChIP.
 
-    Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role 'evaluation': TF-specific AUROC / AUPRC (bound vs
-    unbound regions of equal openness; 0.5 AUROC = no better than openness), all-region AUROC / AUPRC, and the same
-    model scored on another evaluation TF's labels of the same sample (random-TF control).
+    Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role ``evaluation``. Reports TF-specific AUROC and AUPRC
+    (bound vs unbound regions of equal openness; AUROC 0.5 = no better than openness), AUROC and AUPRC over all
+    regions, and a random-TF control: the same model scored on another evaluation TF's labels in the same sample.
 
     Parameters
     ----------
     obj : CraftGRN
-        The object.
+        A CraftGRN object.
     tfs : sequence of str or None, default None
         TF symbols (None: every evaluation TF).
     models : dict of str to TFBSModel or None, default None
-        Local models used instead of shipped models.
+        Your models, keyed by TF. Used instead of the shipped models.
     cache : str, os.PathLike or None, default None
         Model cache folder.
     model_dir : str, os.PathLike or None, default None
@@ -429,30 +429,27 @@ def evaluate_tfbs(
     fasta : str or None, default None
         Genome FASTA path (None: the object's ``reference`` row).
     chip_top : int, default 50000
-        ChIP peaks used per sample (strongest first).
+        Strongest ChIP peaks used per sample.
 
     Returns
     -------
     pandas.DataFrame
         One row per sample and TF: tf_specific_auroc, tf_specific_auprc, matched_pairs, auroc_all_regions,
-        auprc_all_regions, n_bound, n_regions and, with ``random_tf``, random_tf, random_tf_specific_auroc,
-        random_tf_specific_auprc (needs a second evaluation TF in the sample).
+        auprc_all_regions, n_bound, n_regions and, with ``random_tf``, the control columns random_tf,
+        random_tf_specific_auroc and random_tf_specific_auprc (needs a second evaluation TF in the sample).
 
     Examples
     --------
+    The example model was trained on sample A; sample B is held out:
+
     >>> import tempfile
-    >>> import pandas as pd
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> ex = shared_path("example")
-    >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
-    >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
-    >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
-    >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
-    >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
-    >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
-    >>> ev = cg.evaluate_tfbs(obj, tfs=["CTCF"], models={"CTCF": m})
-    >>> ev.sample_id.tolist()
+    >>> example_dir = shared_path("example")
+    >>> obj = cg.create_craftgrn_object(example_dir / "metadata_training.tsv", tempfile.mkdtemp())
+    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
+    >>> metrics = cg.evaluate_tfbs(obj, tfs=["CTCF"], models={"CTCF": model})
+    >>> metrics.sample_id.tolist()
     ['B']
     """
     md = obj.metadata
@@ -505,14 +502,14 @@ def evaluate_tfbs(
 def combine_with_pretrained(
     local: TFBSModel, cache: str | os.PathLike[str] | None = None, model_dir: str | os.PathLike[str] | None = None
 ) -> TFBSModel:
-    """Blend a local model with the shipped model of the same TF and input.
+    """Combine your model with the shipped model of the same TF and input.
 
-    binding_score = 0.5 x percentile(local) + 0.5 x percentile(shipped).
+    binding_score = 0.5 x percentile(your model) + 0.5 x percentile(shipped model).
 
     Parameters
     ----------
     local : TFBSModel
-        Local model from :func:`train_tfbs_model`.
+        Your model, from :func:`train_tfbs_model` or :func:`load_model`.
     cache : str, os.PathLike or None, default None
         Model cache folder.
     model_dir : str, os.PathLike or None, default None
@@ -526,17 +523,14 @@ def combine_with_pretrained(
     Examples
     --------
     >>> import tempfile
-    >>> import pandas as pd
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> ex = shared_path("example")
-    >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
-    >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
-    >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
-    >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
-    >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
-    >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
-    >>> both = cg.combine_with_pretrained(m)  # downloads the hg38 bundle (about 352 MB)  # doctest: +SKIP
+    >>> example_dir = shared_path("example")
+    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
+
+    Downloads the hg38 model bundle (about 352 MB) on first use:
+
+    >>> combined = cg.combine_with_pretrained(model)  # doctest: +SKIP
     """
     r = registry(local.card["genome"])
     hit = r[(r.tf.str.upper() == local.card["tf"].upper()) & (r.input == local.card["input"]) & (r.kind == "model")]

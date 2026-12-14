@@ -12,11 +12,12 @@ list_models(genome, input = NULL)
 \item{input}{Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`.}
 }
 \value{
-A data frame with one row per TF and input: model kind, training data tier, scoring, features, the motif
-  matrices scored per input part (`motif_A` for ATAC / DNase, `motif_K` for H3K27ac; `"HOCOMOCO:<id>"`,
-  `"JASPAR:<id>+<id>"` or `"de novo"`), `motif_flags` (models whose training tables were scored with more than one
-  matrix set), the `binding_call` cutoffs for target precision 0.5 / 0.6 / 0.7 (`cutoff_p50`, `cutoff_p60`,
-  `cutoff_p70`; `NA` = no calibrated cutoff, `cutoff_note` says why) and download size in bytes.
+A data frame with one row per TF and input. Columns: `tf`, `input`, `kind`, `tier` (training data
+  tier), `scoring` and `features`; `motif_A` and `motif_K`, the motif matrices scored on the ATAC or DNase part
+  and on the H3K27ac part (`"HOCOMOCO:<id>"`, `"JASPAR:<id>+<id>"` or `"de novo"`); `motif_flags`, set where the
+  training tables were scored with more than one matrix set; `cutoff_p50`, `cutoff_p60` and `cutoff_p70`, the
+  `binding_call` cutoffs for target precision 0.5, 0.6 and 0.7 (`NA`: no calibrated cutoff, `cutoff_note` says
+  why); `bytes`, the download size.
 }
 \description{
 List the shipped per-TF models and fallbacks

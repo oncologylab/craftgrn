@@ -2,7 +2,7 @@
 % Please edit documentation in R/object.R
 \name{load_craftgrn_object}
 \alias{load_craftgrn_object}
-\title{Re-open a CraftGRN project folder}
+\title{Re-open a CraftGRN project}
 \usage{
 load_craftgrn_object(project)
 }
@@ -10,15 +10,14 @@ load_craftgrn_object(project)
 \item{project}{Project folder written by [create_craftgrn_object()].}
 }
 \value{
-A `craftgrn` object (with `tfbs` when predictions exist).
+A `craftgrn` object, with `tfbs` when predictions exist.
 }
 \description{
-Re-open a CraftGRN project folder
+Re-open a CraftGRN project
 }
 \examples{
-ex <- system.file("shared", "example", package = "craftgrn")
-out <- file.path(tempdir(), "craftgrn_example")
-create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
-obj <- load_craftgrn_object(out)
+example_dir <- system.file("shared", "example", package = "craftgrn")
+obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
+obj <- load_craftgrn_object(obj$project)
 obj$genome
 }

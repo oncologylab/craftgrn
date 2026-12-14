@@ -19,21 +19,21 @@ LABEL_ASSAYS = ("TF_ChIP", "CUT&Tag", "CUT&RUN")
 
 @dataclass
 class CraftGRN:
-    """A CraftGRN project: the validated metadata table, the project folder and the Module 1 predictions.
+    """A CraftGRN project: the checked metadata table, the project folder and the Module 1 predictions.
 
-    The R package returns the same content as a list of class ``craftgrn``.
+    R returns the same content as a list of class ``craftgrn``.
 
     Attributes
     ----------
     metadata : pandas.DataFrame
-        One row per file (sample_id, condition, cell_type, replicate, genome, assay, tf, file_type, path, role); the
-        genome FASTA row is moved to ``fasta``.
+        One row per file (sample_id, condition, cell_type, replicate, genome, assay, tf, file_type, path, role). The
+        genome FASTA row moves to ``fasta``.
     project : pathlib.Path
         Project folder (metadata.tsv, craftgrn.json, tfbs_predictions.tsv.gz).
     genome : str
         ``"hg38"`` or ``"mm10"``.
     fasta : str or None
-        Genome FASTA path (metadata row with assay ``reference``); needed for motif scores.
+        Genome FASTA path (metadata row with assay ``reference``), needed for motif scores.
     tfbs : pandas.DataFrame or None
         Predictions from :func:`predict_tfbs`.
 
@@ -42,7 +42,8 @@ class CraftGRN:
     >>> import tempfile
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
+    >>> example_dir = shared_path("example")
+    >>> obj = cg.create_craftgrn_object(example_dir / "metadata.tsv", tempfile.mkdtemp())
     >>> obj.genome, len(obj.metadata), obj.fasta is None
     ('hg38', 5, True)
     """
@@ -73,34 +74,39 @@ def create_craftgrn_object(
     output_dir: str | os.PathLike[str],
     base_dir: str | os.PathLike[str] | None = None,
 ) -> CraftGRN:
-    """Validate a metadata table (one row per file) and create the project folder.
+    """Create a CraftGRN object from a metadata table.
 
-    Module 1 reads ATAC / DNase / H3K27ac peak files (narrowPeak signal = column 7, bed signal = column 5) with role
-    ``input``; TF ChIP / CUT&Tag / CUT&RUN peak files with role ``training_label`` (local training) or ``evaluation``;
-    an optional genome FASTA (assay ``reference``, file_type ``fasta``) is needed for motif scores.
+    Every module starts from one metadata table with one row per file. Its columns are sample_id, condition,
+    cell_type, replicate, genome, assay, tf, file_type, path and role (schema: ``shared/metadata_schema.json``). The
+    object holds the checked table and a project folder for results.
+
+    Module 1 uses three kinds of files:
+
+    * input peaks: ATAC, DNase or H3K27ac, role ``input`` (signal in narrowPeak column 7 or bed column 5);
+    * TF ChIP, CUT&Tag or CUT&RUN peaks, role ``training_label`` (training) or ``evaluation``;
+    * an optional genome FASTA (assay ``reference``, file_type ``fasta``), needed for motif scores.
 
     Parameters
     ----------
     metadata : str, os.PathLike or pandas.DataFrame
-        Path to a TSV / CSV metadata table, or a data frame. Columns: sample_id, condition, cell_type, replicate,
-        genome, assay, tf, file_type, path, role (schema: ``shared/metadata_schema.json``).
+        Metadata table: a TSV / CSV path or a data frame. Relative paths in a file refer to its folder.
     output_dir : str or os.PathLike
         Project folder to create.
     base_dir : str, os.PathLike or None, default None
-        Folder that relative paths of a data-frame ``metadata`` refer to (None: working directory; a metadata file's
-        relative paths refer to its own folder).
+        Folder that relative paths in a data-frame ``metadata`` refer to (None: the working directory).
 
     Returns
     -------
     CraftGRN
-        The project object (also written to ``output_dir``).
+        The object (also written to ``output_dir``).
 
     Examples
     --------
     >>> import tempfile
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
+    >>> example_dir = shared_path("example")
+    >>> obj = cg.create_craftgrn_object(example_dir / "metadata.tsv", tempfile.mkdtemp())
     >>> obj.genome
     'hg38'
     """
@@ -120,12 +126,12 @@ def create_craftgrn_object(
 
 
 def load_craftgrn_object(project: str | os.PathLike[str]) -> CraftGRN:
-    """Re-open a project folder written by :func:`create_craftgrn_object`.
+    """Re-open a CraftGRN project.
 
     Parameters
     ----------
     project : str or os.PathLike
-        Project folder (must contain craftgrn.json).
+        Project folder written by :func:`create_craftgrn_object`.
 
     Returns
     -------
@@ -137,8 +143,10 @@ def load_craftgrn_object(project: str | os.PathLike[str]) -> CraftGRN:
     >>> import tempfile
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
-    >>> cg.load_craftgrn_object(obj.project).genome
+    >>> example_dir = shared_path("example")
+    >>> obj = cg.create_craftgrn_object(example_dir / "metadata.tsv", tempfile.mkdtemp())
+    >>> obj = cg.load_craftgrn_object(obj.project)
+    >>> obj.genome
     'hg38'
     """
     p = Path(project)
@@ -152,14 +160,15 @@ def load_craftgrn_object(project: str | os.PathLike[str]) -> CraftGRN:
 
 
 def summarize_object(obj: CraftGRN, print_out: bool = True) -> str:
-    """Summarise a CraftGRN object: samples, Module 1 inputs, ChIP files, FASTA and which steps can run.
+    """Summarise a CraftGRN object.
 
-    The R package gives the same lines through ``summary(obj)``.
+    Lists the samples, Module 1 inputs, ChIP files and FASTA, and which steps can run. R gives the same lines with
+    ``summary(obj)``.
 
     Parameters
     ----------
     obj : CraftGRN
-        The object.
+        A CraftGRN object.
     print_out : bool, default True
         Print the summary.
 
@@ -173,7 +182,8 @@ def summarize_object(obj: CraftGRN, print_out: bool = True) -> str:
     >>> import tempfile
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
+    >>> example_dir = shared_path("example")
+    >>> obj = cg.create_craftgrn_object(example_dir / "metadata.tsv", tempfile.mkdtemp())
     >>> print(cg.summarize_object(obj, print_out=False).splitlines()[1])
       samples: 2; cell types: 2; conditions: 1
     """

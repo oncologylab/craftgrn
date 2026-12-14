@@ -1,0 +1,56 @@
+{
+  "genome": "hg38",
+  "tf": "CTCF",
+  "input": "ATAC",
+  "features": ["f_atac"],
+  "prior_features": [],
+  "prior_experiments": 0,
+  "scoring": "model",
+  "source": "local",
+  "craftgrn_version": "0.2.3",
+  "params": {
+    "num_leaves": 7,
+    "learning_rate": 0.1,
+    "n_estimators": 20
+  },
+  "inner_cv_auroc": null,
+  "config": {
+    "grid": [
+      {
+        "num_leaves": 7,
+        "learning_rate": 0.05,
+        "n_estimators": 100
+      },
+      {
+        "num_leaves": 7,
+        "learning_rate": 0.05,
+        "n_estimators": 300
+      },
+      {
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "n_estimators": 100
+      },
+      {
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "n_estimators": 300
+      }
+    ],
+    "default_params": {
+      "num_leaves": 7,
+      "learning_rate": 0.1,
+      "n_estimators": 20
+    },
+    "n_bound": 1500,
+    "n_unbound": 3000,
+    "chip_top": 50000,
+    "min_data_in_leaf": 50,
+    "use_motif": false,
+    "threads": 1,
+    "seed": 0
+  },
+  "training_rows": "A",
+  "training_cell_types": "cellA",
+  "motif_ids": []
+}

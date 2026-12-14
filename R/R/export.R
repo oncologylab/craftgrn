@@ -1,23 +1,20 @@
-#' Write TFBS predictions as BED / narrowPeak files
+#' Write TFBS predictions as BED or narrowPeak files
 #'
-#' One file per sample and TF, `<sample>.<tf>.<bed|narrowPeak>`: name = `binding_call` (`.` without a cutoff),
-#' score = within-file percentile x 1000, narrowPeak `signalValue` = `binding_score`; plus `tfbs_export.json`.
+#' Writes one file per sample and TF, named `<sample>.<tf>.<bed|narrowPeak>`, plus `tfbs_export.json`. The name
+#' column is `binding_call` (`.` without a cutoff), the score is the percentile within the file x 1000, and the
+#' narrowPeak `signalValue` is `binding_score`.
 #'
 #' @param obj A `craftgrn` object with predictions from [predict_tfbs()].
 #' @param path Output folder.
 #' @param format `"narrowPeak"` or `"bed"`.
 #' @param bound_only Write only regions called bound.
-#' @return The written file paths (invisibly).
+#' @return The paths of the written files (invisibly).
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-#' md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
-#' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
-#' cfg <- training_config(default_params = params, use_motif = FALSE)
-#' m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-#' obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = m), verbose = FALSE)
-#' files <- export_tfbs(obj, file.path(tempdir(), "craftgrn_export"))
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
+#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
+#' obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = model), verbose = FALSE)
+#' files <- export_tfbs(obj, tempfile())
 #' basename(files)
 #' @export
 export_tfbs <- function(obj, path, format = c("narrowPeak", "bed"), bound_only = FALSE) {

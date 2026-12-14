@@ -16,10 +16,11 @@ from craftgrn.core.object import CraftGRN
 def export_tfbs(
     obj: CraftGRN, path: str | os.PathLike[str], format: str = "narrowPeak", bound_only: bool = False
 ) -> list[Path]:
-    """Write TFBS predictions as BED / narrowPeak files.
+    """Write TFBS predictions as BED or narrowPeak files.
 
-    One file per sample and TF, ``<sample>.<tf>.<bed|narrowPeak>``: name = binding_call (``.`` without a cutoff),
-    score = within-file percentile x 1000, narrowPeak signalValue = binding_score; plus ``tfbs_export.json``.
+    Writes one file per sample and TF, named ``<sample>.<tf>.<bed|narrowPeak>``, plus ``tfbs_export.json``. The name
+    column is binding_call (``.`` without a cutoff), the score is the percentile within the file x 1000, and the
+    narrowPeak signalValue is binding_score.
 
     Parameters
     ----------
@@ -35,22 +36,17 @@ def export_tfbs(
     Returns
     -------
     list of pathlib.Path
-        The written files.
+        The paths of the written files.
 
     Examples
     --------
     >>> import tempfile
-    >>> import pandas as pd
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> ex = shared_path("example")
-    >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
-    >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
-    >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
-    >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
-    >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
-    >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
-    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": m}, verbose=False)
+    >>> example_dir = shared_path("example")
+    >>> obj = cg.create_craftgrn_object(example_dir / "metadata.tsv", tempfile.mkdtemp())
+    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
+    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": model}, verbose=False)
     >>> [f.name for f in cg.export_tfbs(obj, tempfile.mkdtemp())]
     ['A.CTCF.narrowPeak', 'B.CTCF.narrowPeak']
     """

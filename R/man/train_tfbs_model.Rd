@@ -2,7 +2,7 @@
 % Please edit documentation in R/train.R
 \name{train_tfbs_model}
 \alias{train_tfbs_model}
-\title{Train a local per-TF TFBS model}
+\title{Train a per-TF TFBS model on your data}
 \usage{
 train_tfbs_model(
   obj,
@@ -21,32 +21,32 @@ train_tfbs_model(
 
 \item{config}{Settings from [training_config()].}
 
-\item{input}{Input to train on (default: from the first training sample's peak files).}
+\item{input}{Input to train on (default: the input of the first training sample).}
 
-\item{motif}{Optional motif: list of list(id, counts = positions x 4 count matrix); default the built-in motif.}
+\item{motif}{Optional motif: a list of `list(id, counts)`, with `counts` a positions x 4 (A, C, G, T) count
+matrix. Default: the TF's built-in motif.}
 
-\item{evaluate}{Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, else a
-chromosome split (even chromosomes held out).}
+\item{evaluate}{Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, otherwise
+a chromosome split (even chromosomes held out).}
 
 \item{fasta}{Genome FASTA path (default: the object's `reference` row).}
 }
 \value{
-A `craftgrn_tfbs_model` (card: training samples and cell types, chosen parameters, inner CV AUROC and,
-  with `evaluate = TRUE`, held-out metrics in `card$held_out`).
+A `craftgrn_tfbs_model`. Its card lists the training samples and cell types, the chosen parameters, the
+  inner CV AUROC and, with `evaluate = TRUE`, held-out metrics in `card$held_out`.
 }
 \description{
-Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows of `tf` with role `training_label`; each such sample
-needs input peak files under the same `sample_id`. Features are within-sample percentiles of the input signal(s)
-and the TF's motif score; label = within-sample percentile of the ChIP signal among bound regions.
+Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows for `tf` with role `training_label`. Each of these
+samples needs input peak files under the same `sample_id`. The features are within-sample percentiles of the
+input signal and the TF's motif score. The label is the within-sample percentile of the ChIP signal among bound
+regions.
 }
 \examples{
-ex <- system.file("shared", "example", package = "craftgrn")
-md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+example_dir <- system.file("shared", "example", package = "craftgrn")
+# sample A has role training_label, sample B has role evaluation
+obj <- create_craftgrn_object(file.path(example_dir, "metadata_training.tsv"), tempfile())
 params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
-cfg <- training_config(default_params = params, use_motif = FALSE)
-m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-m
-m$card$params
+config <- training_config(default_params = params, use_motif = FALSE)
+model <- train_tfbs_model(obj, "CTCF", config = config, input = "ATAC")
+model
 }

@@ -4,7 +4,7 @@
 \alias{print.craftgrn_tfbs_model}
 \alias{load_model}
 \alias{save_model}
-\title{Read or write a TFBS model bundle}
+\title{Read or write a TFBS model}
 \usage{
 \method{print}{craftgrn_tfbs_model}(x, ...)
 
@@ -24,22 +24,16 @@ save_model(model, path)
 \item{model}{A `craftgrn_tfbs_model`.}
 }
 \value{
-`load_model()`: a `craftgrn_tfbs_model`; `save_model()`: the folder path (invisibly).
+`load_model()`: a `craftgrn_tfbs_model`. `save_model()`: the folder path (invisibly).
 }
 \description{
-A model bundle is a folder with `model.json` (model card), `start_model.txt` (LightGBM text model) and, where
-used, `prior_model.txt`, `prior_table.tsv.gz` and a motif file. `load_model()` refuses a genome or input that
-does not match the card.
+A model is a folder with `model.json` (the model card), `start_model.txt` (LightGBM text model) and, where used,
+`prior_model.txt`, `prior_table.tsv.gz` and a motif file. `load_model()` stops if `genome` or `input` does not
+match the card.
 }
 \examples{
-ex <- system.file("shared", "example", package = "craftgrn")
-md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
-params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
-cfg <- training_config(default_params = params, use_motif = FALSE)
-m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-path <- save_model(m, file.path(tempdir(), "CTCF_model"))
-m2 <- load_model(path, genome = "hg38", input = "ATAC")
-m2
+example_dir <- system.file("shared", "example", package = "craftgrn")
+model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"), genome = "hg38", input = "ATAC")
+model
+save_model(model, tempfile())
 }

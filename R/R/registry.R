@@ -44,11 +44,12 @@
 #'
 #' @param genome `"hg38"` or `"mm10"`.
 #' @param input Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`.
-#' @return A data frame with one row per TF and input: model kind, training data tier, scoring, features, the motif
-#'   matrices scored per input part (`motif_A` for ATAC / DNase, `motif_K` for H3K27ac; `"HOCOMOCO:<id>"`,
-#'   `"JASPAR:<id>+<id>"` or `"de novo"`), `motif_flags` (models whose training tables were scored with more than one
-#'   matrix set), the `binding_call` cutoffs for target precision 0.5 / 0.6 / 0.7 (`cutoff_p50`, `cutoff_p60`,
-#'   `cutoff_p70`; `NA` = no calibrated cutoff, `cutoff_note` says why) and download size in bytes.
+#' @return A data frame with one row per TF and input. Columns: `tf`, `input`, `kind`, `tier` (training data
+#'   tier), `scoring` and `features`; `motif_A` and `motif_K`, the motif matrices scored on the ATAC or DNase part
+#'   and on the H3K27ac part (`"HOCOMOCO:<id>"`, `"JASPAR:<id>+<id>"` or `"de novo"`); `motif_flags`, set where the
+#'   training tables were scored with more than one matrix set; `cutoff_p50`, `cutoff_p60` and `cutoff_p70`, the
+#'   `binding_call` cutoffs for target precision 0.5, 0.6 and 0.7 (`NA`: no calibrated cutoff, `cutoff_note` says
+#'   why); `bytes`, the download size.
 #' @examples
 #' head(list_models("hg38", "ATAC"))
 #' @export
@@ -150,20 +151,19 @@ list_models <- function(genome, input = NULL) {
 
 #' Download shipped models into the cache
 #'
-#' Downloads and verifies (SHA-256) the model archives of the selected TFs. The first model of a genome downloads
-#' that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB); it is checked by SHA-256, kept in the
-#' cache, and every model is unpacked from it and checked against its own SHA-256. Set the environment variable
-#' `CRAFTGRN_MODEL_DIR` to use a local copy of the model bundle instead.
+#' Downloads the models of the selected TFs and checks each against its SHA-256. The first download for a genome
+#' fetches that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB) and keeps it in the cache. Set the
+#' environment variable `CRAFTGRN_MODEL_DIR` to use a local copy of the bundle instead.
 #'
-#' The model files are licensed separately from the package code: models CC BY 4.0.
+#' The model files are licensed CC BY 4.0, separately from the package code.
 #'
 #' @inheritParams list_models
-#' @param tfs Optional character vector of TF symbols (default: all).
-#' @param cache Cache folder (default `tools::R_user_dir("craftgrn", "cache")` or `CRAFTGRN_CACHE`).
+#' @param tfs TF symbols (default: all).
+#' @param cache Cache folder (default: `CRAFTGRN_CACHE` or `tools::R_user_dir("craftgrn", "cache")`).
 #' @return The registry rows fetched (invisibly).
 #' @examples
 #' \dontrun{
-#' # downloads the hg38 model bundle (about 352 MB) once into the cache
+#' # downloads the hg38 model bundle (about 352 MB) once
 #' download_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
 #' }
 #' @export
@@ -195,26 +195,20 @@ print.craftgrn_tfbs_model <- function(x, ...) {
 
 .read_text <- function(path) readChar(path, file.size(path), useBytes = TRUE)
 
-#' Read or write a TFBS model bundle
+#' Read or write a TFBS model
 #'
-#' A model bundle is a folder with `model.json` (model card), `start_model.txt` (LightGBM text model) and, where
-#' used, `prior_model.txt`, `prior_table.tsv.gz` and a motif file. `load_model()` refuses a genome or input that
-#' does not match the card.
+#' A model is a folder with `model.json` (the model card), `start_model.txt` (LightGBM text model) and, where used,
+#' `prior_model.txt`, `prior_table.tsv.gz` and a motif file. `load_model()` stops if `genome` or `input` does not
+#' match the card.
 #'
 #' @param path Model folder.
 #' @param genome,input Optional expected genome and input.
-#' @return `load_model()`: a `craftgrn_tfbs_model`; `save_model()`: the folder path (invisibly).
+#' @return `load_model()`: a `craftgrn_tfbs_model`. `save_model()`: the folder path (invisibly).
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
-#' md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
-#' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
-#' cfg <- training_config(default_params = params, use_motif = FALSE)
-#' m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-#' path <- save_model(m, file.path(tempdir(), "CTCF_model"))
-#' m2 <- load_model(path, genome = "hg38", input = "ATAC")
-#' m2
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"), genome = "hg38", input = "ATAC")
+#' model
+#' save_model(model, tempfile())
 #' @export
 load_model <- function(path, genome = NULL, input = NULL) {
   card <- jsonlite::read_json(file.path(path, "model.json"))

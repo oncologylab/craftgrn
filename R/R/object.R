@@ -3,22 +3,22 @@
 
 #' Create a CraftGRN object from a metadata table
 #'
-#' Every module starts from one metadata table with one row per file: `sample_id`, `condition`, `cell_type`,
-#' `replicate`, `genome`, `assay`, `tf`, `file_type`, `path`, `role`. The object holds the validated table and a
-#' project folder where results are written.
+#' Every module starts from one metadata table with one row per file. Its columns are `sample_id`, `condition`,
+#' `cell_type`, `replicate`, `genome`, `assay`, `tf`, `file_type`, `path` and `role`. The object holds the checked
+#' table and a project folder for results.
 #'
-#' Module 1 reads ATAC / DNase / H3K27ac peak files (`narrowPeak` signal = column 7, `bed` signal = column 5) with
-#' role `input`; TF ChIP / CUT&Tag / CUT&RUN peak files with role `training_label` (local training) or `evaluation`;
-#' an optional genome FASTA (assay `reference`, file_type `fasta`) is needed for motif scores.
+#' Module 1 uses three kinds of files:
+#' * input peaks: ATAC, DNase or H3K27ac, role `input` (signal in `narrowPeak` column 7 or `bed` column 5);
+#' * TF ChIP, CUT&Tag or CUT&RUN peaks, role `training_label` (training) or `evaluation`;
+#' * an optional genome FASTA (assay `reference`, file_type `fasta`), needed for motif scores.
 #'
-#' @param metadata Path to a TSV / CSV metadata table, or a data frame.
+#' @param metadata Metadata table: a TSV / CSV path or a data frame. Relative paths in a file refer to its folder.
 #' @param output_dir Project folder to create.
-#' @param base_dir Folder that relative paths of a data-frame `metadata` refer to (default: working directory).
+#' @param base_dir Folder that relative paths in a data-frame `metadata` refer to (default: the working directory).
 #' @return A `craftgrn` object.
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' out <- file.path(tempdir(), "craftgrn_example")
-#' obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
 #' obj
 #' @export
 create_craftgrn_object <- function(metadata, output_dir, base_dir = NULL) {
@@ -34,15 +34,14 @@ create_craftgrn_object <- function(metadata, output_dir, base_dir = NULL) {
   obj
 }
 
-#' Re-open a CraftGRN project folder
+#' Re-open a CraftGRN project
 #'
 #' @param project Project folder written by [create_craftgrn_object()].
-#' @return A `craftgrn` object (with `tfbs` when predictions exist).
+#' @return A `craftgrn` object, with `tfbs` when predictions exist.
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' out <- file.path(tempdir(), "craftgrn_example")
-#' create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
-#' obj <- load_craftgrn_object(out)
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
+#' obj <- load_craftgrn_object(obj$project)
 #' obj$genome
 #' @export
 load_craftgrn_object <- function(project) {
@@ -88,14 +87,15 @@ load_craftgrn_object <- function(project) {
 
 #' Summarise a CraftGRN object
 #'
+#' Lists the samples, Module 1 inputs, ChIP files and FASTA, and which steps can run.
+#'
 #' @param object,x A `craftgrn` object.
 #' @param ... Unused.
-#' @return `summary()`: the summary lines (class `summary.craftgrn`); the `print()` methods return their argument
+#' @return `summary()`: the summary lines (class `summary.craftgrn`). The `print()` methods return their argument
 #'   invisibly.
 #' @examples
-#' ex <- system.file("shared", "example", package = "craftgrn")
-#' out <- file.path(tempdir(), "craftgrn_example")
-#' obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+#' example_dir <- system.file("shared", "example", package = "craftgrn")
+#' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
 #' summary(obj)
 #' @export
 summary.craftgrn <- function(object, ...) {

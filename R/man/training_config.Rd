@@ -42,5 +42,12 @@ Training settings for local TFBS models
 }
 \details{
 The Python package exposes the same settings as the dataclass `craftgrn.TrainingConfig` (same field
-  names and defaults); R uses a constructor function, the idiomatic form in R.
+  names and defaults); R uses a constructor function, the idiomatic form in R. The default grid is
+  `num_leaves` 7 / 31 x `learning_rate` 0.05 x `n_estimators` 100 / 300 (4 settings, the grid the shipped models
+  were tuned on).
+}
+\examples{
+cfg <- training_config()
+length(cfg$grid)
+small <- training_config(grid = list(list(num_leaves = 7, learning_rate = 0.1, n_estimators = 50)))
 }

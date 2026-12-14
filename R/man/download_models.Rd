@@ -27,3 +27,9 @@ cache, and every model is unpacked from it and checked against its own SHA-256. 
 \details{
 The model files are licensed separately from the package code: models CC BY 4.0.
 }
+\examples{
+\dontrun{
+# downloads the hg38 model bundle (about 354 MB) once into the cache
+download_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
+}
+}

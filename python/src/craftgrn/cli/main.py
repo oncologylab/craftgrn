@@ -41,7 +41,7 @@ def init(
 @models_app.command("list")
 def models_list(
     genome: str = typer.Option(..., help="hg38 or mm10"),
-    input: str | None = typer.Option(None, help="ATAC, DNase, H3K27ac or ATAC+H3K27ac"),
+    input: str | None = typer.Option(None, help="ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all)"),
 ) -> None:
     """List shipped models and fallbacks."""
     typer.echo(cg.list_models(genome, input).to_csv(sep="\t", index=False), nl=False)
@@ -49,10 +49,12 @@ def models_list(
 
 @models_app.command("download")
 def models_download(
-    genome: str = typer.Option(...),
-    tfs: str | None = typer.Option(None, help="Comma-separated TFs"),
-    input: str | None = typer.Option(None),
-    cache_dir: Path | None = typer.Option(None),
+    genome: str = typer.Option(..., help="hg38 or mm10"),
+    tfs: str | None = typer.Option(None, help="Comma-separated TFs (default: all)"),
+    input: str | None = typer.Option(None, help="ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all)"),
+    cache_dir: Path | None = typer.Option(
+        None, help="Model cache folder (default: CRAFTGRN_CACHE or the user cache folder)"
+    ),
 ) -> None:
     """Download and verify model archives into the cache."""
     r = cg.download_models(genome, _tfs(tfs), input, cache_dir)
@@ -63,8 +65,10 @@ def models_download(
 def tfbs_predict(
     project: Path = PROJECT,
     tfs: str | None = typer.Option(None, help="Comma-separated TFs (default: all)"),
-    threads: int = typer.Option(1),
-    cache_dir: Path | None = typer.Option(None),
+    threads: int = typer.Option(1, help="Threads (results do not depend on it)"),
+    cache_dir: Path | None = typer.Option(
+        None, help="Model cache folder (default: CRAFTGRN_CACHE or the user cache folder)"
+    ),
     model_dir: Path | None = typer.Option(None, help="Local copy of the model bundle"),
     target_precision: float = typer.Option(0.6, help="binding_call cutoff: 0.5, 0.6 or 0.7"),
 ) -> None:
@@ -84,9 +88,9 @@ def tfbs_predict(
 @tfbs_app.command("train")
 def tfbs_train(
     project: Path = PROJECT,
-    tf: str = typer.Option(...),
-    out: Path | None = typer.Option(None),
-    threads: int = typer.Option(1),
+    tf: str = typer.Option(..., help="TF symbol"),
+    out: Path | None = typer.Option(None, help="Model folder (default: <project>/models/<tf>)"),
+    threads: int = typer.Option(1, help="Threads (results do not depend on it)"),
 ) -> None:
     """Train a local model for one TF (rows with role training_label); saves <project>/models/<tf>/."""
     m = cg.train_tfbs_model(cg.load_craftgrn_object(project), tf, cg.TrainingConfig(threads=threads))
@@ -97,9 +101,11 @@ def tfbs_train(
 @tfbs_app.command("combine")
 def tfbs_combine(
     project: Path = PROJECT,
-    tf: str = typer.Option(...),
-    cache_dir: Path | None = typer.Option(None),
-    model_dir: Path | None = typer.Option(None),
+    tf: str = typer.Option(..., help="TF symbol (local model in <project>/models/<tf>)"),
+    cache_dir: Path | None = typer.Option(
+        None, help="Model cache folder (default: CRAFTGRN_CACHE or the user cache folder)"
+    ),
+    model_dir: Path | None = typer.Option(None, help="Local copy of the model bundle"),
 ) -> None:
     """Blend the local model of a TF with its shipped model; saves <project>/models/<tf>_combined/."""
     local = cg.load_model(project / "models" / tf)
@@ -110,9 +116,11 @@ def tfbs_combine(
 @tfbs_app.command("evaluate")
 def tfbs_evaluate(
     project: Path = PROJECT,
-    tfs: str | None = typer.Option(None),
-    cache_dir: Path | None = typer.Option(None),
-    model_dir: Path | None = typer.Option(None),
+    tfs: str | None = typer.Option(None, help="Comma-separated TFs (default: all)"),
+    cache_dir: Path | None = typer.Option(
+        None, help="Model cache folder (default: CRAFTGRN_CACHE or the user cache folder)"
+    ),
+    model_dir: Path | None = typer.Option(None, help="Local copy of the model bundle"),
 ) -> None:
     """TF-specific AUROC / AUPRC on rows with role evaluation; writes <project>/tfbs_evaluation.tsv."""
     r = cg.evaluate_tfbs(cg.load_craftgrn_object(project), _tfs(tfs), cache=cache_dir, model_dir=model_dir)

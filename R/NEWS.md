@@ -1,3 +1,12 @@
+# craftgrn 0.2.2
+
+* `train_tfbs_model()`: the default tuning grid of `training_config()` is now the
+  grid the shipped models were tuned on: `num_leaves` 7 / 31 x `learning_rate`
+  0.05 x `n_estimators` 100 / 300 (4 settings; was 12). Local models now follow
+  the shipped recipe and tune with 3x fewer fits. Pass `grid` to search more settings.
+* Documentation: examples for every exported function, fuller return values, and
+  a defaults table generated from the code (`dev/defaults_table.py`).
+
 # craftgrn 0.2.1
 
 * Model registry rebuilt from the updated cross-input serving decisions. The model

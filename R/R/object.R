@@ -38,6 +38,12 @@ create_craftgrn_object <- function(metadata, output_dir, base_dir = NULL) {
 #'
 #' @param project Project folder written by [create_craftgrn_object()].
 #' @return A `craftgrn` object (with `tfbs` when predictions exist).
+#' @examples
+#' ex <- system.file("shared", "example", package = "craftgrn")
+#' out <- file.path(tempdir(), "craftgrn_example")
+#' create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+#' obj <- load_craftgrn_object(out)
+#' obj$genome
 #' @export
 load_craftgrn_object <- function(project) {
   if (!file.exists(file.path(project, "craftgrn.json")))
@@ -84,7 +90,13 @@ load_craftgrn_object <- function(project) {
 #'
 #' @param object,x A `craftgrn` object.
 #' @param ... Unused.
-#' @return `summary()`: the summary lines (character), invisibly after printing via `print()`.
+#' @return `summary()`: the summary lines (class `summary.craftgrn`); the `print()` methods return their argument
+#'   invisibly.
+#' @examples
+#' ex <- system.file("shared", "example", package = "craftgrn")
+#' out <- file.path(tempdir(), "craftgrn_example")
+#' obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+#' summary(obj)
 #' @export
 summary.craftgrn <- function(object, ...) {
   md <- object$metadata

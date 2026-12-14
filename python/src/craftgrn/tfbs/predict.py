@@ -138,14 +138,64 @@ def predict_tfbs(
 ) -> CraftGRN:
     """Predict TF binding in every region of every input sample.
 
-    tfs: TF symbols (default: all with a shipped model or fallback for the sample's input). models: local
-    models (TF -> TFBSModel from train_tfbs_model / combine_with_pretrained) used instead of shipped ones.
+    Scores every region of every input sample (ATAC, DNase and / or H3K27ac peaks with role ``input``) with the
+    shipped per-TF model (or a fallback where no model exists), or with local models. The region set of a sample is
+    the union of its peak files; with ATAC and H3K27ac peaks the two unions are merged.
     Adds obj.tfbs (sample_id, tf, chrom, start, end, binding_score, binding_call, model, input) and writes it.
     binding_score ranks regions within a sample (not a probability). binding_call is 'bound' where binding_score >=
     the line's cutoff for target_precision (0.5, 0.6 or 0.7): the lowest score whose precision reached that value on
     held-out (leave-one-cell-type-out) scores of the model's training rows. The realised precision depends on the share
     of bound regions in the user's peaks.
     binding_call is NA where the line has no calibrated cutoff (see list_models()).
+
+    Parameters
+    ----------
+    obj : CraftGRN
+        Object from :func:`create_craftgrn_object`.
+    tfs : sequence of str or None, default None
+        TF symbols (None: every TF with a model or fallback for the sample's input, plus the TFs of ``models``; give
+        ``tfs`` with ``models`` to score only the local models).
+    samples : sequence of str or None, default None
+        Sample ids (None: all input samples).
+    models : dict of str to TFBSModel or None, default None
+        Local models (TF symbol -> model from :func:`train_tfbs_model` or :func:`combine_with_pretrained`), used
+        instead of shipped models.
+    fasta : str or None, default None
+        Genome FASTA path (None: the object's ``reference`` row).
+    cache : str, os.PathLike or None, default None
+        Model cache folder (see :func:`download_models`).
+    model_dir : str, os.PathLike or None, default None
+        Local copy of the model bundle (also ``CRAFTGRN_MODEL_DIR``).
+    threads : int, default 1
+        Threads for motif scanning and LightGBM; results do not depend on it.
+    target_precision : float, default 0.6
+        Target precision of ``binding_call``: 0.5, 0.6 or 0.7.
+    verbose : bool, default True
+        Print progress messages.
+
+    Returns
+    -------
+    CraftGRN
+        The object with ``tfbs`` (sample_id, tf, chrom, start, end, binding_score, binding_call, model, input); also
+        written to ``<project>/tfbs_predictions.tsv.gz``.
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import pandas as pd
+    >>> import craftgrn as cg
+    >>> from craftgrn.core.resources import shared_path
+    >>> ex = shared_path("example")
+    >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
+    >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
+    >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
+    >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
+    >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
+    >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
+    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": m}, verbose=False)
+    >>> list(obj.tfbs.columns)
+    ['sample_id', 'tf', 'chrom', 'start', 'end', 'binding_score', 'binding_call', 'model', 'input']
+    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF", "FOXA1"])  # shipped models; downloads the hg38 bundle  # doctest: +SKIP
     """
     ccol = cutoff_column(target_precision)
     md, g = obj.metadata, obj.genome

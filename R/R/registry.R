@@ -161,6 +161,11 @@ list_models <- function(genome, input = NULL) {
 #' @param tfs Optional character vector of TF symbols (default: all).
 #' @param cache Cache folder (default `tools::R_user_dir("craftgrn", "cache")` or `CRAFTGRN_CACHE`).
 #' @return The registry rows fetched (invisibly).
+#' @examples
+#' \dontrun{
+#' # downloads the hg38 model bundle (about 354 MB) once into the cache
+#' download_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
+#' }
 #' @export
 download_models <- function(genome, tfs = NULL, input = NULL, cache = NULL) {
   r <- .registry(genome)
@@ -176,6 +181,9 @@ download_models <- function(genome, tfs = NULL, input = NULL, cache = NULL) {
                  motif = motif, parts = parts), class = "craftgrn_tfbs_model")
 }
 
+#' @rdname load_model
+#' @param x A `craftgrn_tfbs_model`.
+#' @param ... Unused.
 #' @export
 print.craftgrn_tfbs_model <- function(x, ...) {
   c <- x$card
@@ -196,6 +204,17 @@ print.craftgrn_tfbs_model <- function(x, ...) {
 #' @param path Model folder.
 #' @param genome,input Optional expected genome and input.
 #' @return `load_model()`: a `craftgrn_tfbs_model`; `save_model()`: the folder path (invisibly).
+#' @examples
+#' ex <- system.file("shared", "example", package = "craftgrn")
+#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
+#' md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
+#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+#' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
+#' cfg <- training_config(default_params = params, use_motif = FALSE)
+#' m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
+#' path <- save_model(m, file.path(tempdir(), "CTCF_model"))
+#' m2 <- load_model(path, genome = "hg38", input = "ATAC")
+#' m2
 #' @export
 load_model <- function(path, genome = NULL, input = NULL) {
   card <- jsonlite::read_json(file.path(path, "model.json"))

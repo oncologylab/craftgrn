@@ -1,0 +1,24 @@
+item,r,python,status
+constant genomes,"[""hg38"", ""mm10""]","[""hg38"", ""mm10""]",same
+constant input_keys,"[""ATAC"", ""DNase"", ""H3K27ac"", ""ATAC+H3K27ac""]","[""ATAC"", ""DNase"", ""H3K27ac"", ""ATAC+H3K27ac""]",same
+constant cutoff_cols,"{""0.5"": ""cutoff_p50"", ""0.6"": ""cutoff_p60"", ""0.7"": ""cutoff_p70""}","{""0.5"": ""cutoff_p50"", ""0.6"": ""cutoff_p60"", ""0.7"": ""cutoff_p70""}",same
+constant features,"{""ATAC"": [""f_atac"", ""f_pwm""], ""DNase"": [""f_atac"", ""f_pwm""], ""H3K27ac"": [""f_k27"", ""f_pwm""], ""ATAC+H3K27ac"": [""f_atac"", ""f_k27"", ""f_pwm""]}","{""ATAC"": [""f_atac"", ""f_pwm""], ""DNase"": [""f_atac"", ""f_pwm""], ""H3K27ac"": [""f_k27"", ""f_pwm""], ""ATAC+H3K27ac"": [""f_atac"", ""f_k27"", ""f_pwm""]}",same
+constant out_columns,"[""sample_id"", ""tf"", ""chrom"", ""start"", ""end"", ""binding_score"", ""binding_call"", ""model"", ""input""]","[""sample_id"", ""tf"", ""chrom"", ""start"", ""end"", ""binding_score"", ""binding_call"", ""model"", ""input""]",same
+constant input_assays,"[""ATAC"", ""DNase"", ""H3K27ac""]","[""ATAC"", ""DNase"", ""H3K27ac""]",same
+constant label_assays,"[""TF_ChIP"", ""CUT&Tag"", ""CUT&RUN""]","[""TF_ChIP"", ""CUT&Tag"", ""CUT&RUN""]",same
+constant kinds,"{""model"": ""per-TF model"", ""fallback_motif_x_signal"": ""fallback: untrained motif x signal"", ""fallback_motif"": ""fallback: motif alone (no model)""}","{""model"": ""per-TF model"", ""fallback_motif_x_signal"": ""fallback: untrained motif x signal"", ""fallback_motif"": ""fallback: motif alone (no model)""}",same
+constant model_url,"""https://zenodo.org/records/25076872/files/{file}?download=1""","""https://zenodo.org/records/25076872/files/{file}?download=1""",same
+constant lgb_params,"{""objective"": ""regression"", ""deterministic"": true, ""force_row_wise"": true, ""num_threads"": 1, ""seed"": 0, ""verbose"": -1, ""min_data_in_leaf"": 50, ""num_leaves"": 15, ""learning_rate"": 0.05}","{""objective"": ""regression"", ""deterministic"": true, ""force_row_wise"": true, ""num_threads"": 1, ""seed"": 0, ""verbose"": -1, ""min_data_in_leaf"": 50, ""num_leaves"": 15, ""learning_rate"": 0.05}",same
+constant grid,"[{""num_leaves"": 7, ""learning_rate"": 0.05, ""n_estimators"": 100}, {""num_leaves"": 7, ""learning_rate"": 0.05, ""n_estimators"": 300}, {""num_leaves"": 31, ""learning_rate"": 0.05, ""n_estimators"": 100}, {""num_leaves"": 31, ""learning_rate"": 0.05, ""n_estimators"": 300}]","[{""num_leaves"": 7, ""learning_rate"": 0.05, ""n_estimators"": 100}, {""num_leaves"": 7, ""learning_rate"": 0.05, ""n_estimators"": 300}, {""num_leaves"": 31, ""learning_rate"": 0.05, ""n_estimators"": 100}, {""num_leaves"": 31, ""learning_rate"": 0.05, ""n_estimators"": 300}]",same
+constant version,"""0.2.2""","""0.2.2""",same
+training_config default_params,"{""num_leaves"": 15, ""learning_rate"": 0.05, ""n_estimators"": 300}","{""num_leaves"": 15, ""learning_rate"": 0.05, ""n_estimators"": 300}",same
+training_config n_bound,1500,1500,same
+training_config n_unbound,3000,3000,same
+training_config chip_top,50000,50000,same
+training_config min_data_in_leaf,50,50,same
+training_config use_motif,true,true,same
+training_config threads,1,1,same
+training_config seed,0,0,same
+train_tfbs_model(config),training_config(),None,form: R default training_config(); Python None -> TrainingConfig() (same settings)
+summary.craftgrn(...),,,"form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True)"
+summary.craftgrn(print_out),,True,"form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True)"

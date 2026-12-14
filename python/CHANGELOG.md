@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2
+
+- `train_tfbs_model()`: the default tuning grid of `TrainingConfig` is now the grid the shipped models were tuned on:
+  `num_leaves` 7 / 31 x `learning_rate` 0.05 x `n_estimators` 100 / 300 (4 settings; was 12). Local models now follow
+  the shipped recipe and tune with 3x fewer fits. Pass `grid` to search more settings.
+- Documentation: doctested examples for every public function, help text for every CLI option, and a defaults table
+  generated from the code (`dev/defaults_table.py`).
+
 ## 0.2.1
 
 - Model registry rebuilt from the updated cross-input serving decisions. The model files are unchanged (same Zenodo

@@ -18,8 +18,15 @@
 \item{...}{Unused.}
 }
 \value{
-`summary()`: the summary lines (character), invisibly after printing via `print()`.
+`summary()`: the summary lines (class `summary.craftgrn`); the `print()` methods return their argument
+  invisibly.
 }
 \description{
 Summarise a CraftGRN object
+}
+\examples{
+ex <- system.file("shared", "example", package = "craftgrn")
+out <- file.path(tempdir(), "craftgrn_example")
+obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+summary(obj)
 }

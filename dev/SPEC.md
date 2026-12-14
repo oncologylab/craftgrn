@@ -16,7 +16,7 @@
 CLI (Python): craftgrn init / models list|download / tfbs predict.
 
 Metadata columns: sample_id, condition, cell_type, replicate, genome (hg38 | mm10), assay (ATAC, DNase, H3K27ac,
-TF_ChIP, TF_CUTandTag, TF_CUTandRUN, reference), tf, file_type (narrowPeak, bed, fasta), path, role (input,
+TF_ChIP, CUT&Tag, CUT&RUN, RNA, reference), tf, file_type (narrowPeak, bed, fasta), path, role (input,
 training_label, evaluation). Output obj$tfbs / obj.tfbs: sample_id, tf, chrom, start, end, binding_score,
 binding_call, model, input.
 binding_call = bound where binding_score >= the line's cutoff for target_precision (0.5 / 0.6 default / 0.7; registry
@@ -81,5 +81,5 @@ any thread count and between R and Python).
 ## Local training (cross-language deterministic)
 ChIP capped at its 50,000 strongest peaks; label = pct of overlapping ChIP signal among bound regions; sampling by
 sha256("sample_id|region") order (1,500 bound + 3,000 unbound); 2-fold grouped tuning over samples in hash order;
-LightGBM regression, deterministic, force_row_wise, seed 0, grid num_leaves 7/15/31 x lr 0.05/0.1 x rounds 100/300;
+LightGBM regression, deterministic, force_row_wise, seed 0, grid num_leaves 7/31 x lr 0.05 x rounds 100/300 (the shipped models' grid);
 held-out evaluation leave-one-cell-type-out (>= 2 cell types) else odd / even chromosomes.

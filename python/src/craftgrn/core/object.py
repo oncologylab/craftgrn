@@ -19,6 +19,25 @@ LABEL_ASSAYS = ("TF_ChIP", "CUT&Tag", "CUT&RUN")
 
 @dataclass
 class CraftGRN:
+    """A CraftGRN project: the validated metadata table, the project folder and the Module 1 predictions.
+
+    Attributes
+    ----------
+    metadata : pandas.DataFrame
+        One row per file (sample_id, condition, cell_type, replicate, genome, assay, tf, file_type, path, role); the
+        genome FASTA row is moved to ``fasta``.
+    project : pathlib.Path
+        Project folder (metadata.tsv, craftgrn.json, tfbs_predictions.tsv.gz).
+    genome : str
+        ``"hg38"`` or ``"mm10"``.
+    fasta : str or None
+        Genome FASTA path (metadata row with assay ``reference``); needed for motif scores.
+    tfbs : pandas.DataFrame or None
+        Predictions from :func:`predict_tfbs`.
+
+    The R package returns the same content as a list of class ``craftgrn``.
+    """
+
     metadata: pd.DataFrame
     project: Path
     genome: str
@@ -29,6 +48,7 @@ class CraftGRN:
         return summarize_object(self, print_out=False)
 
     def save(self) -> Path:
+        """Write metadata.tsv, craftgrn.json and (with predictions) tfbs_predictions.tsv.gz; return the folder."""
         self.project.mkdir(parents=True, exist_ok=True)
         self.metadata.to_csv(self.project / "metadata.tsv", sep="\t", index=False)
         info = {"craftgrn_version": __version__, "genome": self.genome, "fasta": self.fasta}
@@ -44,7 +64,37 @@ def create_craftgrn_object(
     output_dir: str | os.PathLike[str],
     base_dir: str | os.PathLike[str] | None = None,
 ) -> CraftGRN:
-    """Validate a metadata table (one row per file) and create the project folder `output_dir`."""
+    """Validate a metadata table (one row per file) and create the project folder.
+
+    Module 1 reads ATAC / DNase / H3K27ac peak files (narrowPeak signal = column 7, bed signal = column 5) with role
+    ``input``; TF ChIP / CUT&Tag / CUT&RUN peak files with role ``training_label`` (local training) or ``evaluation``;
+    an optional genome FASTA (assay ``reference``, file_type ``fasta``) is needed for motif scores.
+
+    Parameters
+    ----------
+    metadata : str, os.PathLike or pandas.DataFrame
+        Path to a TSV / CSV metadata table, or a data frame. Columns: sample_id, condition, cell_type, replicate,
+        genome, assay, tf, file_type, path, role (schema: ``shared/metadata_schema.json``).
+    output_dir : str or os.PathLike
+        Project folder to create.
+    base_dir : str, os.PathLike or None, default None
+        Folder that relative paths of a data-frame ``metadata`` refer to (None: working directory; a metadata file's
+        relative paths refer to its own folder).
+
+    Returns
+    -------
+    CraftGRN
+        The project object (also written to ``output_dir``).
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import craftgrn as cg
+    >>> from craftgrn.core.resources import shared_path
+    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
+    >>> obj.genome
+    'hg38'
+    """
     md = read_metadata(metadata, base_dir)
     genome = check_genome(md.genome.iloc[0])
     ref = md[(md.assay == "reference") & (md.file_type == "fasta")]
@@ -61,7 +111,27 @@ def create_craftgrn_object(
 
 
 def load_craftgrn_object(project: str | os.PathLike[str]) -> CraftGRN:
-    """Re-open a project folder written by create_craftgrn_object()."""
+    """Re-open a project folder written by :func:`create_craftgrn_object`.
+
+    Parameters
+    ----------
+    project : str or os.PathLike
+        Project folder (must contain craftgrn.json).
+
+    Returns
+    -------
+    CraftGRN
+        The object, with ``tfbs`` when predictions exist.
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import craftgrn as cg
+    >>> from craftgrn.core.resources import shared_path
+    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
+    >>> cg.load_craftgrn_object(obj.project).genome
+    'hg38'
+    """
     p = Path(project)
     if not (p / "craftgrn.json").exists():
         raise FileNotFoundError(f"{p} is not a CraftGRN project folder (no craftgrn.json)")
@@ -73,6 +143,31 @@ def load_craftgrn_object(project: str | os.PathLike[str]) -> CraftGRN:
 
 
 def summarize_object(obj: CraftGRN, print_out: bool = True) -> str:
+    """Summarise a CraftGRN object: samples, Module 1 inputs, ChIP files, FASTA and which steps can run.
+
+    The R package gives the same lines through ``summary(obj)``.
+
+    Parameters
+    ----------
+    obj : CraftGRN
+        The object.
+    print_out : bool, default True
+        Print the summary.
+
+    Returns
+    -------
+    str
+        The summary lines.
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import craftgrn as cg
+    >>> from craftgrn.core.resources import shared_path
+    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
+    >>> print(cg.summarize_object(obj, print_out=False).splitlines()[1])
+      samples: 2; cell types: 2; conditions: 1
+    """
     md = obj.metadata
     inp = md[md.assay.isin(INPUT_ASSAYS) & (md.role == "input")]
     lab = md[md.assay.isin(LABEL_ASSAYS)]

@@ -18,7 +18,8 @@ evaluate_tfbs(
 \arguments{
 \item{obj}{A `craftgrn` object from [create_craftgrn_object()].}
 
-\item{tfs}{TF symbols (default: every TF with a model or fallback for the sample's input).}
+\item{tfs}{TF symbols (default: every TF with a model or fallback for the sample's input, plus the TFs of
+`models`; give `tfs` with `models` to score only the local models).}
 
 \item{models}{Named list of local models (from [train_tfbs_model()] or [combine_with_pretrained()]), names =
 TF symbols; used instead of shipped models.}
@@ -32,10 +33,22 @@ TF symbols; used instead of shipped models.}
 \item{chip_top}{ChIP peaks used per sample (strongest first).}
 }
 \value{
-A data frame, one row per sample and TF.
+A data frame, one row per sample and TF: `tf_specific_auroc`, `tf_specific_auprc`, `matched_pairs`,
+  `auroc_all_regions`, `auprc_all_regions`, `n_bound`, `n_regions` and, with `random_tf`, the random-TF control
+  (`random_tf`, `random_tf_specific_auroc`, `random_tf_specific_auprc`; needs a second evaluation TF in the sample).
 }
 \description{
 Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role `evaluation`: TF-specific AUROC / AUPRC (bound vs
 unbound regions of equal openness; 0.5 AUROC = no better than openness), all-region AUROC / AUPRC, and the same
 model scored on another evaluation TF's labels of the same sample (random-TF control).
+}
+\examples{
+ex <- system.file("shared", "example", package = "craftgrn")
+md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
+md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
+obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
+cfg <- training_config(default_params = params, use_motif = FALSE)
+m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
+evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = m))
 }

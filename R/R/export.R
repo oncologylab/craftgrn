@@ -8,6 +8,17 @@
 #' @param format `"narrowPeak"` or `"bed"`.
 #' @param bound_only Write only regions called bound.
 #' @return The written file paths (invisibly).
+#' @examples
+#' ex <- system.file("shared", "example", package = "craftgrn")
+#' md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
+#' md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
+#' obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+#' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
+#' cfg <- training_config(default_params = params, use_motif = FALSE)
+#' m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
+#' obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = m), verbose = FALSE)
+#' files <- export_tfbs(obj, file.path(tempdir(), "craftgrn_export"))
+#' basename(files)
 #' @export
 export_tfbs <- function(obj, path, format = c("narrowPeak", "bed"), bound_only = FALSE) {
   .check_object(obj)

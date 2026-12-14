@@ -19,3 +19,15 @@ A `craftgrn_tfbs_model` with `scoring = "combine"`.
 \description{
 `binding_score` = 0.5 x percentile(local) + 0.5 x percentile(shipped).
 }
+\examples{
+\dontrun{
+# needs the shipped hg38 CTCF ATAC model (downloads the hg38 model bundle, about 354 MB)
+ex <- system.file("shared", "example", package = "craftgrn")
+md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
+md$role[md$assay == "TF_ChIP"] <- "training_label"
+obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+local <- train_tfbs_model(obj, "CTCF", config = training_config(use_motif = FALSE), input = "ATAC")
+both <- combine_with_pretrained(local)
+obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = both))
+}
+}

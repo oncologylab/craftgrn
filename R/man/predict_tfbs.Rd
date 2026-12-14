@@ -20,7 +20,8 @@ predict_tfbs(
 \arguments{
 \item{obj}{A `craftgrn` object from [create_craftgrn_object()].}
 
-\item{tfs}{TF symbols (default: every TF with a model or fallback for the sample's input).}
+\item{tfs}{TF symbols (default: every TF with a model or fallback for the sample's input, plus the TFs of
+`models`; give `tfs` with `models` to score only the local models).}
 
 \item{samples}{Sample ids (default: all input samples).}
 
@@ -52,4 +53,19 @@ merged. `binding_score` ranks regions within a sample (not a probability). `bind
 value on held-out (leave-one-cell-type-out) scores of the model's training rows. The realised precision depends on
 the share of bound regions in your peaks. `binding_call` is `NA` where the line has no calibrated cutoff (see
 [list_models()]).
+}
+\examples{
+ex <- system.file("shared", "example", package = "craftgrn")
+md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
+md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
+obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
+cfg <- training_config(default_params = params, use_motif = FALSE)
+m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
+obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = m), verbose = FALSE)
+head(obj$tfbs)
+\dontrun{
+# shipped models: downloads the hg38 model bundle (about 354 MB) on first use
+obj <- predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))
+}
 }

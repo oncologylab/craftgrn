@@ -15,3 +15,10 @@ A `craftgrn` object (with `tfbs` when predictions exist).
 \description{
 Re-open a CraftGRN project folder
 }
+\examples{
+ex <- system.file("shared", "example", package = "craftgrn")
+out <- file.path(tempdir(), "craftgrn_example")
+create_craftgrn_object(file.path(ex, "metadata.tsv"), out)
+obj <- load_craftgrn_object(out)
+obj$genome
+}

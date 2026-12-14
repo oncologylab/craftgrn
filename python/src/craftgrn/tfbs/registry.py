@@ -67,12 +67,33 @@ def registry(genome: str) -> pd.DataFrame:
 
 
 def list_models(genome: str, input: str | None = None) -> pd.DataFrame:
-    """One line per TF and input: model kind, training data tier, scoring, features, motif matrices, download size.
+    """List the shipped per-TF models and fallbacks.
 
-    motif_A / motif_K name the matrices scored on the ATAC or DNase part and on the H3K27ac part ("HOCOMOCO:<id>",
-    "JASPAR:<id>+<id>" or "de novo"); motif_flags lists models whose training tables were scored with more than one
-    matrix set. cutoff_p50 / cutoff_p60 / cutoff_p70 are the binding_call cutoffs for target precision 0.5 / 0.6 / 0.7
-    (NaN: no calibrated cutoff; cutoff_note says why).
+    One line per TF and input: model kind, training data tier, scoring, features, motif matrices, binding_call
+    cutoffs and download size. motif_A / motif_K name the matrices scored on the ATAC or DNase part and on the
+    H3K27ac part ("HOCOMOCO:<id>", "JASPAR:<id>+<id>" or "de novo"); motif_flags lists models whose training tables
+    were scored with more than one matrix set. cutoff_p50 / cutoff_p60 / cutoff_p70 are the binding_call cutoffs for
+    target precision 0.5 / 0.6 / 0.7 (NaN: no calibrated cutoff; cutoff_note says why).
+
+    Parameters
+    ----------
+    genome : str
+        ``"hg38"`` or ``"mm10"``.
+    input : str or None, default None
+        Optional input filter: ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns tf, input, kind, tier, scoring, features, motif_A, motif_K, motif_flags, cutoff_p50, cutoff_p60,
+        cutoff_p70, cutoff_note, bytes.
+
+    Examples
+    --------
+    >>> import craftgrn as cg
+    >>> m = cg.list_models("hg38", "ATAC")
+    >>> list(m.columns[:4])
+    ['tf', 'input', 'kind', 'tier']
     """
     r = registry(genome)
     if input is not None:
@@ -198,11 +219,34 @@ def _unpack(tgz: Path, entry: pd.Series, cache: Path) -> Path:
 def download_models(
     genome: str, tfs: list[str] | None = None, input: str | None = None, cache: str | os.PathLike[str] | None = None
 ) -> pd.DataFrame:
-    """Download (and verify) model archives into the cache; returns the registry lines fetched.
+    """Download (and verify) shipped model archives into the cache.
 
     The first model of a genome downloads that genome's bundle once (hg38 about 354 MB, mm10 about 91 MB; exact
     sizes in `bundles()`); it stays in the cache and every model is unpacked from it and checked by SHA-256.
-    The model files are licensed separately from the package code: models CC BY 4.0."""
+    The model files are licensed separately from the package code: models CC BY 4.0. Set ``CRAFTGRN_MODEL_DIR`` to
+    use a local copy of the model bundle instead.
+
+    Parameters
+    ----------
+    genome : str
+        ``"hg38"`` or ``"mm10"``.
+    tfs : list of str or None, default None
+        TF symbols (None: all).
+    input : str or None, default None
+        ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"`` (None: all inputs).
+    cache : str, os.PathLike or None, default None
+        Cache folder (None: ``CRAFTGRN_CACHE`` or the user cache folder ``~/.cache/craftgrn``).
+
+    Returns
+    -------
+    pandas.DataFrame
+        The registry lines fetched.
+
+    Examples
+    --------
+    >>> import craftgrn as cg
+    >>> cg.download_models("hg38", tfs=["CTCF", "FOXA1"], input="ATAC")  # doctest: +SKIP
+    """
     r = registry(genome)
     r = r[r.kind == "model"]
     if tfs:
@@ -216,7 +260,26 @@ def download_models(
 
 @dataclass
 class TFBSModel:
-    """A per-TF model bundle: card (model.json), LightGBM model text(s), TF prior table, optional motif."""
+    """A per-TF model bundle: card (model.json), LightGBM model text(s), TF prior table, optional motif.
+
+    Returned by :func:`load_model`, :func:`train_tfbs_model` and :func:`combine_with_pretrained`; written with
+    :meth:`TFBSModel.save` (R: ``save_model()``).
+
+    Attributes
+    ----------
+    card : dict
+        Model card (genome, tf, input, features, scoring, training rows / cell types, parameters, held-out metrics).
+    start_model : str
+        LightGBM text model.
+    prior_model : str or None
+        LightGBM text model of the TF-prior arm (prior / blend scoring).
+    prior_table : pandas.DataFrame or None
+        TF prior table (bin, n_experiments).
+    motif : list of (id, counts) or None
+        Motif matrices the model was trained with (positions x 4 counts, A C G T).
+    parts : (TFBSModel, TFBSModel) or None
+        (local, shipped) for a model from :func:`combine_with_pretrained`.
+    """
 
     card: dict[str, Any]
     start_model: str
@@ -227,9 +290,40 @@ class TFBSModel:
 
     @property
     def features(self) -> list[str]:
+        """Feature names of the start model."""
         return list(self.card["features"])
 
     def save(self, path: str | os.PathLike[str]) -> Path:
+        """Write the model bundle folder (model.json, start_model.txt and, where used, prior_model.txt,
+        prior_table.tsv.gz, motif.jaspar, local/ and shipped/); same layout as R ``save_model()``.
+
+        Parameters
+        ----------
+        path : str or os.PathLike
+            Model folder (created if needed).
+
+        Returns
+        -------
+        pathlib.Path
+            The folder.
+
+        Examples
+        --------
+        >>> import tempfile
+        >>> import pandas as pd
+        >>> import craftgrn as cg
+        >>> from craftgrn.core.resources import shared_path
+        >>> ex = shared_path("example")
+        >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
+        >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
+        >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
+        >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
+        >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
+        >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
+        >>> d = m.save(tempfile.mkdtemp())
+        >>> cg.load_model(d, genome="hg38", input="ATAC").card["tf"]
+        'CTCF'
+        """
         d = Path(path)
         d.mkdir(parents=True, exist_ok=True)
         if self.parts is not None:
@@ -251,7 +345,38 @@ class TFBSModel:
 
 
 def load_model(path: str | os.PathLike[str], genome: str | None = None, input: str | None = None) -> TFBSModel:
-    """Read a model bundle folder; refuses a genome or input that does not match the card."""
+    """Read a model bundle folder; refuses a genome or input that does not match the card.
+
+    Parameters
+    ----------
+    path : str or os.PathLike
+        Model folder (written by :meth:`TFBSModel.save`, R ``save_model()``, or unpacked from the model bundle).
+    genome : str or None, default None
+        Expected genome (``"hg38"`` / ``"mm10"``); None: not checked.
+    input : str or None, default None
+        Expected input (``"ATAC"``, ``"DNase"``, ``"H3K27ac"``, ``"ATAC+H3K27ac"``); None: not checked.
+
+    Returns
+    -------
+    TFBSModel
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import pandas as pd
+    >>> import craftgrn as cg
+    >>> from craftgrn.core.resources import shared_path
+    >>> ex = shared_path("example")
+    >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
+    >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
+    >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
+    >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
+    >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
+    >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
+    >>> m2 = cg.load_model(m.save(tempfile.mkdtemp()), genome="hg38", input="ATAC")
+    >>> m2.features
+    ['f_atac']
+    """
     from craftgrn.tfbs.motifs import read_jaspar
 
     d = Path(path)

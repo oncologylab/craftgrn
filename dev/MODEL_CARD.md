@@ -32,9 +32,12 @@ retrain planned for a later release".
 
 Held-out evaluation: leave one cell type out (models with >= 2 training cell types) or odd / even chromosome split
 (1 cell type). Metric: TF-specific AUROC / AUPRC (bound vs unbound regions of equal openness; 0.5 = no better than
-openness). Training-data tier: 1 = >= 3 training cell types, 2 = 2, 3 = 1. Performance tier from the combined score
-(TF-specific AUROC + AUPRC) / 2: 1 = median >= 0.65 and better than random-TF labels (paired exact Wilcoxon
-p < 0.05), 2 = 0.55-0.65 (or >= 0.65 without a significant test), 3 = < 0.55.
+openness). Training-data tier: 1 = >= 3 training cell types, 2 = 2, 3 = 1. Performance tier from the median
+TF-specific AUPRC of the shipped model over held-out cell lines: 1 = median >= 0.65 and better than random-TF labels
+(paired exact Wilcoxon p < 0.05, >= 6 paired cell lines), 2 = 0.55-0.65 (or >= 0.65 without a significant test),
+3 = < 0.55. A tier needs >= 3 held-out cell lines; otherwise it comes from an odd / even chromosome split, marked
+with a star. A dagger marks TFs whose tier comes from AlphaGenome 2 (better of the shipped model and AG2, AG2 scored
+on cell lines not in its training).
 
 71 TFs (hg38 60, mm10 11) with flagged-row training-tier-3 models ship WITHOUT a performance tier: each chromosome
 half has fewer than 50 bound regions, the minimum of the TF-specific metric (MIN_BOUND = 50, kept by user decision

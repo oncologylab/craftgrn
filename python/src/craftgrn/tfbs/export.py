@@ -16,7 +16,44 @@ from craftgrn.core.object import CraftGRN
 def export_tfbs(
     obj: CraftGRN, path: str | os.PathLike[str], format: str = "narrowPeak", bound_only: bool = False
 ) -> list[Path]:
-    """One file per sample and TF: <sample>.<tf>.<bed|narrowPeak>, score = binding_score; plus tfbs_export.json."""
+    """Write TFBS predictions as BED / narrowPeak files.
+
+    One file per sample and TF, ``<sample>.<tf>.<bed|narrowPeak>``: name = binding_call (``.`` without a cutoff),
+    score = within-file percentile x 1000, narrowPeak signalValue = binding_score; plus ``tfbs_export.json``.
+
+    Parameters
+    ----------
+    obj : CraftGRN
+        Object with predictions from :func:`predict_tfbs`.
+    path : str or os.PathLike
+        Output folder.
+    format : str, default "narrowPeak"
+        ``"narrowPeak"`` or ``"bed"``.
+    bound_only : bool, default False
+        Write only regions called bound.
+
+    Returns
+    -------
+    list of pathlib.Path
+        The written files.
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import pandas as pd
+    >>> import craftgrn as cg
+    >>> from craftgrn.core.resources import shared_path
+    >>> ex = shared_path("example")
+    >>> md = pd.read_csv(ex / "metadata.tsv", sep="\\t", dtype=str, keep_default_na=False)
+    >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
+    >>> obj = cg.create_craftgrn_object(md, tempfile.mkdtemp(), base_dir=ex)
+    >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
+    >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
+    >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
+    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": m}, verbose=False)
+    >>> [f.name for f in cg.export_tfbs(obj, tempfile.mkdtemp())]
+    ['A.CTCF.narrowPeak', 'B.CTCF.narrowPeak']
+    """
     if obj.tfbs is None:
         raise ValueError("no predictions: run predict_tfbs() first")
     if format not in ("bed", "narrowPeak"):

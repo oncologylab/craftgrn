@@ -31,10 +31,22 @@ chromosome split (even chromosomes held out).}
 \item{fasta}{Genome FASTA path (default: the object's `reference` row).}
 }
 \value{
-A `craftgrn_tfbs_model`.
+A `craftgrn_tfbs_model` (card: training samples and cell types, chosen parameters, inner CV AUROC and,
+  with `evaluate = TRUE`, held-out metrics in `card$held_out`).
 }
 \description{
 Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows of `tf` with role `training_label`; each such sample
 needs input peak files under the same `sample_id`. Features are within-sample percentiles of the input signal(s)
 and the TF's motif score; label = within-sample percentile of the ChIP signal among bound regions.
+}
+\examples{
+ex <- system.file("shared", "example", package = "craftgrn")
+md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
+md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
+obj <- create_craftgrn_object(md, file.path(tempdir(), "craftgrn_ex"), base_dir = ex)
+params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
+cfg <- training_config(default_params = params, use_motif = FALSE)
+m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
+m
+m$card$params
 }

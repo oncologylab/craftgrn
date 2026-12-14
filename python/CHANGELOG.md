@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.4
+
+- Model files unchanged (same Zenodo bundles as 0.2.3).
 
 - `predict_tfbs()` can use AlphaGenome 2 with an AlphaGenome API key
   (argument `alphagenome_key` or environment variable `ALPHAGENOME_API_KEY`):

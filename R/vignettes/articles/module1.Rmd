@@ -7,7 +7,7 @@ title: "Module 1 - CraftTFBS: binding sites"
 <a href="module2.html">Module 2 - CraftTFregulon &rarr;</a>
 </p>
 
-**Status: available** (version 0.2.3).
+**Status: available** (version 0.2.4).
 
 Module 1 predicts where each transcription factor (TF) binds in your samples.
 A TF is a protein that binds DNA and switches genes on or off.

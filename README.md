@@ -111,7 +111,7 @@ Tutorials: the R vignette (`vignette("craftgrn", package = "craftgrn")`) and the
 
 ## Pre-trained models
 
-The shipped models are hosted on Zenodo: [doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872).
+The shipped models are downloaded from Zenodo: [doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872).
 There is one archive per genome (hg38 about 354 MB, mm10 about 91 MB).
 
 - An archive is downloaded the first time one of its models is used, checked against its SHA-256 and kept in a cache.
@@ -122,10 +122,7 @@ There is one archive per genome (hg38 about 354 MB, mm10 about 91 MB).
 
 ## Citation
 
-A manuscript describing CraftGRN is in preparation. Until it is published, please cite the model archive:
-
-> Li Y. CraftGRN Module 1 (CraftTFBS) pre-trained per-TF binding models. Zenodo (2026).
-> doi:10.5281/zenodo.25076872
+Manuscript in preparation.
 
 ## Licence
 

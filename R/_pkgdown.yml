@@ -7,9 +7,25 @@ home:
 
 navbar:
   structure:
-    left: [intro, reference, news]
+    left: [r, python, news]
     right: [search, github]
   components:
+    r:
+      text: R
+      menu:
+      - text: Get started (R)
+        href: articles/craftgrn.html
+      - text: Function reference (R)
+        href: reference/index.html
+    python:
+      text: Python
+      menu:
+      - text: Python tutorial
+        href: articles/python.html
+      - text: Command line
+        href: articles/python.html#command-line
+      - text: Python API reference
+        href: python/api/craftgrn.html
     github:
       icon: fab fa-github fa-lg
       href: https://github.com/oncologylab/craftgrn
@@ -26,7 +42,7 @@ reference:
   - predict_tfbs
   - export_tfbs
 - title: Shipped models
-  desc: Per-TF models hosted on Zenodo (doi:10.5281/zenodo.25076872).
+  desc: Per-TF models hosted on Zenodo ([doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872)).
   contents:
   - list_models
   - download_models
@@ -40,3 +56,10 @@ reference:
 - title: Package
   contents:
   - craftgrn-package
+
+articles:
+- title: Tutorials
+  navbar: ~
+  contents:
+  - craftgrn
+  - articles/python

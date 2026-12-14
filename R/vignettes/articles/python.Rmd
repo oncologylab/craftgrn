@@ -1,0 +1,14 @@
+---
+title: "Python tutorial"
+---
+
+The Python package has the same functions, project object and outputs as the R package. Install it with
+`pip install craftgrn` (Python >= 3.11). This tutorial runs offline on the bundled hg38 example; its code blocks are
+tested as doctests. The full Python function reference is at [Python API reference](../python/api/craftgrn.html).
+
+```{r, echo = FALSE, results = "asis"}
+f <- file.path("..", "..", "..", "python", "docs", "tutorial.md")
+if (!file.exists(f)) stop("python/docs/tutorial.md not found")
+x <- readLines(f, encoding = "UTF-8")
+cat(x[-1], sep = "\n")
+```

@@ -1,4 +1,5 @@
-# Website only: builds the pkgdown site of the R package and deploys it to GitHub Pages.
+# Website only: builds one site for both packages (pkgdown site of the R package, the Python tutorial as a
+# pkgdown article, and the Python API reference from the docstrings with pdoc) and deploys it to GitHub Pages.
 # Pages that predate the package (presentation, Module 3 example, project-notes loader)
 # are copied unchanged from the archive tag so their links keep working.
 name: pages
@@ -6,7 +7,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["R/**", "shared/**", "README.md", ".github/workflows/pages.yml"]
+    paths: ["R/**", "python/**", "shared/**", "README.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -43,11 +44,17 @@ jobs:
           working-directory: R
           extra-packages: any::pkgdown, local::.
           needs: website
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ./python pdoc
       - uses: actions/configure-pages@v6
       - name: Build site
         working-directory: R
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = TRUE)
         shell: Rscript {0}
+      - name: Python API reference
+        run: pdoc -o R/docs/python/api --docformat numpy --footer-text "craftgrn (Python)" craftgrn
       - name: Keep earlier pages
         run: |
           mkdir -p R/docs/presentation R/docs/examples/module3-topic-model R/docs/project

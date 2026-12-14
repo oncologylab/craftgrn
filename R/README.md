@@ -43,6 +43,10 @@ The shipped models are on Zenodo ([doi:10.5281/zenodo.25076872](https://doi.org/
 - They are downloaded on first use, checked by SHA-256 and cached in `tools::R_user_dir("craftgrn", "cache")`.
 - `CRAFTGRN_CACHE` sets another cache folder; `CRAFTGRN_MODEL_DIR` reads the models from a local copy.
 
+## Citation
+
+Manuscript in preparation.
+
 ## Licence
 
 - Package code: GPL (>= 3).

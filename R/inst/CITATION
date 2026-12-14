@@ -1,0 +1,8 @@
+bibentry(
+  bibtype = "Unpublished",
+  title = "CraftGRN: transcription factor binding sites from chromatin data",
+  author = person("Yaoxiang", "Li"),
+  year = "2026",
+  note = "Manuscript in preparation.",
+  textVersion = "Li Y. CraftGRN: transcription factor binding sites from chromatin data. Manuscript in preparation."
+)

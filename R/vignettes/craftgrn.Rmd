@@ -59,7 +59,7 @@ table(m$kind)
 ```
 
 `predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))` scores the requested TFs with these models. The first call downloads
-the hg38 archive (about 354 MB) from Zenodo (doi:10.5281/zenodo.25076872), checks its SHA-256 and caches it. To
+the hg38 archive (about 354 MB) from Zenodo ([doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872)), checks its SHA-256 and caches it. To
 keep this vignette offline, the next steps use a local model.
 
 ## 4. Train a local model

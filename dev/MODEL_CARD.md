@@ -53,3 +53,7 @@ cutoff give binding_call NA (binding_score only).
 
 Models: CC BY 4.0 (the model files and bundles). This is separate from the package code licence (GPL-3; R DESCRIPTION /
 Python pyproject describe the code only). Creator: Yaoxiang Li.
+
+## Citation
+
+Manuscript in preparation.

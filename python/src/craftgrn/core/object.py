@@ -21,6 +21,8 @@ LABEL_ASSAYS = ("TF_ChIP", "CUT&Tag", "CUT&RUN")
 class CraftGRN:
     """A CraftGRN project: the validated metadata table, the project folder and the Module 1 predictions.
 
+    The R package returns the same content as a list of class ``craftgrn``.
+
     Attributes
     ----------
     metadata : pandas.DataFrame
@@ -34,8 +36,6 @@ class CraftGRN:
         Genome FASTA path (metadata row with assay ``reference``); needed for motif scores.
     tfbs : pandas.DataFrame or None
         Predictions from :func:`predict_tfbs`.
-
-    The R package returns the same content as a list of class ``craftgrn``.
 
     Examples
     --------

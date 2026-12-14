@@ -84,7 +84,7 @@ def main(src: Path, out: Path, repo: Path) -> None:
                 "(model.json card, model text, optional TF prior table and motif matrix); the packages download a "
                 "genome's bundle on first use and verify it and every model by SHA-256. "
                 f"Models: hg38 {n['hg38']}, mm10 {n['mm10']}. Motif matrices come from JASPAR 2024 (CC BY 4.0) and "
-                "HOCOMOCO v13 (WTFPL); see MODEL_CARD.md."
+                "HOCOMOCO v13 (WTFPL); see MODEL_CARD.md. Citation: Manuscript in preparation."
             ),
             "keywords": ["transcription factor binding", "ATAC-seq", "ChIP-seq", "gene regulatory network"],
         }

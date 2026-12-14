@@ -166,11 +166,6 @@ mm10	GPE1-BP	Cebpg
 mm10	Gpe1bp	Cebpg
 mm10	Ig/EBP	Cebpg
 mm10	CENP-B	Cenpb
-mm10	4930525N21Rik	CHD1
-mm10	2810013C04Rik	CHD2
-mm10	2810040A01Rik	CHD2
-mm10	5630401D06Rik	CHD2
-mm10	CHD-2	CHD2
 mm10	1200010B10Rik	Cic
 mm10	mKIAA0306	Cic
 mm10	5330400M04Rik	Clock
@@ -357,11 +352,6 @@ mm10	En-2	En2
 mm10	mo-En-2	En2
 mm10	TBR-2	Eomes
 mm10	Tbr2	Eomes
-mm10	A430090G16	EP300
-mm10	A730011L11	EP300
-mm10	KAT3B	EP300
-mm10	p300	EP300
-mm10	p300 HAT	EP300
 mm10	bHLHe73	Epas1
 mm10	HIF-2alpha	Epas1
 mm10	HIF2A	Epas1
@@ -653,8 +643,6 @@ mm10	Ehand2	Hand2
 mm10	Hed	Hand2
 mm10	Th2	Hand2
 mm10	Thing2	Hand2
-mm10	HCF	HCFC1
-mm10	HCF1	HCFC1
 mm10	bHLHb39	Hes1
 mm10	Hry	Hes1
 mm10	HES-2	Hes2
@@ -850,10 +838,6 @@ mm10	AP-1	JUN
 mm10	c-jun	JUN
 mm10	Junc	JUN
 mm10	Jund1	JUND
-mm10	1110051E14Rik	KAT2A
-mm10	Gcn5	KAT2A
-mm10	Gcn5l2	KAT2A
-mm10	mmGCN5	KAT2A
 mm10	Cxxc2	Kdm2b
 mm10	Fbl10	Kdm2b
 mm10	Fbxl10	Kdm2b
@@ -953,7 +937,6 @@ mm10	Lmx1.1	Lmx1a
 mm10	Icst	Lmx1b
 mm10	LMX1.1	Lmx1b
 mm10	LMX1.2	Lmx1b
-mm10	Fliiap1	LRRFIP1
 mm10	bHLHa18	Lyl1
 mm10	Lyl-1	Lyl1
 mm10	2810401A20Rik	MAF
@@ -1131,10 +1114,6 @@ mm10	2410002E02Rik	NANOG
 mm10	ecat4	NANOG
 mm10	ENK	NANOG
 mm10	Stm1	NANOG
-mm10	D17H6S45	NELFE
-mm10	NELF-E	NELFE
-mm10	RD	NELFE
-mm10	Rdbp	NELFE
 mm10	BETA2	Neurod1
 mm10	BHF-1	Neurod1
 mm10	bHLHa3	Neurod1
@@ -1536,9 +1515,6 @@ mm10	2610311E24Rik	Plagl1
 mm10	Lot1	Plagl1
 mm10	Zac1	Plagl1
 mm10	mKIAA0198	Plagl2
-mm10	220kDa	POLR2A
-mm10	Rpb1	POLR2A
-mm10	Rpo2-1	POLR2A
 mm10	dw	Pou1f1
 mm10	dwarf	Pou1f1
 mm10	GHF-1	Pou1f1
@@ -1702,9 +1678,6 @@ mm10	PTF1p48	Ptf1a
 mm10	2310015K15Rik	Purb
 mm10	Cager-2	Purb
 mm10	D11Bwg0414e	Purb
-mm10	mHR21	RAD21
-mm10	mKIAA0078	RAD21
-mm10	SCC1	RAD21
 mm10	Rag-1	Rag1
 mm10	Nr1b1	Rara
 mm10	RAR	Rara
@@ -1731,11 +1704,6 @@ mm10	RBPjk	Rbpj
 mm10	Rbpsuh	Rbpj
 mm10	RBP-L	Rbpjl
 mm10	Rbpsuhl	Rbpjl
-mm10	5730409O11	RCOR1
-mm10	6720480E22Rik	RCOR1
-mm10	D12Wsu95e	RCOR1
-mm10	mKIAA0071	RCOR1
-mm10	Rocr1	RCOR1
 mm10	c-Rel	Rel
 mm10	p65	RELA
 mm10	p65 NF-kappa B	RELA
@@ -1834,9 +1802,6 @@ mm10	Og12x	Shox2
 mm10	Prx3	Shox2
 mm10	SHOT	Shox2
 mm10	bHLHe15	Sim2
-mm10	mKIAA4126	SIN3A
-mm10	mSin3A	SIN3A
-mm10	Sin3	SIN3A
 mm10	E130112M24Rik	Six3
 mm10	Six3a	Six3
 mm10	Six3alpha	Six3
@@ -1862,11 +1827,6 @@ mm10	Madr1	Smad1
 mm10	Mlp1	Smad1
 mm10	mMad1	Smad1
 mm10	MusMLP	Smad1
-mm10	7120426M23Rik	SMAD2
-mm10	Madh2	SMAD2
-mm10	Madr2	SMAD2
-mm10	mMad2	SMAD2
-mm10	Smad-2	SMAD2
 mm10	Madh3	Smad3
 mm10	D18Wsu70e	SMAD4
 mm10	DPC4	SMAD4
@@ -1875,12 +1835,6 @@ mm10	1110051M15Rik	Smad5
 mm10	Dwf-C	Smad5
 mm10	Madh5	Smad5
 mm10	MusMLP	Smad5
-mm10	Bamacan	SMC3
-mm10	Cspg6	SMC3
-mm10	HCAP	SMC3
-mm10	Mmip1	SMC3
-mm10	SMC-3	SMC3
-mm10	SmcD	SMC3
 mm10	Sna	Snai1
 mm10	Sna1	Snai1
 mm10	Snail	Snai1
@@ -2206,12 +2160,6 @@ mm10	Cp2b	Ubp1
 mm10	LBP-1a	Ubp1
 mm10	LBP-1b	Ubp1
 mm10	NF2d9	Ubp1
-mm10	A930005G04Rik	UBTF
-mm10	NOR-90	UBTF
-mm10	Tcfubf	UBTF
-mm10	UBF	UBTF
-mm10	UBF-1	UBTF
-mm10	UBF1	UBTF
 mm10	Chx4	Uncx
 mm10	Uncx4.1	Uncx
 mm10	bHLHb11	USF1
@@ -2343,12 +2291,6 @@ mm10	Zbtb36	Zbtb7c
 mm10	2410081M15Rik	Zbtb8a
 mm10	BOZF1	Zbtb8b
 mm10	Zbtb8	Zbtb8b
-mm10	1110003F06Rik	ZC3H11A
-mm10	5730454B08Rik	ZC3H11A
-mm10	G630041M05Rik	ZC3H11A
-mm10	mKIAA0663	ZC3H11A
-mm10	Zc3hdc11a	ZC3H11A
-mm10	Zc3hh11a	ZC3H11A
 mm10	3110032K11Rik	Zeb1
 mm10	AREB6	Zeb1
 mm10	BZP	Zeb1
@@ -2823,11 +2765,6 @@ mm10	2510038J07Rik	Zkscan8
 mm10	D430019P06Rik	Zkscan8
 mm10	LD5-1	Zkscan8
 mm10	Zfp192	Zkscan8
-mm10	E330020C23	ZMIZ1
-mm10	Gm10397	ZMIZ1
-mm10	I920194n01	ZMIZ1
-mm10	Rai17	ZMIZ1
-mm10	Zimp10	ZMIZ1
 mm10	Gm45951	Znf83
 mm10	2510038J07Rik	Zscan12
 mm10	FPM315	Zscan12

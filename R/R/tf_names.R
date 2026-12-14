@@ -10,11 +10,18 @@
   .reg_env[[key]]
 }
 
-# Upper-case name -> official spelling (mouse: the MGI spelling when the files have both, e.g. Ahr and AHR).
+.tf_list <- function(genome) {
+  key <- paste0("tf_list_", genome)
+  if (is.null(.reg_env[[key]])) .reg_env[[key]] <- toupper(readLines(.shared("models", paste0(key, ".txt"))))
+  .reg_env[[key]]
+}
+
+# Upper-case name -> official spelling of each supported TF on the CraftGRN TF list (mouse: the MGI spelling when the files have both, e.g. Ahr and AHR).
 .official <- function(genome) {
   key <- paste0("official_", genome)
   if (is.null(.reg_env[[key]])) {
     n <- sort(unique(c(.registry(genome)$tf, .alphagenome_lines(genome)$tf)), method = "radix")
+    n <- n[toupper(n) %in% .tf_list(genome)]
     out <- character()
     for (x in n) {
       k <- toupper(x)
@@ -30,7 +37,8 @@
 #' List the TFs CraftGRN supports
 #'
 #' The built-in list of transcription factors (TFs) that [predict_tfbs()] can score for a genome, with the data
-#' types that have a ready-made model and the TF's other names. Nothing is downloaded.
+#' types that have a ready-made model and the TF's other names. Only TFs on the CraftGRN TF list are included
+#' (about 1,600 human TFs with a DNA-binding domain, from HGNC; mouse = their orthologs). Nothing is downloaded.
 #'
 #' @param x A CraftGRN object (its genome is used), or `"hg38"` (human) or `"mm10"` (mouse).
 #' @param input Show only TFs with a ready-made model or fallback for one data type: `"ATAC"`, `"DNase"`,
@@ -38,9 +46,6 @@
 #' @return A table with one row per TF:
 #' * `tf`: the official name (HGNC for human, MGI for mouse);
 #' * `aliases`: other names you can use, such as old symbols, separated by `;`;
-#' * `in_tf_list`: `"yes"` for a TF on the CraftGRN TF list (about 1,600 human TFs, from HGNC with their DNA-binding
-#'   domains; mouse = their orthologs), `"no"` for other DNA-associated factors that AlphaGenome 2 or a model can
-#'   still score (for example EP300 or POLR2A);
 #' * `source`: what scores the TF without an AlphaGenome key: `"model"` (a ready-made model for at least one data
 #'   type), `"fallback"` (only a simple score from the TF's DNA motif and the peak signal) or `"alphagenome"` (only
 #'   AlphaGenome 2, which needs an API key);
@@ -81,7 +86,6 @@ supported_tfs <- function(x, input = NULL) {
   ho <- utils::read.delim(.shared("models", paste0("heldout_", genome, ".tsv")), colClasses = "character",
                           na.strings = character(), quote = "", comment.char = "")
   al <- .aliases(genome)
-  tl <- toupper(readLines(.shared("models", paste0("tf_list_", genome, ".txt"))))
   ord <- function(v) .input_keys[.input_keys %in% v]
   k <- names(off)
   pick <- function(t, col, keep) split(t[[col]][keep], toupper(t$tf[keep]))
@@ -97,7 +101,6 @@ supported_tfs <- function(x, input = NULL) {
   out <- data.frame(
     tf = unname(off),
     aliases = vapply(k, function(x) .join(sort(unique(get(als, x)), method = "radix")), ""),
-    in_tf_list = ifelse(k %in% tl, "yes", "no"),
     source = vapply(k, function(x) if (length(get(mod, x))) "model" else if (length(get(fb, x))) "fallback" else
       "alphagenome", ""),
     model_inputs = vapply(k, function(x) .join(ord(get(mod, x))), ""),

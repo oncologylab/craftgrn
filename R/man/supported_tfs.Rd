@@ -17,9 +17,6 @@ A table with one row per TF:
 \itemize{
 \item \code{tf}: the official name (HGNC for human, MGI for mouse);
 \item \code{aliases}: other names you can use, such as old symbols, separated by \verb{;};
-\item \code{in_tf_list}: \code{"yes"} for a TF on the CraftGRN TF list (about 1,600 human TFs, from HGNC with their DNA-binding
-domains; mouse = their orthologs), \code{"no"} for other DNA-associated factors that AlphaGenome 2 or a model can
-still score (for example EP300 or POLR2A);
 \item \code{source}: what scores the TF without an AlphaGenome key: \code{"model"} (a ready-made model for at least one data
 type), \code{"fallback"} (only a simple score from the TF's DNA motif and the peak signal) or \code{"alphagenome"} (only
 AlphaGenome 2, which needs an API key);
@@ -38,7 +35,8 @@ model;
 }
 \description{
 The built-in list of transcription factors (TFs) that \code{\link[=predict_tfbs]{predict_tfbs()}} can score for a genome, with the data
-types that have a ready-made model and the TF's other names. Nothing is downloaded.
+types that have a ready-made model and the TF's other names. Only TFs on the CraftGRN TF list are included
+(about 1,600 human TFs with a DNA-binding domain, from HGNC; mouse = their orthologs). Nothing is downloaded.
 }
 \examples{
 tfs <- supported_tfs("hg38")

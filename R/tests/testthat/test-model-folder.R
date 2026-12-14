@@ -38,7 +38,7 @@ test_that("the exact Wilcoxon test matches stats::wilcox.test", {
 
 test_that("supported_tfs lists TFs with aliases and tiers", {
   s <- supported_tfs("hg38")
-  expect_named(s, c("tf", "aliases", "in_tf_list", "source", "model_inputs", "fallback_inputs",
+  expect_named(s, c("tf", "aliases", "source", "model_inputs", "fallback_inputs",
                     "alphagenome_default", "alphagenome_fallback", "training_tier", "performance_tier"))
   expect_false(anyDuplicated(toupper(s$tf)) > 0)
   expect_match(s$aliases[s$tf == "BMAL1"], "ARNTL")
@@ -57,5 +57,7 @@ test_that("TF names: aliases resolve, unknown names suggest close matches", {
   obj <- create_craftgrn_object(file.path(example_dir(), "metadata.tsv"), tempfile())
   expect_message(y <- craftgrn:::.check_tf_names("CTFC", "hg38", unknown = "keep"), "not in the CraftGRN TF list")
   expect_equal(y, "CTFC")
+  expect_false("EP300" %in% supported_tfs("hg38")$tf)
+  expect_error(craftgrn:::.check_tf_names("EP300", "hg38"), "EP300 is not in the CraftGRN TF list")
   expect_match(paste(summary(obj), collapse = "\n"), "supported TFs: \\d+ of \\d+ for ATAC / ATAC\\+H3K27ac")
 })

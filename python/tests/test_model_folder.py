@@ -49,7 +49,7 @@ def test_wilcox_exact_matches_scipy() -> None:
 def test_supported_tfs() -> None:
     s = cg.supported_tfs("hg38")
     assert list(s.columns) == [
-        "tf", "aliases", "in_tf_list", "source", "model_inputs", "fallback_inputs", "alphagenome_default",
+        "tf", "aliases", "source", "model_inputs", "fallback_inputs", "alphagenome_default",
         "alphagenome_fallback", "training_tier", "performance_tier",
     ]  # fmt: skip
     assert not s.tf.str.upper().duplicated().any()
@@ -72,4 +72,7 @@ def test_tf_names(example: Path, tmp_path: Path, capsys: pytest.CaptureFixture[s
     obj = cg.create_craftgrn_object(example / "metadata.tsv", tmp_path / "proj")
     assert check_tf_names(["CTFC"], "hg38", unknown="keep") == ["CTFC"]
     assert "not in the CraftGRN TF list" in capsys.readouterr().out
-    assert "supported TFs: 1471 of 1637 for ATAC / ATAC+H3K27ac" in cg.summarize_object(obj, print_out=False)
+    assert "EP300" not in set(cg.supported_tfs("hg38").tf)
+    with pytest.raises(ValueError, match="EP300 is not in the CraftGRN TF list"):
+        check_tf_names(["EP300"], "hg38")
+    assert "supported TFs: 1470 of 1470 for ATAC / ATAC+H3K27ac" in cg.summarize_object(obj, print_out=False)

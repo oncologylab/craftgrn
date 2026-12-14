@@ -68,6 +68,8 @@ FORM_NOTES = {
     ("save_model", "model"): "Python: method TFBSModel.save(path) (self = model)",
     ("training_config", "*"): "R constructor function training_config(); Python dataclass TrainingConfig (same fields)",
     ("train_tfbs_model", "config"): "R default training_config(); Python None -> TrainingConfig() (same settings)",
+    ("predict_tfbs", "alphagenome_key"): "R default Sys.getenv(\"ALPHAGENOME_API_KEY\", \"\"); Python None -> the same "
+    "environment variable (same behaviour)",
     (
         "export_tfbs",
         "format",

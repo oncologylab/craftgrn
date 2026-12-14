@@ -1,102 +1,106 @@
 # CraftGRN defaults (generated)
 
-Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.3 and Python craftgrn 0.2.3. Do not edit by hand. R-Python mismatches / undocumented arguments: 0.
+Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.5 and Python craftgrn 0.2.5. Do not edit by hand. R-Python mismatches / undocumented arguments: 0.
 
 ## Public functions
 
 | function_r | function_python | argument | default_r | default_python | allowed_values | description | parity |
 |---|---|---|---|---|---|---|---|
-| create_craftgrn_object | create_craftgrn_object | metadata | (none) | (required) |  | Path to a TSV / CSV metadata table, or a data frame. | same |
-| create_craftgrn_object | create_craftgrn_object | output_dir | (none) | (required) |  | Project folder to create. | same |
-| create_craftgrn_object | create_craftgrn_object | base_dir | NULL | None |  | Folder that relative paths of a data-frame `metadata` refer to (default: working directory). | same |
-| load_craftgrn_object | load_craftgrn_object | project | (none) | (required) |  | Project folder written by [create_craftgrn_object()]. | same |
-| list_models | list_models | genome | (none) | (required) | hg38, mm10 | `"hg38"` or `"mm10"`. | same |
-| list_models | list_models | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. | same |
-| download_models | download_models | genome | (none) | (required) | hg38, mm10 | `"hg38"` or `"mm10"`. | same |
-| download_models | download_models | tfs | NULL | None |  | Optional character vector of TF symbols (default: all). | same |
-| download_models | download_models | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. | same |
-| download_models | download_models | cache | NULL | None |  | Cache folder (default `tools::R_user_dir("craftgrn", "cache")` or `CRAFTGRN_CACHE`). | same |
-| load_model | load_model | path | (none) | (required) |  | Model folder. | same |
-| load_model | load_model | genome | NULL | None | hg38, mm10 | Optional expected genome and input. | same |
-| load_model | load_model | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Optional expected genome and input. | same |
-| save_model | TFBSModel.save | model | (none) | (required) |  | A `craftgrn_tfbs_model`. | same |
-| save_model | TFBSModel.save | path | (none) | (required) |  | Model folder. | same |
-| predict_tfbs | predict_tfbs | obj | (none) | (required) |  | A `craftgrn` object from [create_craftgrn_object()]. | same |
-| predict_tfbs | predict_tfbs | tfs | NULL | None |  | TF symbols (default: every TF with a model or fallback for the sample's input, plus the TFs of `models`; give `tfs` with `models` to score only the local models). | same |
-| predict_tfbs | predict_tfbs | samples | NULL | None |  | Sample ids (default: all input samples). | same |
-| predict_tfbs | predict_tfbs | models | NULL | None |  | Named list of local models (from [train_tfbs_model()] or [combine_with_pretrained()]), names = TF symbols; used instead of shipped models. | same |
-| predict_tfbs | predict_tfbs | fasta | NULL | None |  | Genome FASTA path (default: the object's `reference` row). | same |
-| predict_tfbs | predict_tfbs | cache | NULL | None |  | Model cache folder and optional local model bundle (see [download_models()]). | same |
-| predict_tfbs | predict_tfbs | model_dir | NULL | None |  | Model cache folder and optional local model bundle (see [download_models()]). | same |
-| predict_tfbs | predict_tfbs | threads | 1L | 1 |  | Threads for motif scanning (OpenMP, when available) and LightGBM; results do not depend on it. | same |
-| predict_tfbs | predict_tfbs | target_precision | 0.6 | 0.6 | 0.5, 0.6, 0.7 | Target precision of `binding_call`: 0.5, 0.6 (default) or 0.7. | same |
-| predict_tfbs | predict_tfbs | verbose | TRUE | True | TRUE / FALSE | Print progress messages. | same |
-| train_tfbs_model | train_tfbs_model | obj | (none) | (required) |  | A `craftgrn` object. | same |
-| train_tfbs_model | train_tfbs_model | tf | (none) | (required) |  | TF symbol. | same |
-| train_tfbs_model | train_tfbs_model | config | training_config() | None |  | Settings from [training_config()]. | form: R default training_config(); Python None -> TrainingConfig() (same settings) |
-| train_tfbs_model | train_tfbs_model | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Input to train on (default: from the first training sample's peak files). | same |
-| train_tfbs_model | train_tfbs_model | motif | NULL | None |  | Optional motif: list of list(id, counts = positions x 4 count matrix); default the built-in motif. | same |
-| train_tfbs_model | train_tfbs_model | evaluate | TRUE | True | TRUE / FALSE | Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, else a chromosome split (even chromosomes held out). | same |
-| train_tfbs_model | train_tfbs_model | fasta | NULL | None |  | Genome FASTA path (default: the object's `reference` row). | same |
-| training_config | TrainingConfig | grid | NULL | default_grid() (4 settings) |  | Hyperparameter search space: a list of lists with `num_leaves`, `learning_rate`, `n_estimators`. Chosen by 2-fold cross-validation over training samples (median per-sample AUROC). | same |
-| training_config | TrainingConfig | default_params | list(num_leaves = 15, learning_rate = 0.05, n_estimators = 300) | {"num_leaves": 15, "learning_rate": 0.05, "n_estimators": 300} |  | Parameters used when fewer than 2 training samples exist (no tuning possible). | same |
-| training_config | TrainingConfig | n_bound | 1500L | 1500 |  | Regions drawn per training sample. | same |
-| training_config | TrainingConfig | n_unbound | 3000L | 3000 |  | Regions drawn per training sample. | same |
-| training_config | TrainingConfig | chip_top | 50000L | 50000 |  | ChIP / CUT&Tag / CUT&RUN peaks used per sample (strongest first). | same |
-| training_config | TrainingConfig | min_data_in_leaf | 50L | 50 |  | LightGBM `min_data_in_leaf`. | same |
-| training_config | TrainingConfig | use_motif | TRUE | True | TRUE / FALSE | Include the motif feature (needs a motif for the TF and a genome FASTA). | same |
-| training_config | TrainingConfig | threads | 1L | 1 |  | LightGBM threads. | same |
-| training_config | TrainingConfig | seed | 0L | 0 |  | LightGBM seed. | same |
-| evaluate_tfbs | evaluate_tfbs | obj | (none) | (required) |  | A `craftgrn` object from [create_craftgrn_object()]. | same |
-| evaluate_tfbs | evaluate_tfbs | tfs | NULL | None |  | TF symbols (default: every TF with a model or fallback for the sample's input, plus the TFs of `models`; give `tfs` with `models` to score only the local models). | same |
-| evaluate_tfbs | evaluate_tfbs | models | NULL | None |  | Named list of local models (from [train_tfbs_model()] or [combine_with_pretrained()]), names = TF symbols; used instead of shipped models. | same |
-| evaluate_tfbs | evaluate_tfbs | cache | NULL | None |  | Model cache folder and optional local model bundle (see [download_models()]). | same |
-| evaluate_tfbs | evaluate_tfbs | model_dir | NULL | None |  | Model cache folder and optional local model bundle (see [download_models()]). | same |
-| evaluate_tfbs | evaluate_tfbs | random_tf | TRUE | True | TRUE / FALSE | Add the random-TF control. | same |
-| evaluate_tfbs | evaluate_tfbs | fasta | NULL | None |  | Genome FASTA path (default: the object's `reference` row). | same |
-| evaluate_tfbs | evaluate_tfbs | chip_top | 50000L | 50000 |  | ChIP peaks used per sample (strongest first). | same |
-| combine_with_pretrained | combine_with_pretrained | local | (none) | (required) |  | A local model from [train_tfbs_model()]. | same |
-| combine_with_pretrained | combine_with_pretrained | cache | NULL | None |  | Cache folder (default `tools::R_user_dir("craftgrn", "cache")` or `CRAFTGRN_CACHE`). | same |
-| combine_with_pretrained | combine_with_pretrained | model_dir | NULL | None |  | Optional local copy of the model bundle. | same |
-| export_tfbs | export_tfbs | obj | (none) | (required) |  | A `craftgrn` object with predictions from [predict_tfbs()]. | same |
-| export_tfbs | export_tfbs | path | (none) | (required) |  | Output folder. | same |
-| export_tfbs | export_tfbs | format | c("narrowPeak", "bed") | narrowPeak | narrowPeak, bed | `"narrowPeak"` or `"bed"`. | same |
-| export_tfbs | export_tfbs | bound_only | FALSE | False | TRUE / FALSE | Write only regions called bound. | same |
-| summary.craftgrn | summarize_object | object | (none) | (required) |  | A `craftgrn` object. | same |
-| summary.craftgrn | summarize_object | ... | (none) | (none) |  | Unused. | form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True) |
-| summary.craftgrn | summarize_object | print_out | (none) | True | TRUE / FALSE | Print the summary. | form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True) |
-| print.craftgrn | (repr / print) | x | (none) |  |  | A `craftgrn` object. | form: R print method; Python repr(CraftGRN) gives the same summary text |
-| print.craftgrn | (repr / print) | ... | (none) |  |  | Unused. | form: R print method; Python repr(CraftGRN) gives the same summary text |
-| print.summary.craftgrn | (repr / print) | x | (none) |  |  | A `craftgrn` object. | form: R print method of summary(); Python summarize_object() prints |
-| print.summary.craftgrn | (repr / print) | ... | (none) |  |  | Unused. | form: R print method of summary(); Python summarize_object() prints |
-| print.craftgrn_tfbs_model | (repr / print) | x | (none) |  |  | A `craftgrn_tfbs_model`. | form: R print method; Python dataclass repr of TFBSModel |
-| print.craftgrn_tfbs_model | (repr / print) | ... | (none) |  |  | Unused. | form: R print method; Python dataclass repr of TFBSModel |
-| (CLI) | craftgrn init | --metadata/-m |  | (required) |  | Metadata table (TSV / CSV), one row per file. | CLI (Python package) |
-| (CLI) | craftgrn init | --output/-o |  | (required) |  | Project folder to create. | CLI (Python package) |
-| (CLI) | craftgrn models list | --genome |  | (required) | hg38, mm10 | hg38 or mm10 | CLI (Python package) |
-| (CLI) | craftgrn models list | --input |  | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all) | CLI (Python package) |
-| (CLI) | craftgrn models download | --genome |  | (required) | hg38, mm10 | hg38 or mm10 | CLI (Python package) |
-| (CLI) | craftgrn models download | --tfs |  | None |  | Comma-separated TFs (default: all) | CLI (Python package) |
-| (CLI) | craftgrn models download | --input |  | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all) | CLI (Python package) |
-| (CLI) | craftgrn models download | --cache-dir |  | None |  | Model cache folder (default: CRAFTGRN_CACHE or the user cache folder) | CLI (Python package) |
-| (CLI) | craftgrn tfbs predict | --project/-p |  | (required) |  | Project folder made by 'craftgrn init'. | CLI (Python package) |
-| (CLI) | craftgrn tfbs predict | --tfs |  | None |  | Comma-separated TFs (default: all) | CLI (Python package) |
-| (CLI) | craftgrn tfbs predict | --threads |  | 1 |  | Threads (results do not depend on it) | CLI (Python package) |
-| (CLI) | craftgrn tfbs predict | --cache-dir |  | None |  | Model cache folder (default: CRAFTGRN_CACHE or the user cache folder) | CLI (Python package) |
-| (CLI) | craftgrn tfbs predict | --model-dir |  | None |  | Local copy of the model bundle | CLI (Python package) |
-| (CLI) | craftgrn tfbs predict | --target-precision |  | 0.6 | 0.5, 0.6, 0.7 | binding_call cutoff: 0.5, 0.6 or 0.7 | CLI (Python package) |
-| (CLI) | craftgrn tfbs train | --project/-p |  | (required) |  | Project folder made by 'craftgrn init'. | CLI (Python package) |
-| (CLI) | craftgrn tfbs train | --tf |  | (required) |  | TF symbol | CLI (Python package) |
-| (CLI) | craftgrn tfbs train | --out |  | None |  | Model folder (default: <project>/models/<tf>) | CLI (Python package) |
-| (CLI) | craftgrn tfbs train | --threads |  | 1 |  | Threads (results do not depend on it) | CLI (Python package) |
-| (CLI) | craftgrn tfbs combine | --project/-p |  | (required) |  | Project folder made by 'craftgrn init'. | CLI (Python package) |
-| (CLI) | craftgrn tfbs combine | --tf |  | (required) |  | TF symbol (local model in <project>/models/<tf>) | CLI (Python package) |
-| (CLI) | craftgrn tfbs combine | --cache-dir |  | None |  | Model cache folder (default: CRAFTGRN_CACHE or the user cache folder) | CLI (Python package) |
-| (CLI) | craftgrn tfbs combine | --model-dir |  | None |  | Local copy of the model bundle | CLI (Python package) |
-| (CLI) | craftgrn tfbs evaluate | --project/-p |  | (required) |  | Project folder made by 'craftgrn init'. | CLI (Python package) |
-| (CLI) | craftgrn tfbs evaluate | --tfs |  | None |  | Comma-separated TFs (default: all) | CLI (Python package) |
-| (CLI) | craftgrn tfbs evaluate | --cache-dir |  | None |  | Model cache folder (default: CRAFTGRN_CACHE or the user cache folder) | CLI (Python package) |
-| (CLI) | craftgrn tfbs evaluate | --model-dir |  | None |  | Local copy of the model bundle | CLI (Python package) |
+| create_craftgrn_object | create_craftgrn_object | metadata | (none) | (required) |  | Your file table: the path of a TSV or CSV file, or a data frame already in R. File paths in the table may be relative to the table's own folder. | same |
+| create_craftgrn_object | create_craftgrn_object | output_dir | (none) | (required) |  | Folder for the project's results, for example "my_project". It is created if needed. | same |
+| create_craftgrn_object | create_craftgrn_object | base_dir | NULL | None |  | Only used when metadata is a data frame: the folder that relative file paths start from. Leave empty to use the current working folder. | same |
+| load_craftgrn_object | load_craftgrn_object | project | (none) | (required) |  | The project folder, the same one you gave to create_craftgrn_object(). | same |
+| list_models | list_models | genome | (none) | (required) | hg38, mm10 | "hg38" (human) or "mm10" (mouse). | same |
+| list_models | list_models | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Show only one data type: "ATAC", "DNase", "H3K27ac" or "ATAC+H3K27ac". Leave empty to show all. | same |
+| download_models | download_models | genome | (none) | (required) | hg38, mm10 | "hg38" (human) or "mm10" (mouse). | same |
+| download_models | download_models | tfs | NULL | None |  | Which TFs to get, for example c("CTCF", "FOXA1"). Leave empty to get all. | same |
+| download_models | download_models | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Show only one data type: "ATAC", "DNase", "H3K27ac" or "ATAC+H3K27ac". Leave empty to show all. | same |
+| download_models | download_models | cache | NULL | None |  | Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder in the environment variable CRAFTGRN_CACHE). | same |
+| load_model | load_model | path | (none) | (required) |  | The model's folder. | same |
+| load_model | load_model | genome | NULL | None | hg38, mm10 | Optional checks: the genome ("hg38" or "mm10") and data type (for example "ATAC") you expect. load_model() stops with an error if the model was made for something else. | same |
+| load_model | load_model | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Optional checks: the genome ("hg38" or "mm10") and data type (for example "ATAC") you expect. load_model() stops with an error if the model was made for something else. | same |
+| save_model | TFBSModel.save | model | (none) | (required) |  | The model to save, for example from train_tfbs_model(). | same |
+| save_model | TFBSModel.save | path | (none) | (required) |  | The model's folder. | same |
+| predict_tfbs | predict_tfbs | obj | (none) | (required) |  | Your CraftGRN object, made by create_craftgrn_object(). | same |
+| predict_tfbs | predict_tfbs | tfs | NULL | None |  | Which TFs to predict, for example c("CTCF", "FOXA1"). Leave empty to predict every TF that has a model for your data type (this can take a while). | same |
+| predict_tfbs | predict_tfbs | samples | NULL | None |  | Which samples to predict, by sample_id, for example "A". Leave empty to use all samples. | same |
+| predict_tfbs | predict_tfbs | models | NULL | None |  | Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a list with one model per TF, named by the TF, for example list(CTCF = my_model). Make models with train_tfbs_model(), or read saved ones with load_model(). Or give the folder written by train_tfbs_model(out_dir = ...) to use every model in it, for example models = "my_models". | same |
+| predict_tfbs | predict_tfbs | fasta | NULL | None |  | Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA listed in your metadata table. | same |
+| predict_tfbs | predict_tfbs | cache | NULL | None |  | Folder where downloaded models are kept. Leave empty to use the standard place on your computer. | same |
+| predict_tfbs | predict_tfbs | model_dir | NULL | None |  | Folder with a copy of the model files that you downloaded yourself. Leave empty to download them automatically. | same |
+| predict_tfbs | predict_tfbs | threads | 1L | 1 |  | Number of CPU cores to use, for example 4. More cores is faster; the results are the same. | same |
+| predict_tfbs | predict_tfbs | target_precision | 0.6 | 0.6 | 0.5, 0.6, 0.7 | How strict binding_call is: 0.5, 0.6 (default) or 0.7. With 0.7, about 7 in 10 of the regions called bound were truly bound in testing; fewer regions are called bound. | same |
+| predict_tfbs | predict_tfbs | alphagenome_key | Sys.getenv("ALPHAGENOME_API_KEY", "") | None |  | Your AlphaGenome API key (free for non-commercial use from https://deepmind.google.com/science/alphagenome). Leave it as is to read the environment variable ALPHAGENOME_API_KEY; with no key, AlphaGenome 2 is not used. Fetched AlphaGenome 2 results are kept in the folder alphagenome_cache of the project, so a second run does not fetch them again. The key itself is never printed or saved. | form: R default Sys.getenv("ALPHAGENOME_API_KEY", ""); Python None -> the same environment variable (same behaviour) |
+| predict_tfbs | predict_tfbs | verbose | TRUE | True | TRUE / FALSE | Show progress messages (TRUE, default) or work quietly (FALSE). | same |
+| train_tfbs_model | train_tfbs_model | obj | (none) | (required) |  | Your CraftGRN object, made by create_craftgrn_object(). | same |
+| train_tfbs_model | train_tfbs_model | tf | (none) | (required) |  | The TF to train, for example "CTCF". Give several TFs, for example c("GATA1", "TAL1"), to train one model per TF in one go; then also give out_dir. | same |
+| train_tfbs_model | train_tfbs_model | config | training_config() | None |  | Training settings from training_config(). The default works for most data. | form: R default training_config(); Python None -> TrainingConfig() (same settings) |
+| train_tfbs_model | train_tfbs_model | input | NULL | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | The data type to train on: "ATAC", "DNase", "H3K27ac" or "ATAC+H3K27ac". Leave empty to use the data type of your first training sample. | same |
+| train_tfbs_model | train_tfbs_model | motif | NULL | None |  | Your own DNA motif for the TF, if you have one. Leave empty to use the TF's motif that comes with CraftGRN. Give a list of motifs, each list(id = "name", counts = m), where m is a matrix with one row per motif position and 4 columns of counts for A, C, G and T. | same |
+| train_tfbs_model | train_tfbs_model | evaluate | TRUE | True | TRUE / FALSE | Test the model on data it did not train on (TRUE, default), and store the results in the model. With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out. | same |
+| train_tfbs_model | train_tfbs_model | fasta | NULL | None |  | Path of the genome sequence (FASTA file). Leave empty to use the FASTA in your metadata table. | same |
+| train_tfbs_model | train_tfbs_model | out_dir | NULL | None |  | Folder to save the models in, one subfolder per TF (for example my_models/GATA1/). Leave empty to get the model back without saving it (one TF only). See "Several TFs" below. | same |
+| training_config | TrainingConfig | grid | NULL | default_grid() (4 settings) |  | The model settings to try. The best one is picked by testing on your training samples. Give a list of settings, each a list with num_leaves, learning_rate and n_estimators, for example list(list(num_leaves = 7, learning_rate = 0.05, n_estimators = 100)). Leave empty for the default: 4 settings (num_leaves 7 or 31, learning_rate 0.05, n_estimators 100 or 300). | same |
+| training_config | TrainingConfig | default_params | list(num_leaves = 15, learning_rate = 0.05, n_estimators = 300) | {"num_leaves": 15, "learning_rate": 0.05, "n_estimators": 300} |  | The settings used when you have only 1 training sample, so nothing can be tested. | same |
+| training_config | TrainingConfig | n_bound | 1500L | 1500 |  | How many bound and unbound regions to use from each training sample (defaults 1500 and 3000). More is slower and rarely better. | same |
+| training_config | TrainingConfig | n_unbound | 3000L | 3000 |  | How many bound and unbound regions to use from each training sample (defaults 1500 and 3000). More is slower and rarely better. | same |
+| training_config | TrainingConfig | chip_top | 50000L | 50000 |  | How many of the strongest ChIP peaks of each sample count as bound (default 50000). | same |
+| training_config | TrainingConfig | min_data_in_leaf | 50L | 50 |  | Smallest group of regions the model may split off (default 50). Larger values give a simpler model. | same |
+| training_config | TrainingConfig | use_motif | TRUE | True | TRUE / FALSE | Use the TF's DNA motif (TRUE, default). This needs a genome FASTA in your project. Set FALSE to train on peak signal alone. | same |
+| training_config | TrainingConfig | threads | 1L | 1 |  | Number of CPU cores to use. | same |
+| training_config | TrainingConfig | seed | 0L | 0 |  | Random seed. The same seed gives the same model. | same |
+| evaluate_tfbs | evaluate_tfbs | obj | (none) | (required) |  | Your CraftGRN object, made by create_craftgrn_object(). | same |
+| evaluate_tfbs | evaluate_tfbs | tfs | NULL | None |  | Which TFs to predict, for example c("CTCF", "FOXA1"). Leave empty to predict every TF that has a model for your data type (this can take a while). | same |
+| evaluate_tfbs | evaluate_tfbs | models | NULL | None |  | Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a list with one model per TF, named by the TF, for example list(CTCF = my_model). Make models with train_tfbs_model(), or read saved ones with load_model(). Or give the folder written by train_tfbs_model(out_dir = ...) to use every model in it, for example models = "my_models". | same |
+| evaluate_tfbs | evaluate_tfbs | cache | NULL | None |  | Folder where downloaded models are kept. Leave empty to use the standard place on your computer. | same |
+| evaluate_tfbs | evaluate_tfbs | model_dir | NULL | None |  | Folder with a copy of the model files that you downloaded yourself. Leave empty to download them automatically. | same |
+| evaluate_tfbs | evaluate_tfbs | random_tf | TRUE | True | TRUE / FALSE | Add the random-TF check (TRUE, default). It needs peaks of a second TF in the same sample. | same |
+| evaluate_tfbs | evaluate_tfbs | fasta | NULL | None |  | Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA listed in your metadata table. | same |
+| evaluate_tfbs | evaluate_tfbs | chip_top | 50000L | 50000 |  | How many of the strongest ChIP peaks of each sample count as bound (default 50000). | same |
+| combine_with_pretrained | combine_with_pretrained | local | (none) | (required) |  | Your model, from train_tfbs_model() or load_model(). | same |
+| combine_with_pretrained | combine_with_pretrained | cache | NULL | None |  | Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder in the environment variable CRAFTGRN_CACHE). | same |
+| combine_with_pretrained | combine_with_pretrained | model_dir | NULL | None |  | Folder with a copy of the model files that you downloaded yourself. Leave empty to download them automatically. | same |
+| export_tfbs | export_tfbs | obj | (none) | (required) |  | Your CraftGRN object, after predict_tfbs(). | same |
+| export_tfbs | export_tfbs | path | (none) | (required) |  | Folder to write the files to. It is created if needed. | same |
+| export_tfbs | export_tfbs | format | c("narrowPeak", "bed") | narrowPeak | narrowPeak, bed | File type: "narrowPeak" (default) or "bed". | same |
+| export_tfbs | export_tfbs | bound_only | FALSE | False | TRUE / FALSE | FALSE (default) writes every region. TRUE writes only regions called bound. | same |
+| summary.craftgrn | summarize_object | object | (none) | (required) |  | A CraftGRN object, made by create_craftgrn_object(). | same |
+| summary.craftgrn | summarize_object | ... | (none) | (none) |  | Not used. | form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True) |
+| summary.craftgrn | summarize_object | print_out | (none) | True | TRUE / FALSE | Print the summary (True) or only return it (False). | form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True) |
+| print.craftgrn | (repr / print) | x | (none) |  |  | A CraftGRN object, made by create_craftgrn_object(). | form: R print method; Python repr(CraftGRN) gives the same summary text |
+| print.craftgrn | (repr / print) | ... | (none) |  |  | Not used. | form: R print method; Python repr(CraftGRN) gives the same summary text |
+| print.summary.craftgrn | (repr / print) | x | (none) |  |  | A CraftGRN object, made by create_craftgrn_object(). | form: R print method of summary(); Python summarize_object() prints |
+| print.summary.craftgrn | (repr / print) | ... | (none) |  |  | Not used. | form: R print method of summary(); Python summarize_object() prints |
+| print.craftgrn_tfbs_model | (repr / print) | x | (none) |  |  | A model. | form: R print method; Python dataclass repr of TFBSModel |
+| print.craftgrn_tfbs_model | (repr / print) | ... | (none) |  |  | Not used. | form: R print method; Python dataclass repr of TFBSModel |
+| (CLI) | craftgrn init | --metadata/-m |  | (required) |  | Your file table (TSV or CSV), one row per file. | CLI (Python package) |
+| (CLI) | craftgrn init | --output/-o |  | (required) |  | Folder for the project's results (created if needed). | CLI (Python package) |
+| (CLI) | craftgrn models list | --genome |  | (required) | hg38, mm10 | Genome: hg38 (human) or mm10 (mouse) | CLI (Python package) |
+| (CLI) | craftgrn models list | --input |  | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Data type: ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all) | CLI (Python package) |
+| (CLI) | craftgrn models download | --genome |  | (required) | hg38, mm10 | Genome: hg38 (human) or mm10 (mouse) | CLI (Python package) |
+| (CLI) | craftgrn models download | --tfs |  | None |  | TFs, separated by commas, for example CTCF,FOXA1 (default: all) | CLI (Python package) |
+| (CLI) | craftgrn models download | --input |  | None | ATAC, DNase, H3K27ac, ATAC+H3K27ac | Data type: ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all) | CLI (Python package) |
+| (CLI) | craftgrn models download | --cache-dir |  | None |  | Folder to keep downloaded models in (default: the standard place on your computer) | CLI (Python package) |
+| (CLI) | craftgrn tfbs predict | --project/-p |  | (required) |  | Your project folder, made by 'craftgrn init'. | CLI (Python package) |
+| (CLI) | craftgrn tfbs predict | --tfs |  | None |  | TFs, separated by commas, for example CTCF,FOXA1 (default: all) | CLI (Python package) |
+| (CLI) | craftgrn tfbs predict | --threads |  | 1 |  | CPU cores to use; more is faster, results are the same | CLI (Python package) |
+| (CLI) | craftgrn tfbs predict | --cache-dir |  | None |  | Folder to keep downloaded models in (default: the standard place on your computer) | CLI (Python package) |
+| (CLI) | craftgrn tfbs predict | --model-dir |  | None |  | Folder with model files you downloaded yourself (default: download them) | CLI (Python package) |
+| (CLI) | craftgrn tfbs predict | --target-precision |  | 0.6 | 0.5, 0.6, 0.7 | How strict the bound / unbound call is: 0.5, 0.6 or 0.7 (higher = fewer, surer calls) | CLI (Python package) |
+| (CLI) | craftgrn tfbs predict | --my-models |  | None |  | Folder of your own models from 'craftgrn tfbs train --tfs' (used for their TFs) | CLI (Python package) |
+| (CLI) | craftgrn tfbs train | --project/-p |  | (required) |  | Your project folder, made by 'craftgrn init'. | CLI (Python package) |
+| (CLI) | craftgrn tfbs train | --tf |  | None |  | One TF, for example CTCF | CLI (Python package) |
+| (CLI) | craftgrn tfbs train | --tfs |  | None |  | Several TFs, comma-separated, for example GATA1,TAL1 | CLI (Python package) |
+| (CLI) | craftgrn tfbs train | --out |  | None |  | Folder to save in (default: <project>/models/<tf>, or <project>/models with --tfs) | CLI (Python package) |
+| (CLI) | craftgrn tfbs train | --threads |  | 1 |  | CPU cores to use; more is faster, results are the same | CLI (Python package) |
+| (CLI) | craftgrn tfbs combine | --project/-p |  | (required) |  | Your project folder, made by 'craftgrn init'. | CLI (Python package) |
+| (CLI) | craftgrn tfbs combine | --tf |  | (required) |  | The TF, for example CTCF; your model must be in <project>/models/<tf> | CLI (Python package) |
+| (CLI) | craftgrn tfbs combine | --cache-dir |  | None |  | Folder to keep downloaded models in (default: the standard place on your computer) | CLI (Python package) |
+| (CLI) | craftgrn tfbs combine | --model-dir |  | None |  | Folder with model files you downloaded yourself (default: download them) | CLI (Python package) |
+| (CLI) | craftgrn tfbs evaluate | --project/-p |  | (required) |  | Your project folder, made by 'craftgrn init'. | CLI (Python package) |
+| (CLI) | craftgrn tfbs evaluate | --tfs |  | None |  | TFs, separated by commas, for example CTCF,FOXA1 (default: all) | CLI (Python package) |
+| (CLI) | craftgrn tfbs evaluate | --cache-dir |  | None |  | Folder to keep downloaded models in (default: the standard place on your computer) | CLI (Python package) |
+| (CLI) | craftgrn tfbs evaluate | --model-dir |  | None |  | Folder with model files you downloaded yourself (default: download them) | CLI (Python package) |
 
 ## Model-side defaults
 
@@ -146,6 +150,7 @@ Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.3 and Python cr
 
 | item | r | python | status |
 |---|---|---|---|
+| predict_tfbs(alphagenome_key) | Sys.getenv("ALPHAGENOME_API_KEY", "") | None | form: R default Sys.getenv("ALPHAGENOME_API_KEY", ""); Python None -> the same environment variable (same behaviour) |
 | train_tfbs_model(config) | training_config() | None | form: R default training_config(); Python None -> TrainingConfig() (same settings) |
 | summary.craftgrn(...) |  |  | form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True) |
 | summary.craftgrn(print_out) |  | True | form: R S3 summary(obj) / print; Python summarize_object(obj, print_out=True) |

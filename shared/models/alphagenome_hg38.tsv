@@ -1,153 +1,45 @@
 genome	tf	input	use	factors	conditions	n_tracks	cutoff_p50	cutoff_p60	cutoff_p70	cutoff_note	note
 hg38	ADNP	ATAC+H3K27ac	fallback	ADNP	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AFF1	ATAC	fallback	AFF1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AFF1	ATAC+H3K27ac	fallback	AFF1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AFF1	H3K27ac	fallback	AFF1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AFF4	ATAC	fallback	AFF4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AFF4	ATAC+H3K27ac	fallback	AFF4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AFF4	H3K27ac	fallback	AFF4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AGO1	ATAC	fallback	AGO1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AGO1	ATAC+H3K27ac	fallback	AGO1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AGO1	H3K27ac	fallback	AGO1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AGO2	ATAC	fallback	AGO2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AGO2	ATAC+H3K27ac	fallback	AGO2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	AGO2	H3K27ac	fallback	AGO2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	AHDC1	ATAC+H3K27ac	fallback	AHDC1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	AHDC1	H3K27ac	fallback	AHDC1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	AHR	ATAC	default	AHR	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.623 vs model 0.539 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	AHR	H3K27ac	fallback	AHR	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	ARHGAP35	ATAC+H3K27ac	fallback	ARHGAP35	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID1B	ATAC	fallback	ARID1B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID1B	ATAC+H3K27ac	fallback	ARID1B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID1B	H3K27ac	fallback	ARID1B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ARID3A	ATAC	default	ARID3A	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.578 vs model 0.526 on 1 cell line not in AG2 training; low power (< 5)
-hg38	ARID4A	ATAC	fallback	ARID4A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID4A	ATAC+H3K27ac	fallback	ARID4A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID4A	H3K27ac	fallback	ARID4A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID4B	ATAC	fallback	ARID4B	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID4B	ATAC+H3K27ac	fallback	ARID4B	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ARID4B	H3K27ac	fallback	ARID4B	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ARID5B	ATAC+H3K27ac	fallback	ARID5B	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ARNT	H3K27ac	default	ARNT	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.661 vs model 0.529 on 3 cell lines not in AG2 training; low power (< 5)
-hg38	ASH2L	ATAC	fallback	ASH2L	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ASH2L	ATAC+H3K27ac	fallback	ASH2L	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ASH2L	H3K27ac	fallback	ASH2L	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ATF2	ATAC	default	ATF2	EFO:0002067;EFO:0001187;EFO:0002784	5	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.673 vs model 0.589 on 1 cell line not in AG2 training; low power (< 5)
 hg38	ATF3	ATAC	default	ATF3	EFO:0002067;EFO:0001187	3	7.58203125	7.8671875	8.2734375		AG2 median 0.743 vs model 0.716 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	ATF4	H3K27ac	default	ATF4	EFO:0002067;EFO:0001187	2	6.25	6.5	6.7265625		AG2 median 0.747 vs model 0.678 on 3 cell lines not in AG2 training; low power (< 5)
-hg38	ATF7-NPFF	ATAC	fallback	ATF7-NPFF	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ATF7-NPFF	ATAC+H3K27ac	fallback	ATF7-NPFF	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ATF7-NPFF	H3K27ac	fallback	ATF7-NPFF	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BACH1	H3K27ac	default	BACH1	EFO:0002067;EFO:0002784	2	6.828125	6.921875	7.07421875		AG2 median 0.643 vs model 0.625 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	BATF	H3K27ac	fallback	BATF	EFO:0002784	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	BATF2	ATAC+H3K27ac	fallback	BATF2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BATF2	H3K27ac	fallback	BATF2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BAZ2A	ATAC+H3K27ac	fallback	BAZ2A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BCL11A	ATAC	default	BCL11A	EFO:0002784	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.621 vs model 0.535 on 2 cell lines not in AG2 training; low power (< 5)
-hg38	BCL3	ATAC	fallback	BCL3	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BCL3	ATAC+H3K27ac	fallback	BCL3	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BCL3	H3K27ac	fallback	BCL3	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BCL6	H3K27ac	default	BCL6	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.575 vs model 0.573 on 6 cell lines not in AG2 training
-hg38	BCLAF1	ATAC	fallback	BCLAF1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BCLAF1	ATAC+H3K27ac	fallback	BCLAF1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BCLAF1	H3K27ac	fallback	BCLAF1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BCOR	ATAC	fallback	BCOR	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BCOR	ATAC+H3K27ac	fallback	BCOR	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BCOR	H3K27ac	fallback	BCOR	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BHLHE40	ATAC	default	BHLHE40	EFO:0002067;EFO:0001187;EFO:0002784	4	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.634 vs model 0.598 on 1 cell line not in AG2 training; low power (< 5)
 hg38	BMAL1	H3K27ac	default	ARNTL	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.572 vs model 0.547 on 2 cell lines not in AG2 training; low power (< 5)
-hg38	BMI1	ATAC	fallback	BMI1	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BMI1	ATAC+H3K27ac	fallback	BMI1	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BMI1	H3K27ac	fallback	BMI1	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BORCS8-MEF2B	ATAC+H3K27ac	fallback	BORCS8-MEF2B	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRCA1	ATAC	fallback	BRCA1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRCA1	ATAC+H3K27ac	fallback	BRCA1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRCA1	H3K27ac	fallback	BRCA1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRD4	ATAC	fallback	BRD4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRD4	ATAC+H3K27ac	fallback	BRD4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRD4	H3K27ac	fallback	BRD4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRD9	ATAC	fallback	BRD9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRD9	ATAC+H3K27ac	fallback	BRD9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	BRD9	H3K27ac	fallback	BRD9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	BRF2	ATAC+H3K27ac	fallback	BRF2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	C11ORF30	ATAC	fallback	C11ORF30	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	C11ORF30	ATAC+H3K27ac	fallback	C11ORF30	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	C11ORF30	H3K27ac	fallback	C11ORF30	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CAMTA2	ATAC+H3K27ac	fallback	CAMTA2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFA2T2	ATAC	fallback	CBFA2T2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFA2T2	ATAC+H3K27ac	fallback	CBFA2T2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFA2T2	H3K27ac	fallback	CBFA2T2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFA2T3	ATAC	fallback	CBFA2T3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFA2T3	ATAC+H3K27ac	fallback	CBFA2T3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFA2T3	H3K27ac	fallback	CBFA2T3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFB	ATAC	fallback	CBFB	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFB	ATAC+H3K27ac	fallback	CBFB	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBFB	H3K27ac	fallback	CBFB	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX1	ATAC	fallback	CBX1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX1	ATAC+H3K27ac	fallback	CBX1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX1	H3K27ac	fallback	CBX1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX3	ATAC	fallback	CBX3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX3	ATAC+H3K27ac	fallback	CBX3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX3	H3K27ac	fallback	CBX3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX5	ATAC	fallback	CBX5	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX5	ATAC+H3K27ac	fallback	CBX5	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX5	H3K27ac	fallback	CBX5	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX8	ATAC	fallback	CBX8	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX8	ATAC+H3K27ac	fallback	CBX8	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CBX8	H3K27ac	fallback	CBX8	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CC2D1A	ATAC+H3K27ac	fallback	CC2D1A	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CCDC6	ATAC	fallback	CCDC6	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CCDC6	ATAC+H3K27ac	fallback	CCDC6	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CCDC6	H3K27ac	fallback	CCDC6	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CCNT2	ATAC	fallback	CCNT2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CCNT2	ATAC+H3K27ac	fallback	CCNT2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CCNT2	H3K27ac	fallback	CCNT2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CEBPD	H3K27ac	fallback	CEBPD	EFO:0001187	1	6.8125	6.87890625	6.984375		AG2 tested for this TF
 hg38	CHAMP1	ATAC+H3K27ac	fallback	CHAMP1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CHAMP1	H3K27ac	fallback	CHAMP1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD1	ATAC	fallback	CHD1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD1	ATAC+H3K27ac	fallback	CHD1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD1	H3K27ac	fallback	CHD1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD2	ATAC	fallback	CHD2	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD2	ATAC+H3K27ac	fallback	CHD2	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD2	H3K27ac	fallback	CHD2	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD4	ATAC	fallback	CHD4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD4	ATAC+H3K27ac	fallback	CHD4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CHD4	H3K27ac	fallback	CHD4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CLOCK	H3K27ac	fallback	CLOCK	EFO:0001203	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	COPS2	ATAC	fallback	COPS2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	COPS2	ATAC+H3K27ac	fallback	COPS2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	COPS2	H3K27ac	fallback	COPS2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CREB1	H3K27ac	default	CREB1	EFO:0002067;EFO:0001187;EFO:0002784	4	5.05078125	5.42578125	5.79296875		AG2 median 0.907 vs model 0.862 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	CREB3	H3K27ac	fallback	CREB3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CSRNP1	ATAC+H3K27ac	fallback	CSRNP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CTBP1	ATAC	fallback	CTBP1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CTBP1	ATAC+H3K27ac	fallback	CTBP1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CTBP1	H3K27ac	fallback	CTBP1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CTBP2	ATAC	fallback	CTBP2	EFO:0003042	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CTBP2	ATAC+H3K27ac	fallback	CTBP2	EFO:0003042	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	CTBP2	H3K27ac	fallback	CTBP2	EFO:0003042	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	CTCF	H3K27ac	default	CTCF	EFO:0002067;EFO:0001187;EFO:0002784	3	5.97265625	6.203125	6.53515625		AG2 median 0.916 vs model 0.880 on 27 cell lines not in AG2 training
 hg38	CTCFL	H3K27ac	default	CTCFL	EFO:0002067	1	6.57421875	7.21875	NA	no AG2 score reaches precision 0.7	AG2 median 0.706 vs model 0.611 on 4 cell lines not in AG2 training; low power (< 5)
 hg38	CXXC5	ATAC+H3K27ac	fallback	CXXC5	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DACH1	ATAC+H3K27ac	fallback	DACH1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DACH1	H3K27ac	fallback	DACH1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DDX20	ATAC	fallback	DDX20	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DDX20	ATAC+H3K27ac	fallback	DDX20	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DDX20	H3K27ac	fallback	DDX20	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DEAF1	ATAC+H3K27ac	fallback	DEAF1	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DIDO1	ATAC	fallback	DIDO1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DIDO1	ATAC+H3K27ac	fallback	DIDO1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DIDO1	H3K27ac	fallback	DIDO1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DLX6	H3K27ac	fallback	DLX6	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
-hg38	DMAP1	ATAC	fallback	DMAP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DMAP1	ATAC+H3K27ac	fallback	DMAP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DMAP1	H3K27ac	fallback	DMAP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DNMT1	ATAC+H3K27ac	fallback	DNMT1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DNMT1	H3K27ac	fallback	DNMT1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DNMT3B	ATAC	fallback	DNMT3B	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DNMT3B	ATAC+H3K27ac	fallback	DNMT3B	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	DNMT3B	H3K27ac	fallback	DNMT3B	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DR1	ATAC+H3K27ac	fallback	DR1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DR1	H3K27ac	fallback	DR1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	DRAP1	ATAC+H3K27ac	fallback	DRAP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -163,15 +55,9 @@ hg38	E2F8	ATAC+H3K27ac	fallback	E2F8	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 s
 hg38	E4F1	ATAC+H3K27ac	fallback	E4F1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	E4F1	H3K27ac	fallback	E4F1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	EBF1	H3K27ac	default	EBF1	EFO:0002784	1	7.515625	7.890625	8.21875		AG2 median 0.712 vs model 0.690 on 3 cell lines not in AG2 training; low power (< 5)
-hg38	EED	ATAC	fallback	EED	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EED	ATAC+H3K27ac	fallback	EED	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EED	H3K27ac	fallback	EED	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	EGR1	H3K27ac	default	EGR1	EFO:0002067;EFO:0001187;EFO:0002784	4	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.574 vs model 0.565 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	EGR2	ATAC+H3K27ac	fallback	EGR2	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	EGR2	H3K27ac	fallback	EGR2	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EHMT2	ATAC	fallback	EHMT2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EHMT2	ATAC+H3K27ac	fallback	EHMT2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EHMT2	H3K27ac	fallback	EHMT2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ELF1	ATAC	default	ELF1	EFO:0002067;EFO:0001187;EFO:0002784	5	5.91015625	6.41015625	6.8203125		AG2 median 0.825 vs model 0.802 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	ELF1	ATAC+H3K27ac	default	ELF1	EFO:0002067;EFO:0001187;EFO:0002784	5	6.01953125	6.45703125	6.8515625		AG2 median 0.875 vs model 0.809 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	ELF1	H3K27ac	default	ELF1	EFO:0002067;EFO:0001187;EFO:0002784	5	5.7578125	6.421875	6.921875		AG2 median 0.861 vs model 0.757 on 3 cell lines not in AG2 training; low power (< 5)
@@ -179,31 +65,16 @@ hg38	ELF4	H3K27ac	fallback	ELF4	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score 
 hg38	ELK1	ATAC	default	ELK1	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.777 vs model 0.704 on 1 cell line not in AG2 training; low power (< 5)
 hg38	ELK4	ATAC+H3K27ac	default	ELK4	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 median 0.842 vs model 0.644 on 1 cell line not in AG2 training; low power (< 5)
 hg38	ELK4	H3K27ac	default	ELK4	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 median 0.830 vs model 0.650 on 1 cell line not in AG2 training; low power (< 5)
-hg38	EP300	ATAC	fallback	EP300	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EP300	ATAC+H3K27ac	fallback	EP300	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EP300	H3K27ac	fallback	EP300	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EP400	ATAC	fallback	EP400	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EP400	ATAC+H3K27ac	fallback	EP400	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EP400	H3K27ac	fallback	EP400	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ERF	ATAC	default	ERF	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.705 vs model 0.534 on 1 cell line not in AG2 training; low power (< 5)
 hg38	ERF	H3K27ac	fallback	ERF	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ETS1	H3K27ac	default	ETS1	EFO:0002067;EFO:0001187;EFO:0002784	3	6.75	NA	NA	no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.685 vs model 0.656 on 7 cell lines not in AG2 training
 hg38	ETV1	H3K27ac	default	ETV1	EFO:0002067	1	5.86328125	5.9921875	6.12890625		AG2 median 0.678 vs model 0.623 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	ETV5	ATAC	default	ETV5	EFO:0002067;EFO:0001187	2	6.32421875	6.6015625	6.8515625		AG2 median 0.703 vs model 0.644 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	ETV5	H3K27ac	fallback	ETV5	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EZH2	ATAC	fallback	EZH2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EZH2	ATAC+H3K27ac	fallback	EZH2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EZH2	H3K27ac	fallback	EZH2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EZH2PHOSPHOT487	ATAC	fallback	EZH2PHOSPHOT487	EFO:0007950;CL:0000182;CL:0011020	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EZH2PHOSPHOT487	ATAC+H3K27ac	fallback	EZH2PHOSPHOT487	EFO:0007950;CL:0000182;CL:0011020	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	EZH2PHOSPHOT487	H3K27ac	fallback	EZH2PHOSPHOT487	EFO:0007950;CL:0000182;CL:0011020	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	FBXL19	ATAC+H3K27ac	fallback	FBXL19	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	FBXL19	H3K27ac	fallback	FBXL19	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	FEZF1	ATAC+H3K27ac	fallback	FEZF1	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	FEZF1	H3K27ac	fallback	FEZF1	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	FIP1L1	ATAC	fallback	FIP1L1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	FIP1L1	ATAC+H3K27ac	fallback	FIP1L1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	FIP1L1	H3K27ac	fallback	FIP1L1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	FOS	ATAC	default	FOS	EFO:0002067;EFO:0002784	2	8.4140625	NA	NA	no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.672 vs model 0.623 on 8 cell lines not in AG2 training
 hg38	FOS	ATAC+H3K27ac	default	FOS	EFO:0002067;EFO:0002784	2	6.09375	6.61328125	7.18359375		AG2 median 0.709 vs model 0.679 on 4 cell lines not in AG2 training; low power (< 5)
 hg38	FOS	H3K27ac	default	FOS	EFO:0002067;EFO:0002784	2	6.125	6.640625	7.89453125		AG2 median 0.727 vs model 0.619 on 4 cell lines not in AG2 training; low power (< 5)
@@ -222,17 +93,8 @@ hg38	FOXO4	H3K27ac	fallback	FOXO4	EFO:0001187	1	NA	NA	NA	no AG2 score on trainin
 hg38	FOXP1	ATAC+H3K27ac	default	FOXP1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.648 vs model 0.622 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	FOXP1	H3K27ac	default	FOXP1	EFO:0002067;EFO:0001187	2	6.44921875	NA	NA	no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.612 vs model 0.507 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	FOXP4	H3K27ac	fallback	FOXP4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	FUS	ATAC	fallback	FUS	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	FUS	ATAC+H3K27ac	fallback	FUS	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	FUS	H3K27ac	fallback	FUS	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GABPA	H3K27ac	default	GABPA	EFO:0002067;EFO:0001187;EFO:0002784	3	6.57421875	6.87890625	7.21875		AG2 median 0.779 vs model 0.741 on 5 cell lines not in AG2 training
-hg38	GABPB1	ATAC	fallback	GABPB1	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GABPB1	ATAC+H3K27ac	fallback	GABPB1	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GABPB1	H3K27ac	fallback	GABPB1	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GATA1	H3K27ac	default	GATA1	EFO:0002067	1	5.24609375	5.515625	5.69921875		AG2 median 0.750 vs model 0.698 on 4 cell lines not in AG2 training; low power (< 5)
-hg38	GATAD1	ATAC	fallback	GATAD1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GATAD1	ATAC+H3K27ac	fallback	GATAD1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GATAD1	H3K27ac	fallback	GATAD1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GATAD2B	ATAC+H3K27ac	fallback	GATAD2B	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GATAD2B	H3K27ac	fallback	GATAD2B	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GFI1	H3K27ac	fallback	GFI1	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
@@ -243,35 +105,11 @@ hg38	GLIS2	ATAC+H3K27ac	fallback	GLIS2	EFO:0001182	1	NA	NA	NA	no AG2 score on tr
 hg38	GLIS2	H3K27ac	fallback	GLIS2	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GMEB1	H3K27ac	fallback	GMEB1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GPBP1L1	ATAC+H3K27ac	fallback	GPBP1L1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF2E2	ATAC	fallback	GTF2E2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF2E2	ATAC+H3K27ac	fallback	GTF2E2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF2E2	H3K27ac	fallback	GTF2E2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF2F1	ATAC	fallback	GTF2F1	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF2F1	ATAC+H3K27ac	fallback	GTF2F1	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF2F1	H3K27ac	fallback	GTF2F1	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GTF2I	ATAC+H3K27ac	fallback	GTF2I	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GTF2I	H3K27ac	fallback	GTF2I	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF3C2	ATAC	fallback	GTF3C2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF3C2	ATAC+H3K27ac	fallback	GTF3C2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	GTF3C2	H3K27ac	fallback	GTF3C2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	GZF1	ATAC+H3K27ac	fallback	GZF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HBP1	ATAC+H3K27ac	fallback	HBP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HBP1	H3K27ac	fallback	HBP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HCFC1	ATAC	fallback	HCFC1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HCFC1	ATAC+H3K27ac	fallback	HCFC1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HCFC1	H3K27ac	fallback	HCFC1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC1	ATAC	fallback	HDAC1	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC1	ATAC+H3K27ac	fallback	HDAC1	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC1	H3K27ac	fallback	HDAC1	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC2	ATAC	fallback	HDAC2	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC2	ATAC+H3K27ac	fallback	HDAC2	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC2	H3K27ac	fallback	HDAC2	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC3	ATAC	fallback	HDAC3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC3	ATAC+H3K27ac	fallback	HDAC3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDAC3	H3K27ac	fallback	HDAC3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDGF	ATAC	fallback	HDGF	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDGF	ATAC+H3K27ac	fallback	HDGF	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HDGF	H3K27ac	fallback	HDGF	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HES1	ATAC	default	HES1	EFO:0002067	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.590 vs model 0.513 on 1 cell line not in AG2 training; low power (< 5)
 hg38	HES1	H3K27ac	fallback	HES1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HES4	ATAC+H3K27ac	fallback	HES4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -283,44 +121,23 @@ hg38	HIC1	H3K27ac	fallback	HIC1	EFO:0001182	1	NA	NA	NA	no AG2 score on training 
 hg38	HINFP	H3K27ac	fallback	HINFP	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HIVEP1	ATAC+H3K27ac	fallback	HIVEP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HIVEP1	H3K27ac	fallback	HIVEP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HLTF	ATAC	fallback	HLTF	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HLTF	ATAC+H3K27ac	fallback	HLTF	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HLTF	H3K27ac	fallback	HLTF	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HMG20A	ATAC+H3K27ac	fallback	HMG20A	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HMG20A	H3K27ac	fallback	HMG20A	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HMG20B	ATAC+H3K27ac	fallback	HMG20B	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HMG20B	H3K27ac	fallback	HMG20B	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HMGN3	ATAC+H3K27ac	fallback	HMGN3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HMGN3	H3K27ac	fallback	HMGN3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HMGXB3	ATAC	fallback	HMGXB3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HMGXB3	ATAC+H3K27ac	fallback	HMGXB3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HMGXB3	H3K27ac	fallback	HMGXB3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HMGXB4	ATAC	fallback	HMGXB4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HMGXB4	ATAC+H3K27ac	fallback	HMGXB4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HMGXB4	H3K27ac	fallback	HMGXB4	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HNF1A	H3K27ac	fallback	HNF1A	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	HNF1B	H3K27ac	fallback	HNF1B	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	HNF4G	ATAC	default	HNF4G	EFO:0001187	1	6.4609375	7.0	7.2578125		AG2 median 0.705 vs model 0.649 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	HNF4G	ATAC+H3K27ac	default	HNF4G	EFO:0001187	1	6.48046875	7.0	7.2578125		AG2 median 0.703 vs model 0.611 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	HNF4G	H3K27ac	default	HNF4G	EFO:0001187	1	6.05078125	6.46875	6.9765625		AG2 median 0.691 vs model 0.620 on 3 cell lines not in AG2 training; low power (< 5)
-hg38	HNRNPK	ATAC	fallback	HNRNPK	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPK	ATAC+H3K27ac	fallback	HNRNPK	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPK	H3K27ac	fallback	HNRNPK	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPL	ATAC	fallback	HNRNPL	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPL	ATAC+H3K27ac	fallback	HNRNPL	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPL	H3K27ac	fallback	HNRNPL	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPLL	ATAC	fallback	HNRNPLL	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPLL	ATAC+H3K27ac	fallback	HNRNPLL	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	HNRNPLL	H3K27ac	fallback	HNRNPLL	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HOMEZ	ATAC+H3K27ac	fallback	HOMEZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HOMEZ	H3K27ac	fallback	HOMEZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HOXA10	ATAC+H3K27ac	fallback	HOXA10	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HOXB7	ATAC+H3K27ac	fallback	HOXB7	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HOXB7	H3K27ac	fallback	HOXB7	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	HOXD1	ATAC+H3K27ac	fallback	HOXD1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ID3	ATAC	fallback	ID3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ID3	ATAC+H3K27ac	fallback	ID3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ID3	H3K27ac	fallback	ID3	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	IKZF1	ATAC+H3K27ac	default	IKZF1	EFO:0002067;EFO:0002784	3	7.2109375	7.578125	NA	no AG2 score reaches precision 0.7	AG2 median 0.591 vs model 0.506 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	IKZF2	H3K27ac	fallback	IKZF2	EFO:0002784	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	IKZF3	ATAC+H3K27ac	fallback	IKZF3	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -343,27 +160,6 @@ hg38	JRK	ATAC+H3K27ac	fallback	JRK	EFO:0001187	1	NA	NA	NA	no AG2 score on traini
 hg38	JRK	H3K27ac	fallback	JRK	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	JUND	H3K27ac	default	JUND	EFO:0002067;EFO:0001187;EFO:0002784	3	7.31640625	7.67578125	8.140625		AG2 median 0.727 vs model 0.696 on 6 cell lines not in AG2 training
 hg38	KAT7	ATAC+H3K27ac	fallback	KAT7	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KAT8	ATAC	fallback	KAT8	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KAT8	ATAC+H3K27ac	fallback	KAT8	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KAT8	H3K27ac	fallback	KAT8	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM1A	ATAC	fallback	KDM1A	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM1A	ATAC+H3K27ac	fallback	KDM1A	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM1A	H3K27ac	fallback	KDM1A	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM3A	ATAC	fallback	KDM3A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM3A	ATAC+H3K27ac	fallback	KDM3A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM3A	H3K27ac	fallback	KDM3A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM4A	ATAC	fallback	KDM4A	EFO:0003042	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM4A	ATAC+H3K27ac	fallback	KDM4A	EFO:0003042	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM4A	H3K27ac	fallback	KDM4A	EFO:0003042	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM4B	ATAC	fallback	KDM4B	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM4B	ATAC+H3K27ac	fallback	KDM4B	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM4B	H3K27ac	fallback	KDM4B	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM5A	ATAC	fallback	KDM5A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM5A	ATAC+H3K27ac	fallback	KDM5A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM5A	H3K27ac	fallback	KDM5A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM6A	ATAC	fallback	KDM6A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM6A	ATAC+H3K27ac	fallback	KDM6A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	KDM6A	H3K27ac	fallback	KDM6A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	KLF1	H3K27ac	fallback	KLF1	EFO:0001182	1	0.040679931640625	0.040679931640625	4.76171875		AG2 tested for this TF
 hg38	KLF10	ATAC	default	KLF10	EFO:0001182	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.694 vs model 0.687 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	KLF10	H3K27ac	fallback	KLF10	EFO:0001182	1	5.58984375	6.1015625	6.71875		AG2 tested for this TF
@@ -381,12 +177,6 @@ hg38	KLF7	H3K27ac	fallback	KLF7	EFO:0001182	1	NA	NA	NA	no AG2 score on training 
 hg38	KLF8	ATAC+H3K27ac	fallback	KLF8	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	KLF8	H3K27ac	fallback	KLF8	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	KLF9	H3K27ac	fallback	KLF9	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	L3MBTL2	ATAC	fallback	L3MBTL2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	L3MBTL2	ATAC+H3K27ac	fallback	L3MBTL2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	L3MBTL2	H3K27ac	fallback	L3MBTL2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	LARP7	ATAC	fallback	LARP7	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	LARP7	ATAC+H3K27ac	fallback	LARP7	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	LARP7	H3K27ac	fallback	LARP7	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	LCOR	ATAC+H3K27ac	fallback	LCOR	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	LCOR	H3K27ac	fallback	LCOR	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	LCORL	ATAC+H3K27ac	fallback	LCORL	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -403,49 +193,16 @@ hg38	MBD1	ATAC+H3K27ac	fallback	MBD1	EFO:0001187	1	NA	NA	NA	no AG2 score on trai
 hg38	MBD1	H3K27ac	fallback	MBD1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MBD2	ATAC+H3K27ac	fallback	MBD2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MBD2	H3K27ac	fallback	MBD2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MCM5	ATAC	fallback	MCM5	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MCM5	ATAC+H3K27ac	fallback	MCM5	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MCM5	H3K27ac	fallback	MCM5	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED1	ATAC	fallback	MED1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED1	ATAC+H3K27ac	fallback	MED1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED1	H3K27ac	fallback	MED1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED13	ATAC	fallback	MED13	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED13	ATAC+H3K27ac	fallback	MED13	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED13	H3K27ac	fallback	MED13	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED8	ATAC	fallback	MED8	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED8	ATAC+H3K27ac	fallback	MED8	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MED8	H3K27ac	fallback	MED8	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MEF2C	H3K27ac	fallback	MEF2C	EFO:0002784	1	5.26953125	5.5234375	5.74609375		AG2 tested for this TF
 hg38	MEF2D	H3K27ac	default	MEF2D	EFO:0002067;EFO:0001187	2	5.6484375	5.9609375	6.14453125		AG2 median 0.618 vs model 0.578 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	MEIS2	H3K27ac	fallback	MEIS2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MGA	ATAC	default	MGA	EFO:0002067;EFO:0001187	2	5.85546875	5.97265625	6.09375		AG2 median 0.798 vs model 0.696 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	MGA	ATAC+H3K27ac	default	MGA	EFO:0002067;EFO:0001187	2	5.94140625	6.046875	6.10546875		AG2 median 0.763 vs model 0.688 on 1 cell line not in AG2 training; low power (< 5)
 hg38	MGA	H3K27ac	default	MGA	EFO:0002067;EFO:0001187	2	5.9375	6.04296875	6.10546875		AG2 median 0.697 vs model 0.552 on 1 cell line not in AG2 training; low power (< 5)
-hg38	MIER1	ATAC	fallback	MIER1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER1	ATAC+H3K27ac	fallback	MIER1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER1	H3K27ac	fallback	MIER1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER2	ATAC	fallback	MIER2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER2	ATAC+H3K27ac	fallback	MIER2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER2	H3K27ac	fallback	MIER2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER3	ATAC	fallback	MIER3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER3	ATAC+H3K27ac	fallback	MIER3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MIER3	H3K27ac	fallback	MIER3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MLLT1	ATAC	fallback	MLLT1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MLLT1	ATAC+H3K27ac	fallback	MLLT1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MLLT1	H3K27ac	fallback	MLLT1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MLX	H3K27ac	fallback	MLX	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MNT	ATAC	default	MNT	EFO:0002067;EFO:0001187	2	5.84375	6.09765625	6.37109375		AG2 median 0.822 vs model 0.732 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	MNT	ATAC+H3K27ac	default	MNT	EFO:0002067;EFO:0001187	2	5.83203125	6.08203125	6.3671875		AG2 median 0.824 vs model 0.729 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	MNT	H3K27ac	default	MNT	EFO:0002067;EFO:0001187	2	5.33984375	5.796875	6.1875		AG2 median 0.818 vs model 0.642 on 2 cell lines not in AG2 training; low power (< 5)
-hg38	MTA1	ATAC	fallback	MTA1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA1	ATAC+H3K27ac	fallback	MTA1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA1	H3K27ac	fallback	MTA1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA2	ATAC	fallback	MTA2	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA2	ATAC+H3K27ac	fallback	MTA2	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA2	H3K27ac	fallback	MTA2	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA3	ATAC	fallback	MTA3	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA3	ATAC+H3K27ac	fallback	MTA3	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	MTA3	H3K27ac	fallback	MTA3	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MTERF2	ATAC+H3K27ac	fallback	MTERF2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MTERF4	ATAC+H3K27ac	fallback	MTERF4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	MTF2	ATAC+H3K27ac	fallback	MTF2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -466,12 +223,6 @@ hg38	NACC2	ATAC+H3K27ac	fallback	NACC2	EFO:0001187	1	NA	NA	NA	no AG2 score on tr
 hg38	NACC2	H3K27ac	fallback	NACC2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NAIF1	ATAC+H3K27ac	fallback	NAIF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NAIF1	H3K27ac	fallback	NAIF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NBN	ATAC	fallback	NBN	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NBN	ATAC+H3K27ac	fallback	NBN	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NBN	H3K27ac	fallback	NBN	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NCOR1	ATAC	fallback	NCOR1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NCOR1	ATAC+H3K27ac	fallback	NCOR1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NCOR1	H3K27ac	fallback	NCOR1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NFATC1	ATAC	default	NFATC1	EFO:0002784	1	6.26171875	6.34765625	6.46875		AG2 median 0.596 vs model 0.500 on 1 cell line not in AG2 training; low power (< 5)
 hg38	NFATC1	H3K27ac	default	NFATC1	EFO:0002784	1	6.11328125	6.1875	6.2578125		AG2 median 0.605 vs model 0.504 on 1 cell line not in AG2 training; low power (< 5)
 hg38	NFE2	ATAC+H3K27ac	default	NFE2	EFO:0002067	2	7.01171875	7.61328125	8.125		AG2 median 0.716 vs model 0.695 on 2 cell lines not in AG2 training; low power (< 5)
@@ -482,25 +233,13 @@ hg38	NFIA	ATAC	default	NFIA	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precisio
 hg38	NFIC	ATAC	default	NFIC	EFO:0002067;EFO:0001187;EFO:0002784	3	6.7734375	6.92578125	7.15234375		AG2 median 0.676 vs model 0.602 on 1 cell line not in AG2 training; low power (< 5)
 hg38	NFIC	ATAC+H3K27ac	default	NFIC	EFO:0002067;EFO:0001187;EFO:0002784	3	6.83984375	7.0390625	7.2265625		AG2 median 0.676 vs model 0.632 on 1 cell line not in AG2 training; low power (< 5)
 hg38	NFIC	H3K27ac	default	NFIC	EFO:0002067;EFO:0001187;EFO:0002784	3	6.84765625	7.14453125	7.234375		AG2 median 0.639 vs model 0.557 on 1 cell line not in AG2 training; low power (< 5)
-hg38	NFKBIZ	ATAC	fallback	NFKBIZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NFKBIZ	ATAC+H3K27ac	fallback	NFKBIZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NFKBIZ	H3K27ac	fallback	NFKBIZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NFRKB	ATAC	fallback	NFRKB	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NFRKB	ATAC+H3K27ac	fallback	NFRKB	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NFRKB	H3K27ac	fallback	NFRKB	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NFYA	ATAC	default	NFYA	EFO:0002067;EFO:0001187	2	5.8359375	6.04296875	6.28515625		AG2 median 0.926 vs model 0.817 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	NFYB	ATAC+H3K27ac	default	NFYB	EFO:0002067;EFO:0001187;EFO:0002784	3	6.23046875	6.4375	6.62890625		AG2 median 0.909 vs model 0.888 on 4 cell lines not in AG2 training; low power (< 5)
 hg38	NFYB	H3K27ac	default	NFYB	EFO:0002067;EFO:0001187;EFO:0002784	3	6.19921875	6.40234375	6.578125		AG2 median 0.911 vs model 0.834 on 4 cell lines not in AG2 training; low power (< 5)
 hg38	NFYC	ATAC	default	NFYC	EFO:0001187	1	6.99609375	7.109375	7.20703125		AG2 median 0.911 vs model 0.758 on 1 cell line not in AG2 training; low power (< 5)
 hg38	NKRF	ATAC+H3K27ac	fallback	NKRF	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NONO	ATAC	fallback	NONO	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NONO	ATAC+H3K27ac	fallback	NONO	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NONO	H3K27ac	fallback	NONO	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NR0B1	ATAC+H3K27ac	fallback	NR0B1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NR0B1	H3K27ac	fallback	NR0B1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NR0B2	ATAC	fallback	NR0B2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NR0B2	ATAC+H3K27ac	fallback	NR0B2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	NR0B2	H3K27ac	fallback	NR0B2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NR2C1	ATAC	default	NR2C1	EFO:0002067;EFO:0002784	2	7.20703125	NA	NA	no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.687 vs model 0.592 on 1 cell line not in AG2 training; low power (< 5)
 hg38	NR2C1	H3K27ac	fallback	NR2C1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	NR2C2	ATAC+H3K27ac	default	NR2C2	EFO:0002067;EFO:0001187	2	6.89453125	7.109375	7.234375		AG2 median 0.795 vs model 0.665 on 1 cell line not in AG2 training; low power (< 5)
@@ -516,49 +255,10 @@ hg38	OSR2	ATAC+H3K27ac	fallback	OSR2	EFO:0001182	1	NA	NA	NA	no AG2 score on trai
 hg38	OSR2	H3K27ac	fallback	OSR2	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	PATZ1	H3K27ac	fallback	PATZ1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	PAX8	H3K27ac	fallback	PAX8	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
-hg38	PAXIP1	ATAC	fallback	PAXIP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PAXIP1	ATAC+H3K27ac	fallback	PAXIP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PAXIP1	H3K27ac	fallback	PAXIP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	PBX1	H3K27ac	fallback	PBX1	EFO:0001086	1	4.69140625	5.1015625	5.453125		AG2 tested for this TF
 hg38	PBX2	H3K27ac	fallback	PBX2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PCBP1	ATAC	fallback	PCBP1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PCBP1	ATAC+H3K27ac	fallback	PCBP1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PCBP1	H3K27ac	fallback	PCBP1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PHF5A	ATAC	fallback	PHF5A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PHF5A	ATAC+H3K27ac	fallback	PHF5A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PHF5A	H3K27ac	fallback	PHF5A	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PHF8	ATAC	fallback	PHF8	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PHF8	ATAC+H3K27ac	fallback	PHF8	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PHF8	H3K27ac	fallback	PHF8	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	PKNOX1	ATAC	default	PKNOX1	EFO:0002067;EFO:0002784	2	7.5078125	7.81640625	8.28125		AG2 median 0.904 vs model 0.842 on 1 cell line not in AG2 training; low power (< 5)
 hg38	PKNOX1	ATAC+H3K27ac	fallback	PKNOX1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PML	ATAC	fallback	PML	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PML	ATAC+H3K27ac	fallback	PML	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PML	H3K27ac	fallback	PML	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POGZ	ATAC	fallback	POGZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POGZ	ATAC+H3K27ac	fallback	POGZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POGZ	H3K27ac	fallback	POGZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2A	ATAC	fallback	POLR2A	EFO:0002067;EFO:0001187;EFO:0002784	4	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2A	ATAC+H3K27ac	fallback	POLR2A	EFO:0002067;EFO:0001187;EFO:0002784	4	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2A	H3K27ac	fallback	POLR2A	EFO:0002067;EFO:0001187;EFO:0002784	4	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2APHOSPHOS2	ATAC	fallback	POLR2APHOSPHOS2	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2APHOSPHOS2	ATAC+H3K27ac	fallback	POLR2APHOSPHOS2	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2APHOSPHOS2	H3K27ac	fallback	POLR2APHOSPHOS2	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2APHOSPHOS5	ATAC	fallback	POLR2APHOSPHOS5	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2APHOSPHOS5	ATAC+H3K27ac	fallback	POLR2APHOSPHOS5	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2APHOSPHOS5	H3K27ac	fallback	POLR2APHOSPHOS5	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2B	ATAC	fallback	POLR2B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2B	ATAC+H3K27ac	fallback	POLR2B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2B	H3K27ac	fallback	POLR2B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2G	ATAC	fallback	POLR2G	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2G	ATAC+H3K27ac	fallback	POLR2G	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2G	H3K27ac	fallback	POLR2G	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2H	ATAC	fallback	POLR2H	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2H	ATAC+H3K27ac	fallback	POLR2H	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR2H	H3K27ac	fallback	POLR2H	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR3A	ATAC	fallback	POLR3A	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR3A	ATAC+H3K27ac	fallback	POLR3A	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	POLR3A	H3K27ac	fallback	POLR3A	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	POU2F2	H3K27ac	default	POU2F2	EFO:0002784	1	5.25	6.71484375	7.1484375		AG2 median 0.573 vs model 0.565 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	PPARG	H3K27ac	fallback	PPARG	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	PRDM10	ATAC	default	PRDM10	EFO:0002067;EFO:0001187	2	0.132568359375	4.89453125	5.56640625		AG2 median 0.692 vs model 0.674 on 1 cell line not in AG2 training; low power (< 5)
@@ -568,60 +268,12 @@ hg38	PRDM15	H3K27ac	fallback	PRDM15	EFO:0001187	1	NA	NA	NA	no AG2 score on train
 hg38	PRDM6	ATAC+H3K27ac	fallback	PRDM6	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	PRDM6	H3K27ac	fallback	PRDM6	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	PRMT3	ATAC+H3K27ac	fallback	PRMT3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PRPF4	ATAC	fallback	PRPF4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PRPF4	ATAC+H3K27ac	fallback	PRPF4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	PRPF4	H3K27ac	fallback	PRPF4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RAD21	ATAC	fallback	RAD21	EFO:0002067;EFO:0001187;EFO:0002784	5	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RAD21	ATAC+H3K27ac	fallback	RAD21	EFO:0002067;EFO:0001187;EFO:0002784	5	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RAD21	H3K27ac	fallback	RAD21	EFO:0002067;EFO:0001187;EFO:0002784	5	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RAD51	ATAC	fallback	RAD51	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RAD51	ATAC+H3K27ac	fallback	RAD51	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RAD51	H3K27ac	fallback	RAD51	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	RARA	ATAC	default	RARA	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.589 vs model 0.544 on 9 cell lines not in AG2 training
-hg38	RB1	ATAC	fallback	RB1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RB1	ATAC+H3K27ac	fallback	RB1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RB1	H3K27ac	fallback	RB1	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBBP5	ATAC	fallback	RBBP5	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBBP5	ATAC+H3K27ac	fallback	RBBP5	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBBP5	H3K27ac	fallback	RBBP5	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBFOX2	ATAC	fallback	RBFOX2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBFOX2	ATAC+H3K27ac	fallback	RBFOX2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBFOX2	H3K27ac	fallback	RBFOX2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM17	ATAC	fallback	RBM17	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM17	ATAC+H3K27ac	fallback	RBM17	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM17	H3K27ac	fallback	RBM17	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM22	ATAC	fallback	RBM22	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM22	ATAC+H3K27ac	fallback	RBM22	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM22	H3K27ac	fallback	RBM22	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM25	ATAC	fallback	RBM25	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM25	ATAC+H3K27ac	fallback	RBM25	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM25	H3K27ac	fallback	RBM25	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM39	ATAC	fallback	RBM39	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM39	ATAC+H3K27ac	fallback	RBM39	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RBM39	H3K27ac	fallback	RBM39	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RCOR1	ATAC	fallback	RCOR1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RCOR1	ATAC+H3K27ac	fallback	RCOR1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RCOR1	H3K27ac	fallback	RCOR1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RCOR2	ATAC	fallback	RCOR2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RCOR2	ATAC+H3K27ac	fallback	RCOR2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RCOR2	H3K27ac	fallback	RCOR2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	REL	H3K27ac	fallback	REL	EFO:0001187	1	5.61328125	NA	NA	no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	RELA	H3K27ac	default	RELA	EFO:0002784	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.668 vs model 0.660 on 7 cell lines not in AG2 training
 hg38	REPIN1	ATAC+H3K27ac	fallback	REPIN1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RERE	ATAC	fallback	RERE	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RERE	ATAC+H3K27ac	fallback	RERE	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RERE	H3K27ac	fallback	RERE	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	RFX1	ATAC+H3K27ac	fallback	RFX1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	RFX5	ATAC	default	RFX5	EFO:0001187;EFO:0002784	2	5.9296875	6.05859375	6.19140625		AG2 median 0.856 vs model 0.760 on 1 cell line not in AG2 training; low power (< 5)
-hg38	RFXANK	ATAC	fallback	RFXANK	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RFXANK	ATAC+H3K27ac	fallback	RFXANK	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RFXANK	H3K27ac	fallback	RFXANK	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RFXAP	ATAC	fallback	RFXAP	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RFXAP	ATAC+H3K27ac	fallback	RFXAP	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RFXAP	H3K27ac	fallback	RFXAP	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RNF2	ATAC	fallback	RNF2	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RNF2	ATAC+H3K27ac	fallback	RNF2	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	RNF2	H3K27ac	fallback	RNF2	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	RREB1	H3K27ac	fallback	RREB1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	RUNX3	ATAC	default	RUNX3	EFO:0002784	1	7.50390625	7.74609375	NA	no AG2 score reaches precision 0.7	AG2 median 0.613 vs model 0.604 on 1 cell line not in AG2 training; low power (< 5)
 hg38	RUNX3	H3K27ac	fallback	RUNX3	EFO:0002784	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
@@ -633,27 +285,12 @@ hg38	SAFB2	ATAC+H3K27ac	fallback	SAFB2	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2
 hg38	SALL1	ATAC+H3K27ac	fallback	SALL1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SALL2	ATAC+H3K27ac	fallback	SALL2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SALL2	H3K27ac	fallback	SALL2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SAP130	ATAC	fallback	SAP130	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SAP130	ATAC+H3K27ac	fallback	SAP130	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SAP130	H3K27ac	fallback	SAP130	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SAP30	ATAC	fallback	SAP30	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SAP30	ATAC+H3K27ac	fallback	SAP30	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SAP30	H3K27ac	fallback	SAP30	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SCRT1	ATAC+H3K27ac	fallback	SCRT1	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SCRT1	H3K27ac	fallback	SCRT1	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SCRT2	ATAC+H3K27ac	fallback	SCRT2	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SCRT2	H3K27ac	fallback	SCRT2	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SETDB1	ATAC+H3K27ac	fallback	SETDB1	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SETDB1	H3K27ac	fallback	SETDB1	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SFPQ	ATAC	fallback	SFPQ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SFPQ	ATAC+H3K27ac	fallback	SFPQ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SFPQ	H3K27ac	fallback	SFPQ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SIN3A	ATAC	fallback	SIN3A	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SIN3A	ATAC+H3K27ac	fallback	SIN3A	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SIN3A	H3K27ac	fallback	SIN3A	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SIN3B	ATAC	fallback	SIN3B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SIN3B	ATAC+H3K27ac	fallback	SIN3B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SIN3B	H3K27ac	fallback	SIN3B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SIX1	H3K27ac	fallback	SIX1	EFO:0001187	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 tested for this TF
 hg38	SIX4	H3K27ac	fallback	SIX4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SIX5	ATAC+H3K27ac	fallback	SIX5	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -662,34 +299,9 @@ hg38	SKI	ATAC+H3K27ac	fallback	SKI	EFO:0001187	1	NA	NA	NA	no AG2 score on traini
 hg38	SKI	H3K27ac	fallback	SKI	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SKIL	ATAC+H3K27ac	fallback	SKIL	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SMAD1	ATAC+H3K27ac	fallback	SMAD1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMAD2	H3K27ac	default	SMAD2	EFO:0002067	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.572 vs model 0.512 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	SMAD3	H3K27ac	default	SMAD3	EFO:0001187	1	6.80078125	NA	NA	no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.631 vs model 0.557 on 5 cell lines not in AG2 training
 hg38	SMAD4	H3K27ac	default	SMAD4	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.593 vs model 0.545 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	SMAD5	H3K27ac	fallback	SMAD5	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMAD7	ATAC	fallback	SMAD7	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMAD7	ATAC+H3K27ac	fallback	SMAD7	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMAD7	H3K27ac	fallback	SMAD7	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCA4	ATAC	fallback	SMARCA4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCA4	ATAC+H3K27ac	fallback	SMARCA4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCA4	H3K27ac	fallback	SMARCA4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCA5	ATAC	fallback	SMARCA5	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCA5	ATAC+H3K27ac	fallback	SMARCA5	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCA5	H3K27ac	fallback	SMARCA5	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCB1	ATAC	fallback	SMARCB1	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCB1	ATAC+H3K27ac	fallback	SMARCB1	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCB1	H3K27ac	fallback	SMARCB1	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCC1	ATAC	fallback	SMARCC1	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCC1	ATAC+H3K27ac	fallback	SMARCC1	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCC1	H3K27ac	fallback	SMARCC1	EFO:0002791	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCC2	ATAC	fallback	SMARCC2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCC2	ATAC+H3K27ac	fallback	SMARCC2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCC2	H3K27ac	fallback	SMARCC2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCE1	ATAC	fallback	SMARCE1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCE1	ATAC+H3K27ac	fallback	SMARCE1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMARCE1	H3K27ac	fallback	SMARCE1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMC3	ATAC	fallback	SMC3	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMC3	ATAC+H3K27ac	fallback	SMC3	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SMC3	H3K27ac	fallback	SMC3	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SMYD3	ATAC+H3K27ac	fallback	SMYD3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SNAPC2	ATAC+H3K27ac	fallback	SNAPC2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SNAPC4	ATAC+H3K27ac	fallback	SNAPC4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -703,52 +315,13 @@ hg38	SP7	H3K27ac	fallback	SP7	EFO:0001182	1	NA	NA	NA	no AG2 score on training ro
 hg38	SRF	ATAC	default	SRF	EFO:0002067;EFO:0001187;EFO:0002784	4	6.80078125	6.875	6.99609375		AG2 median 0.674 vs model 0.641 on 4 cell lines not in AG2 training; low power (< 5)
 hg38	SRF	ATAC+H3K27ac	default	SRF	EFO:0002067;EFO:0001187;EFO:0002784	4	6.87890625	7.0	NA	no AG2 score reaches precision 0.7	AG2 median 0.743 vs model 0.529 on 1 cell line not in AG2 training; low power (< 5)
 hg38	SRF	H3K27ac	default	SRF	EFO:0002067;EFO:0001187;EFO:0002784	4	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.621 vs model 0.484 on 1 cell line not in AG2 training; low power (< 5)
-hg38	SRSF1	ATAC	fallback	SRSF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SRSF1	ATAC+H3K27ac	fallback	SRSF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SRSF1	H3K27ac	fallback	SRSF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SRSF9	ATAC	fallback	SRSF9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SRSF9	ATAC+H3K27ac	fallback	SRSF9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SRSF9	H3K27ac	fallback	SRSF9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SRY	ATAC+H3K27ac	fallback	SRY	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SRY	H3K27ac	fallback	SRY	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SSRP1	ATAC	fallback	SSRP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SSRP1	ATAC+H3K27ac	fallback	SSRP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SSRP1	H3K27ac	fallback	SSRP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	STAG1	ATAC	fallback	STAG1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	STAG1	ATAC+H3K27ac	fallback	STAG1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	STAG1	H3K27ac	fallback	STAG1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	STAT5A	ATAC	default	STAT5A	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.622 vs model 0.579 on 2 cell lines not in AG2 training; low power (< 5)
 hg38	STAT5A	H3K27ac	fallback	STAT5A	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	STAT6	H3K27ac	fallback	STAT6	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUPT20H	ATAC	fallback	SUPT20H	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUPT20H	ATAC+H3K27ac	fallback	SUPT20H	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUPT20H	H3K27ac	fallback	SUPT20H	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUPT5H	ATAC	fallback	SUPT5H	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUPT5H	ATAC+H3K27ac	fallback	SUPT5H	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUPT5H	H3K27ac	fallback	SUPT5H	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUZ12	ATAC	fallback	SUZ12	EFO:0001203;EFO:0003042;EFO:0005236	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUZ12	ATAC+H3K27ac	fallback	SUZ12	EFO:0001203;EFO:0003042;EFO:0005236	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SUZ12	H3K27ac	fallback	SUZ12	EFO:0001203;EFO:0003042;EFO:0005236	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SYNCRIP	ATAC	fallback	SYNCRIP	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SYNCRIP	ATAC+H3K27ac	fallback	SYNCRIP	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	SYNCRIP	H3K27ac	fallback	SYNCRIP	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF15	ATAC	fallback	TAF15	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF15	ATAC+H3K27ac	fallback	TAF15	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF15	H3K27ac	fallback	TAF15	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF7	ATAC	fallback	TAF7	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF7	ATAC+H3K27ac	fallback	TAF7	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF7	H3K27ac	fallback	TAF7	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF9B	ATAC	fallback	TAF9B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF9B	ATAC+H3K27ac	fallback	TAF9B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TAF9B	H3K27ac	fallback	TAF9B	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	TAL1	ATAC+H3K27ac	default	TAL1	EFO:0002067	2	6.5	7.046875	7.875		AG2 median 0.741 vs model 0.737 on 8 cell lines not in AG2 training
 hg38	TAL1	H3K27ac	default	TAL1	EFO:0002067	2	6.4609375	7.02734375	8.1015625		AG2 median 0.741 vs model 0.706 on 9 cell lines not in AG2 training
-hg38	TARDBP	ATAC	fallback	TARDBP	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TARDBP	ATAC+H3K27ac	fallback	TARDBP	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TARDBP	H3K27ac	fallback	TARDBP	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TBL1XR1	ATAC	fallback	TBL1XR1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TBL1XR1	ATAC+H3K27ac	fallback	TBL1XR1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TBL1XR1	H3K27ac	fallback	TBL1XR1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	TCF12	ATAC	default	TCF12	EFO:0002067;EFO:0001187;EFO:0002784	5	8.078125	8.8984375	9.7734375		AG2 median 0.578 vs model 0.568 on 4 cell lines not in AG2 training; low power (< 5)
 hg38	TCF12	ATAC+H3K27ac	default	TCF12	EFO:0002067;EFO:0001187;EFO:0002784	5	7.6796875	8.5546875	9.5859375		AG2 median 0.651 vs model 0.566 on 4 cell lines not in AG2 training; low power (< 5)
 hg38	TCF12	H3K27ac	default	TCF12	EFO:0002067;EFO:0001187;EFO:0002784	5	8.5390625	9.4296875	NA	no AG2 score reaches precision 0.7	AG2 median 0.654 vs model 0.554 on 4 cell lines not in AG2 training; low power (< 5)
@@ -775,51 +348,12 @@ hg38	THRB	H3K27ac	fallback	THRB	EFO:0001187	1	NA	NA	NA	no AG2 score on training 
 hg38	TIGD6	ATAC+H3K27ac	fallback	TIGD6	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	TIGD6	H3K27ac	fallback	TIGD6	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	TMF1	ATAC+H3K27ac	fallback	TMF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TOE1	ATAC	fallback	TOE1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TOE1	ATAC+H3K27ac	fallback	TOE1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TOE1	H3K27ac	fallback	TOE1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	TOPORS	ATAC+H3K27ac	fallback	TOPORS	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TOX4	ATAC	fallback	TOX4	EFO:0009747;CL:0000679	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TOX4	ATAC+H3K27ac	fallback	TOX4	EFO:0009747;CL:0000679	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TOX4	H3K27ac	fallback	TOX4	EFO:0009747;CL:0000679	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM22	ATAC	fallback	TRIM22	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM22	ATAC+H3K27ac	fallback	TRIM22	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM22	H3K27ac	fallback	TRIM22	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM24	ATAC	fallback	TRIM24	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM24	ATAC+H3K27ac	fallback	TRIM24	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM24	H3K27ac	fallback	TRIM24	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM28	ATAC	fallback	TRIM28	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM28	ATAC+H3K27ac	fallback	TRIM28	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TRIM28	H3K27ac	fallback	TRIM28	EFO:0002067	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TSC22D2	ATAC	fallback	TSC22D2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TSC22D2	ATAC+H3K27ac	fallback	TSC22D2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	TSC22D2	H3K27ac	fallback	TSC22D2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	U2AF1	ATAC	fallback	U2AF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	U2AF1	ATAC+H3K27ac	fallback	U2AF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	U2AF1	H3K27ac	fallback	U2AF1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	U2AF2	ATAC	fallback	U2AF2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	U2AF2	ATAC+H3K27ac	fallback	U2AF2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	U2AF2	H3K27ac	fallback	U2AF2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	UBTF	ATAC	fallback	UBTF	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	UBTF	ATAC+H3K27ac	fallback	UBTF	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	UBTF	H3K27ac	fallback	UBTF	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	USF1	ATAC	default	USF1	EFO:0002067;EFO:0001187;EFO:0002784	3	5.55078125	5.91796875	6.75390625		AG2 median 0.738 vs model 0.720 on 1 cell line not in AG2 training; low power (< 5)
 hg38	USF2	H3K27ac	default	USF2	EFO:0002067;EFO:0001187;EFO:0002784	3	5.7734375	5.9453125	6.09375		AG2 median 0.721 vs model 0.687 on 1 cell line not in AG2 training; low power (< 5)
 hg38	WIZ	ATAC+H3K27ac	fallback	WIZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	WIZ	H3K27ac	fallback	WIZ	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	WT1	ATAC+H3K27ac	fallback	WT1	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	XRCC4	ATAC	fallback	XRCC4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	XRCC4	ATAC+H3K27ac	fallback	XRCC4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	XRCC4	H3K27ac	fallback	XRCC4	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	XRCC5	ATAC	fallback	XRCC5	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	XRCC5	ATAC+H3K27ac	fallback	XRCC5	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	XRCC5	H3K27ac	fallback	XRCC5	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	YEATS2	ATAC	fallback	YEATS2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	YEATS2	ATAC+H3K27ac	fallback	YEATS2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	YEATS2	H3K27ac	fallback	YEATS2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	YEATS4	ATAC	fallback	YEATS4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	YEATS4	ATAC+H3K27ac	fallback	YEATS4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	YEATS4	H3K27ac	fallback	YEATS4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	YY1	H3K27ac	default	YY1	EFO:0002067;EFO:0001187;EFO:0002784	3	6.90625	7.25	7.55078125		AG2 median 0.791 vs model 0.758 on 9 cell lines not in AG2 training
 hg38	ZBED1	H3K27ac	fallback	ZBED1	EFO:0002784	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZBED4	ATAC	default	ZBED4	EFO:0001187	1	6.515625	6.734375	NA	no AG2 score reaches precision 0.7	AG2 median 0.862 vs model 0.494 on 1 cell line not in AG2 training; low power (< 5)
@@ -869,12 +403,6 @@ hg38	ZBTB8A	ATAC+H3K27ac	fallback	ZBTB8A	EFO:0001182	1	NA	NA	NA	no AG2 score on 
 hg38	ZBTB8A	H3K27ac	fallback	ZBTB8A	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZBTB9	ATAC+H3K27ac	fallback	ZBTB9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZBTB9	H3K27ac	fallback	ZBTB9	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZC3H13	ATAC	fallback	ZC3H13	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZC3H13	ATAC+H3K27ac	fallback	ZC3H13	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZC3H13	H3K27ac	fallback	ZC3H13	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZC3H4	ATAC	fallback	ZC3H4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZC3H4	ATAC+H3K27ac	fallback	ZC3H4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZC3H4	H3K27ac	fallback	ZC3H4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZC3H8	ATAC+H3K27ac	fallback	ZC3H8	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZEB1	H3K27ac	fallback	ZEB1	EFO:0001187;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZEB2	ATAC+H3K27ac	fallback	ZEB2	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -883,12 +411,6 @@ hg38	ZFHX2	ATAC+H3K27ac	fallback	ZFHX2	EFO:0001182	1	NA	NA	NA	no AG2 score on tr
 hg38	ZFHX2	H3K27ac	fallback	ZFHX2	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZFHX3	ATAC+H3K27ac	fallback	ZFHX3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZFP1	ATAC+H3K27ac	fallback	ZFP1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZFP36	ATAC	fallback	ZFP36	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZFP36	ATAC+H3K27ac	fallback	ZFP36	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZFP36	H3K27ac	fallback	ZFP36	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZFP36L1	ATAC	fallback	ZFP36L1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZFP36L1	ATAC+H3K27ac	fallback	ZFP36L1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZFP36L1	H3K27ac	fallback	ZFP36L1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZFP37	ATAC+H3K27ac	fallback	ZFP37	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZFP37	H3K27ac	fallback	ZFP37	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZFP64	ATAC+H3K27ac	fallback	ZFP64	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -913,21 +435,6 @@ hg38	ZIC2	H3K27ac	fallback	ZIC2	EFO:0001182	1	6.453125	6.84765625	7.2109375		AG2
 hg38	ZIK1	ATAC+H3K27ac	fallback	ZIK1	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZKSCAN1	ATAC+H3K27ac	fallback	ZKSCAN1	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZKSCAN8	ATAC+H3K27ac	fallback	ZKSCAN8	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMAT3	ATAC	fallback	ZMAT3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMAT3	ATAC+H3K27ac	fallback	ZMAT3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMAT3	H3K27ac	fallback	ZMAT3	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMIZ1	ATAC	fallback	ZMIZ1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMIZ1	ATAC+H3K27ac	fallback	ZMIZ1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMIZ1	H3K27ac	fallback	ZMIZ1	EFO:0002067	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM2	ATAC	fallback	ZMYM2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM2	ATAC+H3K27ac	fallback	ZMYM2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM2	H3K27ac	fallback	ZMYM2	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM3	ATAC	fallback	ZMYM3	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM3	ATAC+H3K27ac	fallback	ZMYM3	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM3	H3K27ac	fallback	ZMYM3	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM4	ATAC	fallback	ZMYM4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM4	ATAC+H3K27ac	fallback	ZMYM4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZMYM4	H3K27ac	fallback	ZMYM4	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF10	ATAC+H3K27ac	fallback	ZNF10	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF10	H3K27ac	fallback	ZNF10	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF12	ATAC+H3K27ac	fallback	ZNF12	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -1133,9 +640,6 @@ hg38	ZNF703	ATAC+H3K27ac	fallback	ZNF703	EFO:0001187	1	NA	NA	NA	no AG2 score on 
 hg38	ZNF704	ATAC+H3K27ac	fallback	ZNF704	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF709	ATAC+H3K27ac	fallback	ZNF709	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF710	ATAC+H3K27ac	fallback	ZNF710	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZNF724P	ATAC	fallback	ZNF724P	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZNF724P	ATAC+H3K27ac	fallback	ZNF724P	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZNF724P	H3K27ac	fallback	ZNF724P	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF740	H3K27ac	fallback	ZNF740	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF746	ATAC+H3K27ac	fallback	ZNF746	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF746	H3K27ac	fallback	ZNF746	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
@@ -1166,9 +670,6 @@ hg38	ZNF800	H3K27ac	fallback	ZNF800	EFO:0001187	1	NA	NA	NA	no AG2 score on train
 hg38	ZNF827	ATAC+H3K27ac	fallback	ZNF827	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF827	H3K27ac	fallback	ZNF827	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF83	ATAC+H3K27ac	fallback	ZNF83	EFO:0002067;EFO:0001187	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZNF839	ATAC	fallback	ZNF839	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZNF839	ATAC+H3K27ac	fallback	ZNF839	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
-hg38	ZNF839	H3K27ac	fallback	ZNF839	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF843	ATAC+H3K27ac	fallback	ZNF843	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF843	H3K27ac	fallback	ZNF843	EFO:0001182	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	ZNF865	ATAC+H3K27ac	fallback	ZNF865	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF

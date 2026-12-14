@@ -1,7 +1,10 @@
 """Build shared/models/aliases_<genome>.tsv (other names of the TFs CraftGRN supports) and tf_list_<genome>.txt.
 
 tf_list_<genome>.txt = the CraftGRN TF list (TF_simplified.txt, 1,639 human TFs; mouse = MGI orthologs) minus the
-genes the user removed as non-TFs on 2026-12-09; supported_tfs() marks each supported factor in_tf_list yes / no.
+genes the user removed as non-TFs on 2026-12-09. Only TFs on this list are supported (user 2026-12-14): AlphaGenome
+lines of other factors are removed from alphagenome_<genome>.tsv here; registry (model) lines are never removed - a
+model TF off the list is printed for review. A mouse TF counts as on the list when its name or an alias is on it, or
+when its upper-case name is on the human list (renamed MGI symbols, e.g. the list has T, the model is Tbxt).
 
 supported_tfs() shows them, and predict_tfbs() / train_tfbs_model() turn an alias into the official name.
 Sources: human = HGNC complete set (alias_symbol + prev_symbol); mouse = org.Mm.eg.db ALIAS table.
@@ -82,6 +85,21 @@ def main() -> None:
         # a supported TF whose other name is on the list (e.g. mouse T -> TBXT) counts as on the list
         tu = {x.upper() for x in tl}
         tl = sorted(set(tl) | set(out.tf[out.alias.str.upper().isin(tu) & ~out.tf.str.upper().isin(tu)]), key=str.upper)
+        if g == "mm10":
+            hu = {x.upper() for x in _tf_list("hg38")}
+            tu = {x.upper() for x in tl}
+            tl = sorted(set(tl) | {t for t in off.values() if t.upper() in hu and t.upper() not in tu}, key=str.upper)
+        tu = {x.upper() for x in tl}
+        agp = ROOT / "shared/models" / f"alphagenome_{g}.tsv"
+        ag = pd.read_csv(agp, sep="\t", dtype=str, keep_default_na=False)
+        keep = ag.tf.str.upper().isin(tu)
+        ag[keep].to_csv(agp, sep="\t", index=False)
+        print(f"{agp.name}: {int((~keep).sum())} lines of {ag.tf[~keep].nunique()} factors not on the TF list removed")
+        reg = pd.read_csv(ROOT / "shared/models" / f"registry_{g}.tsv", sep="\t", dtype=str, keep_default_na=False)
+        offm = sorted(set(reg.tf[~reg.tf.str.upper().isin(tu)]))
+        print(f"registry_{g}.tsv: model TFs not on the TF list (kept): {', '.join(offm) or 'none'}")
+        out = out[out.tf.str.upper().isin(tu)]
+        out.to_csv(path, sep="\t", index=False)
         (ROOT / "shared/models" / f"tf_list_{g}.txt").write_text("\n".join(tl) + "\n")
         print(f"tf_list_{g}.txt: {len(tl)} TFs")
         amb = out.alias.str.upper().duplicated(keep=False).sum()

@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.5
 
+- Only TFs on the CraftGRN TF list (TFs with a DNA-binding domain; mouse =
+  their orthologs) are supported: AlphaGenome 2 lines of 167 human and 15
+  mouse other factors (for example EP300, POLR2A) are removed, and asking for
+  one gives the message "<name> is not in the CraftGRN TF list". Ready-made
+  models are unchanged (models of SMAD2, and mouse LRRFIP1, are kept).
+- Model files unchanged (same Zenodo bundles as 0.2.3).
 - `train_tfbs_model()` trains several TFs in one call: give a list of TFs and
   `out_dir`. Each TF gets its own folder (model, `checks.tsv`,
   `held_out.tsv`); `summary.tsv` has one row per TF. One TF without `out_dir`
@@ -22,7 +28,7 @@
 - Command line: `craftgrn tfbs train --tfs GATA1,TAL1 --out my_models`.
 - New `supported_tfs()`: every TF CraftGRN supports, one row per TF, with its
   other names, the data types with a model or fallback, AlphaGenome 2 use,
-  training and performance tiers, and whether it is on the CraftGRN TF list.
+  and training and performance tiers.
   `summarize_object()` reports the supported count for its data types.
 - TF names are checked: another name of a TF (for example SCL for TAL1) is
   turned into its official name with a message; an unknown name gets a

@@ -3,13 +3,33 @@ template:
   bootstrap: 5
 
 home:
-  title: craftgrn - TF binding sites from chromatin data
+  title: CraftGRN - gene regulatory networks from chromatin and expression data
+  sidebar:
+    structure: [modules, links, license, citation, authors, dev]
+    components:
+      modules:
+        title: Modules
+        text: |
+          [Module 1 - CraftTFBS](articles/module1.html) (available)<br>
+          [Module 2 - CraftTFregulon](articles/module2.html) (in development)<br>
+          [Module 3 - CraftDiffNet](articles/module3.html) (in development)
 
 navbar:
   structure:
-    left: [r, python, news]
+    left: [modules, r, python, news]
     right: [search, github]
   components:
+    modules:
+      text: Modules
+      menu:
+      - text: Overview
+        href: index.html
+      - text: Module 1 - CraftTFBS
+        href: articles/module1.html
+      - text: Module 2 - CraftTFregulon (in development)
+        href: articles/module2.html
+      - text: Module 3 - CraftDiffNet (in development)
+        href: articles/module3.html
     r:
       text: R
       menu:
@@ -58,6 +78,12 @@ reference:
   - craftgrn-package
 
 articles:
+- title: Modules
+  navbar: ~
+  contents:
+  - articles/module1
+  - articles/module2
+  - articles/module3
 - title: Tutorials
   navbar: ~
   contents:

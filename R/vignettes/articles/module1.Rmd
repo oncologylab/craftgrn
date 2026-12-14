@@ -1,0 +1,66 @@
+---
+title: "Module 1 - CraftTFBS: TF binding sites"
+---
+
+<p class="text-muted"><a href="../index.html">&larr; CraftGRN overview</a></p>
+
+**Status: available** (R and Python, version 0.2.3).
+
+CraftTFBS predicts where a transcription factor (TF) binds in your samples. It scores each open-chromatin region
+(peak) with a pre-trained model for that TF, built from public TF ChIP-seq paired with chromatin data of the same
+cells. Each TF has its own gradient boosting model (LightGBM); there is no model shared across TFs.
+
+## Inputs
+
+- Peaks of ATAC-seq, DNase-seq or H3K27ac ChIP-seq (`narrowPeak` or `bed`), one row per sample in the metadata table.
+- A genome FASTA (`hg38` or `mm10`), used for the TF's motif score.
+- Optional: your own TF ChIP-seq, CUT&Tag or CUT&RUN peaks, to train a local model or to evaluate predictions.
+
+Each model uses the signal of the regions (as within-sample percentiles) and the TF's motif match. For each TF and
+input type, CraftGRN serves the model that worked best for that input on held-out cell types.
+
+## Outputs
+
+`predict_tfbs()` adds one row per TF, sample and region:
+
+| column | meaning |
+|---|---|
+| `binding_score` | ranks the regions within a sample (higher = more likely bound); not a probability |
+| `binding_call` | `bound` / `unbound`, from the model's calibrated cutoff for `target_precision` (0.5, 0.6 default, 0.7) |
+
+`export_tfbs()` writes browser-ready `.bed` / `.narrowPeak` files.
+
+## Main functions
+
+| step | R | Python | command line |
+|---|---|---|---|
+| Create the project object | `create_craftgrn_object()` | `create_craftgrn_object()` | `craftgrn init` |
+| List / download models | `list_models()`, `download_models()` | `list_models()`, `download_models()` | `craftgrn models list / download` |
+| Predict binding sites | `predict_tfbs()` | `predict_tfbs()` | `craftgrn tfbs predict` |
+| Train a local model | `train_tfbs_model()` | `train_tfbs_model()` | `craftgrn tfbs train` |
+| Blend local and shipped models | `combine_with_pretrained()` | `combine_with_pretrained()` | `craftgrn tfbs combine` |
+| Evaluate | `evaluate_tfbs()` | `evaluate_tfbs()` | `craftgrn tfbs evaluate` |
+| Export | `export_tfbs()` | `export_tfbs()` | - |
+
+## Local training and evaluation
+
+With your own TF ChIP, CUT&Tag or CUT&RUN peaks (rows with `role = training_label`), `train_tfbs_model()` trains a
+local per-TF model. It is evaluated leave-one-cell-type-out when the TF has data from two or more cell types, and by
+a chromosome split otherwise. `combine_with_pretrained()` blends the local model with the shipped one.
+`evaluate_tfbs()` reports a TF-specific AUROC / AUPRC: bound versus unbound regions of equal openness, so the
+score measures where this TF binds rather than how open a region is.
+
+## Pre-trained models
+
+The models are downloaded from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)) the
+first time they are used, checked against their SHA-256 and cached. `list_models()` shows, for every TF and input
+type, the model kind, its training-data tier and its calibrated cutoffs.
+
+## Tutorials and reference
+
+- [Get started (R)](craftgrn.html) and [R function reference](../reference/index.html)
+- [Python tutorial](python.html) and [Python API reference](../python/api/craftgrn.html)
+
+---
+
+**Modules:** [Overview](../index.html) | [Module 1 - CraftTFBS](module1.html) | [Module 2 - CraftTFregulon](module2.html) | [Module 3 - CraftDiffNet](module3.html)

@@ -1,4 +1,4 @@
-"""The CraftGRN object: validated metadata + project folder + results. Every module function takes it."""
+"""The CraftGRN object: validated metadata + project folder + Module 1 predictions. Module 1 functions take it."""
 
 from __future__ import annotations
 

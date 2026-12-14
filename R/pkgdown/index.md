@@ -33,22 +33,25 @@ target linking and network comparison.
 ## Run modules alone or together
 
 Every analysis starts from one metadata table (one row per file).
-It becomes one CraftGRN object, and each module adds its results to it.
+It becomes one CraftGRN object, which lists your input files.
 
-| Use | How |
-|---|---|
-| One module | List the files that module needs and call its functions. Module 2 can start from TF ChIP, CUT&Tag or CUT&RUN peaks; Module 3 from your own TF -> target genes. |
-| Modules together | Pass the object on: Module 1 output is Module 2 input, Module 2 output is Module 3 input. |
+Module 1 works today: `predict_tfbs()` adds its binding predictions to the
+object, as a table in `obj$tfbs`.
+
+How Modules 2 and 3 will take their input and where they keep their results
+(in the object or in separate files) is still being decided.
+The plan is that each module can run on its own, or one after the other:
+
+- Module 1 output becomes Module 2 input.
+- Module 2 output becomes Module 3 input.
+- Module 2 can also start from your own TF ChIP, CUT&Tag or CUT&RUN peaks.
+- Module 3 can also start from your own table of TF -> target genes.
 
 ```r
 library(craftgrn)
 obj <- create_craftgrn_object("metadata.tsv", "my_project")
 obj <- predict_tfbs(obj)                 # Module 1
-# obj <- infer_regulons(obj)             # Module 2 (planned)
-# obj <- find_consensus_clusters(obj)    # Module 3 (planned)
 ```
-
-"Planned" functions arrive with the Module 2 and Module 3 releases.
 
 ## Install
 

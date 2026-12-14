@@ -37,7 +37,9 @@ Names may change before release.
 
 ## Running it
 
-- After [Module 2](module2.html): give it the same CraftGRN object.
+- After [Module 2](module2.html): it will use the Module 2 TF -> target genes.
+  How they are passed on (in the CraftGRN object or as files) is still being
+  decided.
 - On its own: give your own table of TF -> target genes per condition.
 
 <nav class="d-flex justify-content-between border-top pt-3 mt-5 fs-5" aria-label="Previous and next page">

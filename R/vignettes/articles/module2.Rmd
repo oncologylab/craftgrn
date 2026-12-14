@@ -36,7 +36,8 @@ Names may change before release.
 
 ## Running it
 
-- After Module 1: give it the same CraftGRN object.
+- After Module 1: it will use the Module 1 binding sites. How they are passed on
+  (in the CraftGRN object or as files) is still being decided.
 - On its own: add TF ChIP peaks, RNA-seq and a gene annotation file to your file
   table.
 

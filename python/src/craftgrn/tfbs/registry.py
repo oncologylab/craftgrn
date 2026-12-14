@@ -67,23 +67,33 @@ def registry(genome: str) -> pd.DataFrame:
 
 
 def list_models(genome: str, input: str | None = None) -> pd.DataFrame:
-    """List the shipped per-TF models and fallbacks.
+    """List the ready-made models.
+
+    Shows, for each transcription factor (TF) and data type, which ready-made CraftGRN model will be used and how it was
+    built. Nothing is downloaded.
 
     Parameters
     ----------
     genome : str
-        ``"hg38"`` or ``"mm10"``.
+        ``"hg38"`` (human) or ``"mm10"`` (mouse).
     input : str or None, default None
-        Optional input filter: ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``.
+        Show only one data type: ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``. None shows all.
 
     Returns
     -------
     pandas.DataFrame
-        One row per TF and input. Columns: tf, input, kind, tier (training data tier), scoring and features;
-        motif_A and motif_K, the motif matrices scored on the ATAC or DNase part and on the H3K27ac part
-        (``"HOCOMOCO:<id>"``, ``"JASPAR:<id>+<id>"`` or ``"de novo"``); motif_flags, set where the training tables were
-        scored with more than one matrix set; cutoff_p50, cutoff_p60 and cutoff_p70, the binding_call cutoffs for
-        target precision 0.5, 0.6 and 0.7 (NaN: no calibrated cutoff, cutoff_note says why); bytes, the download size.
+        One row per TF and data type. The main columns:
+
+        * tf, input: the TF and the data type;
+        * kind: ``"per-TF model"`` (a model trained for this TF) or a ``"fallback"`` (no model; a simple score from
+          the TF's DNA motif and the peak signal);
+        * tier: how much training data the model had: A = 3 or more cell types, B = 2, C = 1, F = fallback;
+        * features: what the model looks at (f_atac / f_k27 = peak signal, f_pwm = known DNA motif, f_dn = motif
+          learned from the data);
+        * cutoff_p50, cutoff_p60, cutoff_p70: the binding_score cutoffs that :func:`predict_tfbs` uses for
+          target_precision 0.5, 0.6 and 0.7. NaN means no cutoff; cutoff_note says why;
+        * also scoring, motif_A and motif_K (the motif used on ATAC / DNase and on H3K27ac), motif_flags (notes on the
+          motif) and bytes (download size).
 
     Examples
     --------
@@ -216,30 +226,31 @@ def _unpack(tgz: Path, entry: pd.Series, cache: Path) -> Path:
 def download_models(
     genome: str, tfs: list[str] | None = None, input: str | None = None, cache: str | os.PathLike[str] | None = None
 ) -> pd.DataFrame:
-    """Download shipped models into the cache.
+    """Download ready-made models in advance.
 
-    Downloads the models of the selected TFs and checks each against its SHA-256. The first download for a genome
-    fetches that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB; exact sizes in ``bundles()``) and
-    keeps it in the cache. Set the environment variable ``CRAFTGRN_MODEL_DIR`` to use a local copy of the bundle
-    instead.
+    :func:`predict_tfbs` downloads the models it needs by itself, so you rarely need this function. Use it to download
+    models before working offline. The first time, all models of a genome are downloaded at once (human about 352 MB,
+    mouse about 92 MB) and kept on your computer, so later calls are fast. Each file is checked after download.
 
-    The model files are licensed CC BY 4.0, separately from the package code.
+    To use model files you downloaded yourself, set the environment variable ``CRAFTGRN_MODEL_DIR`` to their folder.
+    The model files are shared under the CC BY 4.0 licence, separately from the package code.
 
     Parameters
     ----------
     genome : str
-        ``"hg38"`` or ``"mm10"``.
+        ``"hg38"`` (human) or ``"mm10"`` (mouse).
     tfs : list of str or None, default None
-        TF symbols (None: all).
+        Which TFs to get, for example ``["CTCF", "FOXA1"]``. None gets all.
     input : str or None, default None
-        ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"`` (None: all inputs).
+        Only one data type: ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``. None gets all.
     cache : str, os.PathLike or None, default None
-        Cache folder (None: ``CRAFTGRN_CACHE`` or ``~/.cache/craftgrn``).
+        Folder to keep the models in. None uses the folder in the environment variable ``CRAFTGRN_CACHE``, or else
+        ``~/.cache/craftgrn``.
 
     Returns
     -------
     pandas.DataFrame
-        The registry rows fetched.
+        The rows of :func:`list_models` for the models downloaded.
 
     Examples
     --------
@@ -261,26 +272,26 @@ def download_models(
 
 @dataclass
 class TFBSModel:
-    """A per-TF TFBS model: model card, LightGBM model text, TF prior table and optional motif.
+    """A model that predicts where one transcription factor (TF) binds.
 
-    Returned by :func:`load_model`, :func:`train_tfbs_model` and :func:`combine_with_pretrained`; written with
-    :meth:`TFBSModel.save` (R: ``save_model()``).
+    You get one from :func:`load_model`, :func:`train_tfbs_model` or :func:`combine_with_pretrained`, and save it with
+    :meth:`TFBSModel.save` (R: ``save_model()``). Give it to :func:`predict_tfbs` with ``models={"TF": model}``.
 
     Attributes
     ----------
     card : dict
-        Model card (genome, tf, input, features, scoring, training samples and cell types, parameters, held-out
-        metrics).
+        Facts about the model: genome, TF, data type, what it looks at, how it was trained (samples, cell types,
+        settings) and its test results.
     start_model : str
-        LightGBM text model.
+        The trained model, as LightGBM text.
     prior_model : str or None
-        LightGBM text model of the TF-prior arm (prior or blend scoring).
+        A second trained model that also uses where the TF bound in public data (for models that use it).
     prior_table : pandas.DataFrame or None
-        TF prior table (bin, n_experiments).
+        Where the TF bound in public data: genome bins and the number of experiments with a peak there.
     motif : list of (id, counts) or None
-        Motif matrices the model was trained with (positions x 4 counts, A C G T).
+        The DNA motif(s) the model was trained with (one row per position, counts for A, C, G, T).
     parts : (TFBSModel, TFBSModel) or None
-        (your model, shipped model) for a model from :func:`combine_with_pretrained`.
+        For a model from :func:`combine_with_pretrained`: (your model, ready-made model).
     """
 
     card: dict[str, Any]
@@ -296,13 +307,14 @@ class TFBSModel:
         return list(self.card["features"])
 
     def save(self, path: str | os.PathLike[str]) -> Path:
-        """Write the model folder: model.json, start_model.txt and, where used, prior_model.txt,
-        prior_table.tsv.gz, motif.jaspar, local/ and shipped/. Same layout as R ``save_model()``.
+        """Save the model to a folder, so you can use it again later.
+
+        Open it again with :func:`load_model`. R ``save_model()`` writes the same folder.
 
         Parameters
         ----------
         path : str or os.PathLike
-            Model folder (created if needed).
+            Folder to save to. It is created if needed.
 
         Returns
         -------
@@ -341,19 +353,21 @@ class TFBSModel:
 
 
 def load_model(path: str | os.PathLike[str], genome: str | None = None, input: str | None = None) -> TFBSModel:
-    """Read a TFBS model.
+    """Open a saved model.
 
-    A model is a folder with model.json (the model card), start_model.txt (LightGBM text model) and, where used,
-    prior_model.txt, prior_table.tsv.gz and a motif file. Stops if ``genome`` or ``input`` does not match the card.
+    Opens a model saved with :meth:`TFBSModel.save` (or R ``save_model()``). Give the opened model to
+    :func:`predict_tfbs` with ``models={"TF": model}``.
 
     Parameters
     ----------
     path : str or os.PathLike
-        Model folder (written by :meth:`TFBSModel.save` or R ``save_model()``, or unpacked from the model bundle).
+        The model's folder.
     genome : str or None, default None
-        Expected genome (``"hg38"`` or ``"mm10"``); None: not checked.
+        Optional check: the genome you expect (``"hg38"`` or ``"mm10"``). Stops with an error if the model was made for
+        another genome. None: not checked.
     input : str or None, default None
-        Expected input (``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``); None: not checked.
+        Optional check: the data type you expect (``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``). None:
+        not checked.
 
     Returns
     -------

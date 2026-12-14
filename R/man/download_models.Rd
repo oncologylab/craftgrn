@@ -2,29 +2,33 @@
 % Please edit documentation in R/registry.R
 \name{download_models}
 \alias{download_models}
-\title{Download shipped models into the cache}
+\title{Download ready-made models in advance}
 \usage{
 download_models(genome, tfs = NULL, input = NULL, cache = NULL)
 }
 \arguments{
-\item{genome}{`"hg38"` or `"mm10"`.}
+\item{genome}{\code{"hg38"} (human) or \code{"mm10"} (mouse).}
 
-\item{tfs}{TF symbols (default: all).}
+\item{tfs}{Which TFs to get, for example \code{c("CTCF", "FOXA1")}. Leave empty to get all.}
 
-\item{input}{Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`.}
+\item{input}{Show only one data type: \code{"ATAC"}, \code{"DNase"}, \code{"H3K27ac"} or \code{"ATAC+H3K27ac"}. Leave empty to show
+all.}
 
-\item{cache}{Cache folder (default: `CRAFTGRN_CACHE` or `tools::R_user_dir("craftgrn", "cache")`).}
+\item{cache}{Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder
+in the environment variable \code{CRAFTGRN_CACHE}).}
 }
 \value{
-The registry rows fetched (invisibly).
+The rows of \code{\link[=list_models]{list_models()}} for the models downloaded (returned invisibly).
 }
 \description{
-Downloads the models of the selected TFs and checks each against its SHA-256. The first download for a genome
-fetches that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB) and keeps it in the cache. Set the
-environment variable `CRAFTGRN_MODEL_DIR` to use a local copy of the bundle instead.
+\code{\link[=predict_tfbs]{predict_tfbs()}} downloads the models it needs by itself, so you rarely need this function. Use it to download
+models before working offline. The first time, all models of a genome are downloaded at once (human about
+352 MB, mouse about 92 MB) and kept on your computer, so later calls are fast. Each file is checked after
+download.
 }
 \details{
-The model files are licensed CC BY 4.0, separately from the package code.
+To use model files you downloaded yourself, set the environment variable \code{CRAFTGRN_MODEL_DIR} to their folder.
+The model files are shared under the CC BY 4.0 licence, separately from the package code.
 }
 \examples{
 \dontrun{

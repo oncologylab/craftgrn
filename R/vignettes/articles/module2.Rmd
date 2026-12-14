@@ -2,39 +2,47 @@
 title: "Module 2 - CraftTFregulon: target genes"
 ---
 
-<p class="text-muted"><a href="../index.html">&larr; CraftGRN overview</a></p>
+<p class="text-muted small">
+<a href="module1.html">&larr; Module 1 - CraftTFBS</a> &nbsp;|&nbsp;
+<a href="module3.html">Module 3 - CraftDiffNet &rarr;</a>
+</p>
 
 <div class="alert alert-warning" role="alert"><strong>In development.</strong> Module 2 is not in the package yet.
 Functions and examples come with its release.</div>
 
-Module 2 links each TF's binding sites to its target genes, per condition.
+Module 2 finds the genes each TF controls (its target genes): it links the TF's
+binding sites to nearby genes, separately for each condition (for example
+treated and control).
 
 ## Planned steps
 
 | step | what happens |
 |---|---|
 | Binding sites | from Module 1, or measured TF ChIP-seq, CUT&Tag or CUT&RUN peaks |
-| Region -> gene | link each binding site to candidate genes (enhancer-gene maps, distance) |
-| Per condition | score TF -> target genes, using RNA-seq when given |
+| Region -> gene | link each binding site to the genes it may control (from maps of enhancers and their genes, and distance) |
+| Per condition | score each TF -> target gene link, using gene expression (RNA-seq) when given |
 | Export | edge tables, Cytoscape files, gene sets, genome browser arcs |
 
 ## Planned functions
 
-| function | purpose |
-|---|---|
-| `link_tf_to_genes()` (planned) | binding sites -> candidate genes |
-| `infer_regulons()` (planned) | TF -> target genes per condition |
-| `export_grn()` (planned) | export to `tsv`, `graphml`, `gmt`, `bedpe` |
+| function                       | purpose                                    |
+| ------------------------------ | ------------------------------------------ |
+| `link_tf_to_genes()` (planned) | binding sites -> candidate genes           |
+| `infer_regulons()` (planned)   | TF -> target genes per condition           |
+| `export_grn()` (planned)       | export to `tsv`, `graphml`, `gmt`, `bedpe` |
 
-Same names in R and Python; command line `craftgrn regulon ...`. Names may change before release.
+Same names in R and Python; command line `craftgrn regulon ...`.
+Names may change before release.
 
 ## Running it
 
-- After Module 1: pass the same object on.
-- On its own: add TF peaks, RNA-seq and a gene annotation to the metadata table.
+- After Module 1: give it the same CraftGRN object.
+- On its own: add TF ChIP peaks, RNA-seq and a gene annotation file to your file
+  table.
 
 Its output is the input of [Module 3](module3.html).
 
----
-
-**Modules:** [Overview](../index.html) | [Module 1 - CraftTFBS](module1.html) | [Module 2 - CraftTFregulon](module2.html) | [Module 3 - CraftDiffNet](module3.html)
+<nav class="d-flex justify-content-between border-top pt-3 mt-5 fs-5" aria-label="Previous and next page">
+<a href="module1.html">&larr; Module 1 - CraftTFBS</a>
+<a href="module3.html">Module 3 - CraftDiffNet &rarr;</a>
+</nav>

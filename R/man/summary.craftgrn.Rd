@@ -4,7 +4,7 @@
 \alias{summary.craftgrn}
 \alias{print.summary.craftgrn}
 \alias{print.craftgrn}
-\title{Summarise a CraftGRN object}
+\title{Show what a CraftGRN object holds}
 \usage{
 \method{summary}{craftgrn}(object, ...)
 
@@ -13,16 +13,16 @@
 \method{print}{craftgrn}(x, ...)
 }
 \arguments{
-\item{object, x}{A `craftgrn` object.}
+\item{object, x}{A CraftGRN object, made by \code{\link[=create_craftgrn_object]{create_craftgrn_object()}}.}
 
-\item{...}{Unused.}
+\item{...}{Not used.}
 }
 \value{
-`summary()`: the summary lines (class `summary.craftgrn`). The `print()` methods return their argument
-  invisibly.
+\code{summary()} returns the summary as text lines. The \code{print()} methods show it and return their input
+unchanged.
 }
 \description{
-Lists the samples, Module 1 inputs, ChIP files and FASTA, and which steps can run.
+Lists the samples, the peak files, the TF ChIP files and the genome FASTA, and says which steps can run.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

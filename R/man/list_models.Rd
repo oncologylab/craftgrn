@@ -2,25 +2,34 @@
 % Please edit documentation in R/registry.R
 \name{list_models}
 \alias{list_models}
-\title{List the shipped per-TF models and fallbacks}
+\title{List the ready-made models}
 \usage{
 list_models(genome, input = NULL)
 }
 \arguments{
-\item{genome}{`"hg38"` or `"mm10"`.}
+\item{genome}{\code{"hg38"} (human) or \code{"mm10"} (mouse).}
 
-\item{input}{Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`.}
+\item{input}{Show only one data type: \code{"ATAC"}, \code{"DNase"}, \code{"H3K27ac"} or \code{"ATAC+H3K27ac"}. Leave empty to show
+all.}
 }
 \value{
-A data frame with one row per TF and input. Columns: `tf`, `input`, `kind`, `tier` (training data
-  tier), `scoring` and `features`; `motif_A` and `motif_K`, the motif matrices scored on the ATAC or DNase part
-  and on the H3K27ac part (`"HOCOMOCO:<id>"`, `"JASPAR:<id>+<id>"` or `"de novo"`); `motif_flags`, set where the
-  training tables were scored with more than one matrix set; `cutoff_p50`, `cutoff_p60` and `cutoff_p70`, the
-  `binding_call` cutoffs for target precision 0.5, 0.6 and 0.7 (`NA`: no calibrated cutoff, `cutoff_note` says
-  why); `bytes`, the download size.
+A table with one row per TF and data type. The main columns:
+\itemize{
+\item \code{tf}, \code{input}: the TF and the data type;
+\item \code{kind}: \code{"per-TF model"} (a model trained for this TF) or a \code{"fallback"} (no model; a simple score from the
+TF's DNA motif and the peak signal);
+\item \code{tier}: how much training data the model had: \code{A} = 3 or more cell types, \code{B} = 2, \code{C} = 1, \code{F} = fallback;
+\item \code{features}: what the model looks at (\code{f_atac} / \code{f_k27} = peak signal, \code{f_pwm} = known DNA motif, \code{f_dn} =
+motif learned from the data);
+\item \code{cutoff_p50}, \code{cutoff_p60}, \code{cutoff_p70}: the \code{binding_score} cutoffs that \code{\link[=predict_tfbs]{predict_tfbs()}} uses for
+\code{target_precision} 0.5, 0.6 and 0.7. \code{NA} means no cutoff; \code{cutoff_note} says why;
+\item also \code{scoring}, \code{motif_A} and \code{motif_K} (the motif used on ATAC / DNase and on H3K27ac), \code{motif_flags} (notes
+on the motif) and \code{bytes} (download size).
+}
 }
 \description{
-List the shipped per-TF models and fallbacks
+Shows, for each transcription factor (TF) and data type, which ready-made CraftGRN model will be used and how
+it was built. Nothing is downloaded.
 }
 \examples{
 head(list_models("hg38", "ATAC"))

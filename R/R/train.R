@@ -5,20 +5,28 @@
 .features <- list(ATAC = c("f_atac", "f_pwm"), DNase = c("f_atac", "f_pwm"), H3K27ac = c("f_k27", "f_pwm"),
                   "ATAC+H3K27ac" = c("f_atac", "f_k27", "f_pwm"))
 
-#' Training settings for TFBS models
+#' Settings for training your own models
 #'
-#' @param grid Hyperparameter grid: a list of lists with `num_leaves`, `learning_rate` and `n_estimators`. The
-#'   setting is chosen by 2-fold cross-validation over training samples (median per-sample AUROC).
-#' @param default_params Parameters used with fewer than 2 training samples, where tuning is not possible.
-#' @param n_bound,n_unbound Regions sampled per training sample.
-#' @param chip_top Strongest ChIP / CUT&Tag / CUT&RUN peaks used per sample.
-#' @param min_data_in_leaf LightGBM `min_data_in_leaf`.
-#' @param use_motif Use the motif feature (needs a motif for the TF and a genome FASTA).
-#' @param threads LightGBM threads.
-#' @param seed LightGBM seed.
-#' @return A `craftgrn_training_config` list.
-#' @details Python has the same settings, names and defaults in `craftgrn.TrainingConfig`. The default grid is the
-#'   one the shipped models were tuned on: `num_leaves` 7 or 31, `learning_rate` 0.05, `n_estimators` 100 or 300.
+#' Makes the settings used by [train_tfbs_model()]. The defaults are the settings the ready-made models were built
+#' with, so most users can call `training_config()` with no arguments.
+#'
+#' @param grid The model settings to try. The best one is picked by testing on your training samples. Give a list
+#'   of settings, each a list with `num_leaves`, `learning_rate` and `n_estimators`, for example
+#'   `list(list(num_leaves = 7, learning_rate = 0.05, n_estimators = 100))`. Leave empty for the default: 4
+#'   settings (`num_leaves` 7 or 31, `learning_rate` 0.05, `n_estimators` 100 or 300).
+#' @param default_params The settings used when you have only 1 training sample, so nothing can be tested.
+#' @param n_bound,n_unbound How many bound and unbound regions to use from each training sample (defaults 1500 and
+#'   3000). More is slower and rarely better.
+#' @param chip_top How many of the strongest ChIP peaks of each sample count as bound (default 50000).
+#' @param min_data_in_leaf Smallest group of regions the model may split off (default 50). Larger values give a
+#'   simpler model.
+#' @param use_motif Use the TF's DNA motif (`TRUE`, default). This needs a genome FASTA in your project. Set
+#'   `FALSE` to train on peak signal alone.
+#' @param threads Number of CPU cores to use.
+#' @param seed Random seed. The same seed gives the same model.
+#' @return The settings, to pass to [train_tfbs_model()] as `config`.
+#' @details Python uses the same settings, names and defaults in `craftgrn.TrainingConfig`. The models are
+#'   gradient boosting models made with LightGBM.
 #' @examples
 #' config <- training_config()
 #' length(config$grid)
@@ -134,24 +142,29 @@ training_config <- function(grid = NULL, default_params = list(num_leaves = 15, 
   !is.na(n) & n %% 2 == 0
 }
 
-#' Train a per-TF TFBS model on your data
+#' Train a model for one TF on your own data
 #'
-#' Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows for `tf` with role `training_label`. Each of these
-#' samples needs input peak files under the same `sample_id`. The features are within-sample percentiles of the
-#' input signal and the TF's motif score. The label is the within-sample percentile of the ChIP signal among bound
-#' regions.
+#' If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a transcription factor (TF) in your own cells, you can train a
+#' model for that TF that learns from your cells. Mark those peak files with `role = training_label` in your
+#' metadata table. Each of these samples also needs its open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac)
+#' under the same `sample_id`.
 #'
-#' @param obj A `craftgrn` object.
-#' @param tf TF symbol.
-#' @param config Settings from [training_config()].
-#' @param input Input to train on (default: the input of the first training sample).
-#' @param motif Optional motif: a list of `list(id, counts)`, with `counts` a positions x 4 (A, C, G, T) count
-#'   matrix. Default: the TF's built-in motif.
-#' @param evaluate Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, otherwise
-#'   a chromosome split (even chromosomes held out).
-#' @param fasta Genome FASTA path (default: the object's `reference` row).
-#' @return A `craftgrn_tfbs_model`. Its card lists the training samples and cell types, the chosen parameters, the
-#'   inner CV AUROC and, with `evaluate = TRUE`, held-out metrics in `card$held_out`.
+#' The model learns which regions are bound from two things: how open each region is (peak signal) and, if a genome
+#' FASTA is given, how well the region matches the TF's DNA motif.
+#'
+#' @param obj Your CraftGRN object, made by [create_craftgrn_object()].
+#' @param tf The TF to train, for example `"CTCF"`.
+#' @param config Training settings from [training_config()]. The default works for most data.
+#' @param input The data type to train on: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. Leave empty to use
+#'   the data type of your first training sample.
+#' @param motif Your own DNA motif for the TF, if you have one. Leave empty to use the TF's motif that comes with
+#'   CraftGRN. Give a list of motifs, each `list(id = "name", counts = m)`, where `m` is a matrix with one row per
+#'   motif position and 4 columns of counts for A, C, G and T.
+#' @param evaluate Test the model on data it did not train on (`TRUE`, default), and store the results in the model.
+#'   With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out.
+#' @param fasta Path of the genome sequence (FASTA file). Leave empty to use the FASTA in your metadata table.
+#' @return The trained model. Print it to see how it was trained. With `evaluate = TRUE`, the test results are in
+#'   `model$card$held_out`. Save it with [save_model()]; use it with [predict_tfbs()].
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' # sample A has role training_label, sample B has role evaluation
@@ -222,19 +235,24 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
        n_regions = length(bound))
 }
 
-#' Evaluate TFBS models on held-out ChIP
+#' Test how well models find the real binding sites
 #'
-#' Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role `evaluation`. Reports TF-specific AUROC and
-#' AUPRC (bound vs unbound regions of equal openness; AUROC 0.5 = no better than openness), AUROC and AUPRC over all
-#' regions, and a random-TF control: the same model scored on another evaluation TF's labels in the same sample.
+#' Compares the predictions with ChIP-seq, CUT&Tag or CUT&RUN peaks that you marked with `role = evaluation` in the
+#' metadata table. Regions with a ChIP peak count as truly bound.
+#'
+#' The main results are the TF-specific AUROC and AUPRC. They compare bound and unbound regions that are equally
+#' open, so they show whether a model knows where this TF binds, beyond finding open DNA. 0.5 means no better than
+#' openness alone; higher is better. The same values over all regions are given too, but these are high for any
+#' model that finds open DNA. As a check, the same predictions are also scored against another TF's peaks (the
+#' "random TF" control): a good model scores lower there.
 #'
 #' @inheritParams predict_tfbs
-#' @param random_tf Add the random-TF control.
-#' @param chip_top Strongest ChIP peaks used per sample.
-#' @return A data frame with one row per sample and TF: `tf_specific_auroc`, `tf_specific_auprc`, `matched_pairs`,
-#'   `auroc_all_regions`, `auprc_all_regions`, `n_bound`, `n_regions` and, with `random_tf`, the control columns
-#'   `random_tf`, `random_tf_specific_auroc` and `random_tf_specific_auprc` (needs a second evaluation TF in the
-#'   sample).
+#' @param random_tf Add the random-TF check (`TRUE`, default). It needs peaks of a second TF in the same sample.
+#' @param chip_top How many of the strongest ChIP peaks of each sample count as bound (default 50000).
+#' @return A table with one row per sample and TF. `tf_specific_auroc` and `tf_specific_auprc` are the main
+#'   results; `auroc_all_regions` and `auprc_all_regions` use all regions; `matched_pairs`, `n_bound` and
+#'   `n_regions` give the numbers of regions used. With the random-TF check: `random_tf` (the other TF),
+#'   `random_tf_specific_auroc` and `random_tf_specific_auprc`.
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' # the example model was trained on sample A; sample B is held out
@@ -294,14 +312,17 @@ evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_di
   out
 }
 
-#' Combine your model with the shipped model of the same TF and input
+#' Combine your model with the ready-made model of the same TF
 #'
-#' `binding_score` = 0.5 x percentile(your model) + 0.5 x percentile(shipped model).
+#' Makes a model that averages your model and the ready-made CraftGRN model for the same TF and data type. This
+#' mixes what was learned from your cells with what was learned from public data. Each region's score is the
+#' average of its rank under the two models.
 #'
 #' @param local Your model, from [train_tfbs_model()] or [load_model()].
 #' @inheritParams download_models
-#' @param model_dir Optional local copy of the model bundle.
-#' @return A `craftgrn_tfbs_model` with `scoring = "combine"`.
+#' @param model_dir Folder with a copy of the model files that you downloaded yourself. Leave empty to download
+#'   them automatically.
+#' @return The combined model. Use it with [predict_tfbs()] like any other model.
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))

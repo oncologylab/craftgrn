@@ -1,21 +1,27 @@
 .input_assays <- c("ATAC", "DNase", "H3K27ac")
 .label_assays <- c("TF_ChIP", "CUT&Tag", "CUT&RUN")
 
-#' Create a CraftGRN object from a metadata table
+#' Start a CraftGRN project from a metadata table
 #'
-#' Every module starts from one metadata table with one row per file. Its columns are `sample_id`, `condition`,
-#' `cell_type`, `replicate`, `genome`, `assay`, `tf`, `file_type`, `path` and `role`. The object holds the checked
-#' table and a project folder for results.
+#' CraftGRN starts every analysis from one table that lists your files, one row per file. This function checks
+#' the table, finds the files and makes a project folder where results are saved. It returns a CraftGRN object
+#' that you pass to the other functions.
 #'
-#' Module 1 uses three kinds of files:
-#' * input peaks: ATAC, DNase or H3K27ac, role `input` (signal in `narrowPeak` column 7 or `bed` column 5);
-#' * TF ChIP, CUT&Tag or CUT&RUN peaks, role `training_label` (training) or `evaluation`;
-#' * an optional genome FASTA (assay `reference`, file_type `fasta`), needed for motif scores.
+#' The table needs these columns: `sample_id`, `condition`, `cell_type`, `replicate`, `genome` (`hg38` or `mm10`),
+#' `assay`, `tf`, `file_type`, `path` and `role`. Module 1 uses three kinds of files:
+#' * open-chromatin peaks of your samples (ATAC-seq, DNase-seq or H3K27ac), with `role = input`. The signal is read
+#'   from column 7 of a `narrowPeak` file or column 5 of a `bed` file;
+#' * peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), only if you want to train or test
+#'   models: `role = training_label` to train, `role = evaluation` to test;
+#' * optionally the genome sequence as a FASTA file (`assay = reference`, `file_type = fasta`). It is needed to
+#'   score the DNA motif of each TF.
 #'
-#' @param metadata Metadata table: a TSV / CSV path or a data frame. Relative paths in a file refer to its folder.
-#' @param output_dir Project folder to create.
-#' @param base_dir Folder that relative paths in a data-frame `metadata` refer to (default: the working directory).
-#' @return A `craftgrn` object.
+#' @param metadata Your file table: the path of a TSV or CSV file, or a data frame already in R. File paths in the
+#'   table may be relative to the table's own folder.
+#' @param output_dir Folder for the project's results, for example `"my_project"`. It is created if needed.
+#' @param base_dir Only used when `metadata` is a data frame: the folder that relative file paths start from.
+#'   Leave empty to use the current working folder.
+#' @return A CraftGRN object. Print it or call `summary()` to see what it holds and which steps can run.
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
@@ -34,10 +40,12 @@ create_craftgrn_object <- function(metadata, output_dir, base_dir = NULL) {
   obj
 }
 
-#' Re-open a CraftGRN project
+#' Re-open a saved CraftGRN project
 #'
-#' @param project Project folder written by [create_craftgrn_object()].
-#' @return A `craftgrn` object, with `tfbs` when predictions exist.
+#' Loads a project made earlier, so you can continue where you stopped.
+#'
+#' @param project The project folder, the same one you gave to [create_craftgrn_object()].
+#' @return The CraftGRN object, including any predictions saved in the project (in `$tfbs`).
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
@@ -85,14 +93,14 @@ load_craftgrn_object <- function(project) {
   invisible(obj$project)
 }
 
-#' Summarise a CraftGRN object
+#' Show what a CraftGRN object holds
 #'
-#' Lists the samples, Module 1 inputs, ChIP files and FASTA, and which steps can run.
+#' Lists the samples, the peak files, the TF ChIP files and the genome FASTA, and says which steps can run.
 #'
-#' @param object,x A `craftgrn` object.
-#' @param ... Unused.
-#' @return `summary()`: the summary lines (class `summary.craftgrn`). The `print()` methods return their argument
-#'   invisibly.
+#' @param object,x A CraftGRN object, made by [create_craftgrn_object()].
+#' @param ... Not used.
+#' @return `summary()` returns the summary as text lines. The `print()` methods show it and return their input
+#'   unchanged.
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())

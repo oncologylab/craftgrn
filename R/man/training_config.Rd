@@ -2,7 +2,7 @@
 % Please edit documentation in R/train.R
 \name{training_config}
 \alias{training_config}
-\title{Training settings for TFBS models}
+\title{Settings for training your own models}
 \usage{
 training_config(
   grid = NULL,
@@ -17,32 +17,38 @@ training_config(
 )
 }
 \arguments{
-\item{grid}{Hyperparameter grid: a list of lists with `num_leaves`, `learning_rate` and `n_estimators`. The
-setting is chosen by 2-fold cross-validation over training samples (median per-sample AUROC).}
+\item{grid}{The model settings to try. The best one is picked by testing on your training samples. Give a list
+of settings, each a list with \code{num_leaves}, \code{learning_rate} and \code{n_estimators}, for example
+\code{list(list(num_leaves = 7, learning_rate = 0.05, n_estimators = 100))}. Leave empty for the default: 4
+settings (\code{num_leaves} 7 or 31, \code{learning_rate} 0.05, \code{n_estimators} 100 or 300).}
 
-\item{default_params}{Parameters used with fewer than 2 training samples, where tuning is not possible.}
+\item{default_params}{The settings used when you have only 1 training sample, so nothing can be tested.}
 
-\item{n_bound, n_unbound}{Regions sampled per training sample.}
+\item{n_bound, n_unbound}{How many bound and unbound regions to use from each training sample (defaults 1500 and
+3000). More is slower and rarely better.}
 
-\item{chip_top}{Strongest ChIP / CUT&Tag / CUT&RUN peaks used per sample.}
+\item{chip_top}{How many of the strongest ChIP peaks of each sample count as bound (default 50000).}
 
-\item{min_data_in_leaf}{LightGBM `min_data_in_leaf`.}
+\item{min_data_in_leaf}{Smallest group of regions the model may split off (default 50). Larger values give a
+simpler model.}
 
-\item{use_motif}{Use the motif feature (needs a motif for the TF and a genome FASTA).}
+\item{use_motif}{Use the TF's DNA motif (\code{TRUE}, default). This needs a genome FASTA in your project. Set
+\code{FALSE} to train on peak signal alone.}
 
-\item{threads}{LightGBM threads.}
+\item{threads}{Number of CPU cores to use.}
 
-\item{seed}{LightGBM seed.}
+\item{seed}{Random seed. The same seed gives the same model.}
 }
 \value{
-A `craftgrn_training_config` list.
+The settings, to pass to \code{\link[=train_tfbs_model]{train_tfbs_model()}} as \code{config}.
 }
 \description{
-Training settings for TFBS models
+Makes the settings used by \code{\link[=train_tfbs_model]{train_tfbs_model()}}. The defaults are the settings the ready-made models were built
+with, so most users can call \code{training_config()} with no arguments.
 }
 \details{
-Python has the same settings, names and defaults in `craftgrn.TrainingConfig`. The default grid is the
-  one the shipped models were tuned on: `num_leaves` 7 or 31, `learning_rate` 0.05, `n_estimators` 100 or 300.
+Python uses the same settings, names and defaults in \code{craftgrn.TrainingConfig}. The models are
+gradient boosting models made with LightGBM.
 }
 \examples{
 config <- training_config()

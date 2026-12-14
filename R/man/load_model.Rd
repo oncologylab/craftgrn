@@ -4,7 +4,7 @@
 \alias{print.craftgrn_tfbs_model}
 \alias{load_model}
 \alias{save_model}
-\title{Read or write a TFBS model}
+\title{Open or save a model}
 \usage{
 \method{print}{craftgrn_tfbs_model}(x, ...)
 
@@ -13,23 +13,24 @@ load_model(path, genome = NULL, input = NULL)
 save_model(model, path)
 }
 \arguments{
-\item{x}{A `craftgrn_tfbs_model`.}
+\item{x}{A model.}
 
-\item{...}{Unused.}
+\item{...}{Not used.}
 
-\item{path}{Model folder.}
+\item{path}{The model's folder.}
 
-\item{genome, input}{Optional expected genome and input.}
+\item{genome, input}{Optional checks: the genome (\code{"hg38"} or \code{"mm10"}) and data type (for example \code{"ATAC"}) you
+expect. \code{load_model()} stops with an error if the model was made for something else.}
 
-\item{model}{A `craftgrn_tfbs_model`.}
+\item{model}{The model to save, for example from \code{\link[=train_tfbs_model]{train_tfbs_model()}}.}
 }
 \value{
-`load_model()`: a `craftgrn_tfbs_model`. `save_model()`: the folder path (invisibly).
+\code{load_model()}: the model. \code{save_model()}: the folder it was saved to (returned invisibly).
 }
 \description{
-A model is a folder with `model.json` (the model card), `start_model.txt` (LightGBM text model) and, where used,
-`prior_model.txt`, `prior_table.tsv.gz` and a motif file. `load_model()` stops if `genome` or `input` does not
-match the card.
+\code{save_model()} saves a model (for example one you trained with \code{\link[=train_tfbs_model]{train_tfbs_model()}}) to a folder, so you can use
+it again later. \code{load_model()} opens a saved model. Give the opened model to \code{\link[=predict_tfbs]{predict_tfbs()}} with
+\code{models = list(TF = model)}.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

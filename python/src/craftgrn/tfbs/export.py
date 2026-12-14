@@ -16,27 +16,28 @@ from craftgrn.core.object import CraftGRN
 def export_tfbs(
     obj: CraftGRN, path: str | os.PathLike[str], format: str = "narrowPeak", bound_only: bool = False
 ) -> list[Path]:
-    """Write TFBS predictions as BED or narrowPeak files.
+    """Save predictions as genome browser files.
 
-    Writes one file per sample and TF, named ``<sample>.<tf>.<bed|narrowPeak>``, plus ``tfbs_export.json``. The name
-    column is binding_call (``.`` without a cutoff), the score is the percentile within the file x 1000, and the
-    narrowPeak signalValue is binding_score.
+    Writes the predictions made by :func:`predict_tfbs` as BED or narrowPeak files, which genome browsers such as IGV
+    and the UCSC browser can open. You get one file per sample and TF, named ``<sample>.<tf>.narrowPeak`` (or
+    ``.bed``). In each file, the name column holds the binding call (``bound``, ``unbound``, or ``.`` when there is no
+    call), and the score column ranks the regions from 0 to 1000. A narrowPeak file also holds the binding_score.
 
     Parameters
     ----------
     obj : CraftGRN
-        Object with predictions from :func:`predict_tfbs`.
+        Your CraftGRN object, after :func:`predict_tfbs`.
     path : str or os.PathLike
-        Output folder.
+        Folder to write the files to. It is created if needed.
     format : str, default "narrowPeak"
-        ``"narrowPeak"`` or ``"bed"``.
+        File type: ``"narrowPeak"`` or ``"bed"``.
     bound_only : bool, default False
-        Write only regions called bound.
+        False writes every region. True writes only regions called bound.
 
     Returns
     -------
     list of pathlib.Path
-        The paths of the written files.
+        The paths of the files written.
 
     Examples
     --------

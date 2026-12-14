@@ -2,64 +2,94 @@
 title: "Module 1 - CraftTFBS: binding sites"
 ---
 
-<p class="text-muted"><a href="../index.html">&larr; CraftGRN overview</a></p>
+<p class="text-muted small">
+<a href="../index.html">&larr; Overview</a> &nbsp;|&nbsp;
+<a href="module2.html">Module 2 - CraftTFregulon &rarr;</a>
+</p>
 
 **Status: available** (version 0.2.3).
 
-Module 1 predicts where each transcription factor (TF) binds in your samples. Each TF has its own pre-trained
-LightGBM model, trained on public TF ChIP-seq paired with chromatin data of the same cells.
+Module 1 predicts where each transcription factor (TF) binds in your samples.
+A TF is a protein that binds DNA and switches genes on or off.
+CraftGRN looks at the open regions of DNA in your samples (the peaks from
+ATAC-seq, DNase-seq or H3K27ac data) and scores how likely each TF is to bind in
+each region.
 
-## Inputs
+Each TF has its own ready-made model.
+The models were trained on public ChIP-seq data,
+which shows where TFs really bind, together with open-chromatin data from the
+same cells.
+The models are gradient boosting models (LightGBM).
 
-| input | used for |
+## What you need
+
+| file | why |
 |---|---|
-| ATAC-seq, DNase-seq or H3K27ac peaks (`narrowPeak` or `bed`) | regions to score and their signal |
-| Genome FASTA (`hg38` or `mm10`) | the TF's motif score |
-| TF ChIP-seq, CUT&Tag or CUT&RUN peaks (optional) | local training or evaluation |
+| Peaks of your samples: ATAC-seq, DNase-seq or H3K27ac (`narrowPeak` or `bed`) | the regions to score, and how open each one is |
+| The genome sequence as a FASTA file (`hg38` human or `mm10` mouse) | to score how well each region matches the TF's DNA motif |
+| ChIP-seq, CUT&Tag or CUT&RUN peaks of a TF (optional) | to train your own model, or to test the models |
 
-For each TF and input type, the shipped model is the one that did best on held-out cell types.
+For each TF and data type, CraftGRN uses the model that did best when tested on
+cell types it had not seen.
 
-## Outputs
+## What you get
 
-`predict_tfbs()` returns one row per TF, sample and region:
+`predict_tfbs()` gives one row per TF, sample and region, with two results:
 
-| column | meaning |
-|---|---|
-| `binding_score` | ranks regions within a sample (higher = more likely bound); not a probability |
-| `binding_call` | `bound` / `unbound` at the cutoff for `target_precision` (0.5, 0.6 default, 0.7) |
+| column          | meaning                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `binding_score` | higher = more likely bound; use it to rank the regions of a sample (it is not a probability) |
+| `binding_call`  | `bound` or `unbound`, from a cutoff on the score                                             |
 
-`export_tfbs()` writes `.bed` / `.narrowPeak` files for a genome browser.
+`target_precision` sets how strict `binding_call` is: 0.5, 0.6 (default) or 0.7.
+At 0.6, about 6 in 10 regions called bound were truly bound in testing.
+
+`export_tfbs()` saves the results as `.bed` or `.narrowPeak` files that a genome
+browser (IGV, UCSC) can show.
 
 ## Functions
 
 | step | R and Python | command line |
 |---|---|---|
-| Create the object | `create_craftgrn_object()` | `craftgrn init` |
-| List / download models | `list_models()`, `download_models()` | `craftgrn models list` / `download` |
+| Start a project from your file table | `create_craftgrn_object()` | `craftgrn init` |
+| See or download the ready-made models | `list_models()`, `download_models()` | `craftgrn models list` / `download` |
 | Predict binding sites | `predict_tfbs()` | `craftgrn tfbs predict` |
-| Train a local model | `train_tfbs_model()` | `craftgrn tfbs train` |
-| Blend local and shipped models | `combine_with_pretrained()` | `craftgrn tfbs combine` |
-| Evaluate | `evaluate_tfbs()` | `craftgrn tfbs evaluate` |
-| Export | `export_tfbs()` | - |
+| Train your own model | `train_tfbs_model()` | `craftgrn tfbs train` |
+| Combine your model with the ready-made one | `combine_with_pretrained()` | `craftgrn tfbs combine` |
+| Test how well models work | `evaluate_tfbs()` | `craftgrn tfbs evaluate` |
+| Save results for a genome browser | `export_tfbs()` | - |
 
-## Local training and evaluation
+## Your own ChIP data
 
-- `train_tfbs_model()` trains a local model from your TF peaks (`role = training_label`). It is tested
-  leave-one-cell-type-out with two or more cell types, else by a chromosome split.
-- `combine_with_pretrained()` blends the local and shipped models.
-- `evaluate_tfbs()` compares bound and unbound regions of equal openness (TF-specific AUROC / AUPRC). The score
-  reflects where this TF binds, not how open a region is.
+If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a TF in your own cells,
+you can use them in two ways:
 
-## Pre-trained models
+- **Train a model** on them (`role = training_label` in the file table) with
+  `train_tfbs_model()`.
+  The model is tested on data it did not see: each cell type is left out in
+  turn, or, with one cell type, half of the chromosomes.
+  `combine_with_pretrained()` then mixes your model with the ready-made one.
+- **Test the models** against them (`role = evaluation`) with `evaluate_tfbs()`.
+  The main result, the TF-specific AUROC / AUPRC,
+  compares bound and unbound regions that are equally open.
+  It shows whether a model knows where this TF binds,
+  beyond finding open DNA: 0.5 = no better than openness alone,
+  higher is better.
 
-Models download from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)) on first use
-and are cached. `list_models()` shows each TF's model kind, training-data tier and cutoffs per input type.
+## Ready-made models
+
+The models are downloaded from Zenodo
+([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)) the
+first time you need them, and kept on your computer.
+`list_models()` shows, for each TF and data type, the kind of model,
+how much training data it had (tier) and its cutoffs.
 
 ## Tutorials and reference
 
 - R: [Get started](craftgrn.html), [function reference](../reference/index.html)
 - Python: [tutorial](python.html), [API reference](../python/api/craftgrn.html)
 
----
-
-**Modules:** [Overview](../index.html) | [Module 1 - CraftTFBS](module1.html) | [Module 2 - CraftTFregulon](module2.html) | [Module 3 - CraftDiffNet](module3.html)
+<nav class="d-flex justify-content-between border-top pt-3 mt-5 fs-5" aria-label="Previous and next page">
+<a href="../index.html">&larr; Overview</a>
+<a href="module2.html">Module 2 - CraftTFregulon &rarr;</a>
+</nav>

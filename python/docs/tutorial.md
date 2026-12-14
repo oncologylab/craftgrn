@@ -1,12 +1,18 @@
 # Predicting TF binding sites with craftgrn (Python)
 
-craftgrn predicts where a transcription factor (TF) binds, using ATAC-seq, DNase-seq or H3K27ac peaks and the DNA
-sequence. Each TF has its own pre-trained gradient boosting model. This tutorial runs on the small hg38 example that
-ships with the package and downloads nothing. The R vignette shows the same steps, and both give identical results.
+craftgrn predicts where a transcription factor (TF) binds in your samples.
+It uses the open regions of DNA (ATAC-seq, DNase-seq or H3K27ac peaks) and the
+DNA sequence.
+Each TF has its own ready-made model.
+This tutorial runs on a small human (hg38) example that comes with the package,
+and downloads nothing.
+The R vignette shows the same steps, and both give identical results.
 
 ## 1. The metadata table
 
-Every analysis starts from one table with one row per file.
+Every analysis starts from one table that lists your files, one row per file.
+Each row says which sample the file belongs to, what kind of data it is
+(`assay`) and what it is used for (`role`).
 
 ```python
 >>> import tempfile
@@ -26,8 +32,12 @@ Every analysis starts from one table with one row per file.
 
 ```
 
-Sample A has ATAC peaks. Sample B has ATAC and H3K27ac peaks. Both samples have CTCF ChIP peaks for evaluation.
-Here we mark sample A's CTCF peaks as `training_label` so that we can train a small local model.
+Sample A has ATAC peaks.
+Sample B has ATAC and H3K27ac peaks.
+Both samples also have CTCF ChIP peaks, which show where CTCF really binds;
+their `role` is `evaluation`, so they are used to test the models.
+Here we change sample A's CTCF peaks to `training_label`,
+so that we can train a small model of our own on them.
 
 ```python
 >>> md.loc[(md.assay == "TF_ChIP") & (md.sample_id == "A"), "role"] = "training_label"
@@ -36,8 +46,9 @@ Here we mark sample A's CTCF peaks as `training_label` so that we can train a sm
 
 ## 2. The craftgrn object
 
-`create_craftgrn_object()` checks the table, resolves the file paths and writes a project folder.
-`summarize_object()` lists the analyses the object supports.
+`create_craftgrn_object()` checks the table, finds the files and makes a project
+folder for the results.
+`summarize_object()` shows what the object holds and which steps it can run.
 
 ```python
 >>> project = Path(tempfile.mkdtemp()) / "craftgrn_tutorial"
@@ -54,13 +65,15 @@ CraftGRN object (hg38), project ...
 
 ```
 
-The example has no genome FASTA, so motif features are not available. A real project adds a row with
-`assay = reference` and `file_type = fasta`.
+The example has no genome sequence (FASTA file),
+so the models cannot use the TF's DNA motif here.
+In a real project, add the genome FASTA as a row with `assay = reference` and
+`file_type = fasta`.
 
-## 3. Shipped models
+## 3. Ready-made models
 
-`list_models()` shows the model, or the fallback, that serves each TF and input type. It reads the registry shipped
-with the package and does not download anything.
+`list_models()` shows which ready-made model each TF uses for each data type.
+It only reads a table inside the package and downloads nothing.
 
 ```python
 >>> m = cg.list_models("hg38", "ATAC")
@@ -69,15 +82,22 @@ with the package and does not download anything.
 
 ```
 
-`cg.predict_tfbs(obj, tfs=["CTCF", "FOXA1"])` scores the requested TFs with these models. The first call downloads
-the hg38 archive (about 352 MB) from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)), checks its SHA-256 and caches it
-(`CRAFTGRN_CACHE` overrides the cache folder; `CRAFTGRN_MODEL_DIR` reads a local copy). To keep this tutorial offline,
-the next steps use a local model.
+`cg.predict_tfbs(obj, tfs=["CTCF", "FOXA1"])` would predict CTCF and FOXA1 with
+these models.
+The first time, it downloads the human models (about 352 MB) from Zenodo
+([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)),
+checks the download and keeps it on your computer.
+To keep the models elsewhere, set `CRAFTGRN_CACHE`;
+to use a copy you downloaded yourself, set `CRAFTGRN_MODEL_DIR`.
+To stay offline, this tutorial uses a small model of its own instead.
 
-## 4. Train a local model
+## 4. Train your own model
 
-`train_tfbs_model()` trains a per-TF model on the `training_label` rows. A small fixed parameter set keeps this
-example fast. The default `TrainingConfig()` tunes over the grid the shipped models were tuned on.
+`train_tfbs_model()` trains a model for one TF on the peaks marked
+`training_label`.
+Here a few fixed settings keep it fast.
+Without them, `TrainingConfig()` tries the same settings that were tried for the
+ready-made models and keeps the best.
 
 ```python
 >>> cfg = cg.TrainingConfig(default_params=dict(num_leaves=7, learning_rate=0.1, n_estimators=20), use_motif=False)
@@ -98,15 +118,23 @@ example fast. The default `TrainingConfig()` tunes over the grid the shipped mod
 
 ```
 
-`binding_score` ranks the regions within a sample. `binding_call` (`bound` / `unbound`) uses a model's calibrated
-cutoff for `target_precision` (0.6 by default). A local model has no calibrated cutoff, so its calls are empty. The
-shipped models carry cutoffs for precision 0.5, 0.6 and 0.7.
+`binding_score`: higher means more likely bound;
+use it to rank the regions of a sample.
+`binding_call` says `bound` or `unbound`, using a cutoff on the score.
+`target_precision` sets how strict that cutoff is (0.6 by default: about 6 in 10
+regions called bound were truly bound when the model was tested).
+The ready-made models have cutoffs for 0.5, 0.6 and 0.7.
+A model you train yourself has no tested cutoff, so its calls are empty.
 
 ## 6. Evaluate
 
-`evaluate_tfbs()` scores a model on the `evaluation` rows. Its TF-specific AUROC / AUPRC compare bound regions with
-unbound regions of equal openness: 0.5 means the model ranks no better than openness alone. The all-region values
-include open versus closed regions.
+`evaluate_tfbs()` tests a model against the peaks marked `evaluation`.
+Open regions are bound more often by every TF, so the main result,
+the TF-specific AUROC / AUPRC, compares bound and unbound regions that are
+equally open.
+It shows whether the model knows where this TF binds: 0.5 = no better than
+openness alone, 1 = perfect.
+The all-region values also count open versus closed regions.
 
 ```python
 >>> ev = cg.evaluate_tfbs(obj, ["CTCF"], models={"CTCF": ctcf})
@@ -116,8 +144,10 @@ include open versus closed regions.
 
 ```
 
-This tiny model uses ATAC alone, so it has no TF-specific skill (0.5). The shipped models add the TF's motif and,
-where it helps, a TF prior from public ChIP.
+This tiny model only sees ATAC (how open each region is),
+so it cannot tell this TF's sites apart (0.5).
+The ready-made models also use the TF's DNA motif and, where it helps,
+the sites where the TF binds in public ChIP data.
 
 ## 7. Save, reload and export
 
@@ -130,8 +160,9 @@ where it helps, a TF prior from public ChIP.
 
 ```
 
-`cg.combine_with_pretrained(ctcf)` blends a local model with the shipped model of the same TF and input.
-`cg.load_craftgrn_object(project)` reopens a saved project.
+`cg.combine_with_pretrained(ctcf)` mixes your model with the ready-made model of
+the same TF and data type.
+`cg.load_craftgrn_object(project)` re-opens a saved project.
 
 ## Command line
 

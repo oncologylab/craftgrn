@@ -2,22 +2,26 @@
 % Please edit documentation in R/train.R
 \name{combine_with_pretrained}
 \alias{combine_with_pretrained}
-\title{Combine your model with the shipped model of the same TF and input}
+\title{Combine your model with the ready-made model of the same TF}
 \usage{
 combine_with_pretrained(local, cache = NULL, model_dir = NULL)
 }
 \arguments{
-\item{local}{Your model, from [train_tfbs_model()] or [load_model()].}
+\item{local}{Your model, from \code{\link[=train_tfbs_model]{train_tfbs_model()}} or \code{\link[=load_model]{load_model()}}.}
 
-\item{cache}{Cache folder (default: `CRAFTGRN_CACHE` or `tools::R_user_dir("craftgrn", "cache")`).}
+\item{cache}{Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder
+in the environment variable \code{CRAFTGRN_CACHE}).}
 
-\item{model_dir}{Optional local copy of the model bundle.}
+\item{model_dir}{Folder with a copy of the model files that you downloaded yourself. Leave empty to download
+them automatically.}
 }
 \value{
-A `craftgrn_tfbs_model` with `scoring = "combine"`.
+The combined model. Use it with \code{\link[=predict_tfbs]{predict_tfbs()}} like any other model.
 }
 \description{
-`binding_score` = 0.5 x percentile(your model) + 0.5 x percentile(shipped model).
+Makes a model that averages your model and the ready-made CraftGRN model for the same TF and data type. This
+mixes what was learned from your cells with what was learned from public data. Each region's score is the
+average of its rank under the two models.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

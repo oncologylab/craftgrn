@@ -2,7 +2,7 @@
 % Please edit documentation in R/train.R
 \name{train_tfbs_model}
 \alias{train_tfbs_model}
-\title{Train a per-TF TFBS model on your data}
+\title{Train a model for one TF on your own data}
 \usage{
 train_tfbs_model(
   obj,
@@ -15,31 +15,37 @@ train_tfbs_model(
 )
 }
 \arguments{
-\item{obj}{A `craftgrn` object.}
+\item{obj}{Your CraftGRN object, made by \code{\link[=create_craftgrn_object]{create_craftgrn_object()}}.}
 
-\item{tf}{TF symbol.}
+\item{tf}{The TF to train, for example \code{"CTCF"}.}
 
-\item{config}{Settings from [training_config()].}
+\item{config}{Training settings from \code{\link[=training_config]{training_config()}}. The default works for most data.}
 
-\item{input}{Input to train on (default: the input of the first training sample).}
+\item{input}{The data type to train on: \code{"ATAC"}, \code{"DNase"}, \code{"H3K27ac"} or \code{"ATAC+H3K27ac"}. Leave empty to use
+the data type of your first training sample.}
 
-\item{motif}{Optional motif: a list of `list(id, counts)`, with `counts` a positions x 4 (A, C, G, T) count
-matrix. Default: the TF's built-in motif.}
+\item{motif}{Your own DNA motif for the TF, if you have one. Leave empty to use the TF's motif that comes with
+CraftGRN. Give a list of motifs, each \code{list(id = "name", counts = m)}, where \code{m} is a matrix with one row per
+motif position and 4 columns of counts for A, C, G and T.}
 
-\item{evaluate}{Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, otherwise
-a chromosome split (even chromosomes held out).}
+\item{evaluate}{Test the model on data it did not train on (\code{TRUE}, default), and store the results in the model.
+With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out.}
 
-\item{fasta}{Genome FASTA path (default: the object's `reference` row).}
+\item{fasta}{Path of the genome sequence (FASTA file). Leave empty to use the FASTA in your metadata table.}
 }
 \value{
-A `craftgrn_tfbs_model`. Its card lists the training samples and cell types, the chosen parameters, the
-  inner CV AUROC and, with `evaluate = TRUE`, held-out metrics in `card$held_out`.
+The trained model. Print it to see how it was trained. With \code{evaluate = TRUE}, the test results are in
+\code{model$card$held_out}. Save it with \code{\link[=save_model]{save_model()}}; use it with \code{\link[=predict_tfbs]{predict_tfbs()}}.
 }
 \description{
-Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows for `tf` with role `training_label`. Each of these
-samples needs input peak files under the same `sample_id`. The features are within-sample percentiles of the
-input signal and the TF's motif score. The label is the within-sample percentile of the ChIP signal among bound
-regions.
+If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a transcription factor (TF) in your own cells, you can train a
+model for that TF that learns from your cells. Mark those peak files with \code{role = training_label} in your
+metadata table. Each of these samples also needs its open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac)
+under the same \code{sample_id}.
+}
+\details{
+The model learns which regions are bound from two things: how open each region is (peak signal) and, if a genome
+FASTA is given, how well the region matches the TF's DNA motif.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

@@ -11,13 +11,18 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-craftgrn predicts where a transcription factor (TF) binds, using ATAC-seq, DNase-seq or H3K27ac peaks and the
-DNA sequence. Each TF has its own pre-trained gradient boosting model. This vignette runs on the small hg38
-example that ships with the package and downloads nothing.
+craftgrn predicts where a transcription factor (TF) binds in your samples.
+It uses the open regions of DNA (ATAC-seq, DNase-seq or H3K27ac peaks) and the
+DNA sequence.
+Each TF has its own ready-made model.
+This vignette runs on a small human (hg38) example that comes with the package,
+and downloads nothing.
 
 ## 1. The metadata table
 
-Every analysis starts from one table with one row per file.
+Every analysis starts from one table that lists your files, one row per file.
+Each row says which sample the file belongs to, what kind of data it is
+(`assay`) and what it is used for (`role`).
 
 ```{r}
 library(craftgrn)
@@ -26,8 +31,12 @@ md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
 md
 ```
 
-Sample A has ATAC peaks. Sample B has ATAC and H3K27ac peaks. Both samples have CTCF ChIP peaks with
-`role = evaluation`. Here we mark sample A's CTCF peaks as `training_label` so that we can train a small local model.
+Sample A has ATAC peaks.
+Sample B has ATAC and H3K27ac peaks.
+Both samples also have CTCF ChIP peaks, which show where CTCF really binds;
+their `role` is `evaluation`, so they are used to test the models.
+Here we change sample A's CTCF peaks to `training_label`,
+so that we can train a small model of our own on them.
 
 ```{r}
 md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
@@ -35,8 +44,9 @@ md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
 
 ## 2. The craftgrn object
 
-`create_craftgrn_object()` checks the table, resolves the file paths and writes a project folder.
-`summary()` lists the analyses the object supports.
+`create_craftgrn_object()` checks the table, finds the files and makes a project
+folder for the results.
+`summary()` shows what the object holds and which steps it can run.
 
 ```{r}
 project <- file.path(tempdir(), "craftgrn_vignette")
@@ -44,13 +54,15 @@ obj <- create_craftgrn_object(md, project, base_dir = ex)
 summary(obj)
 ```
 
-The example has no genome FASTA, so motif features are not available. A real project adds a row with
-`assay = reference`, `file_type = fasta`.
+The example has no genome sequence (FASTA file),
+so the models cannot use the TF's DNA motif here.
+In a real project, add the genome FASTA as a row with `assay = reference` and
+`file_type = fasta`.
 
-## 3. Shipped models
+## 3. Ready-made models
 
-`list_models()` shows the model, or the fallback, that serves each TF and input type. It reads the registry
-shipped with the package and does not download anything.
+`list_models()` shows which ready-made model each TF uses for each data type.
+It only reads a table inside the package and downloads nothing.
 
 ```{r}
 m <- list_models("hg38", "ATAC")
@@ -58,14 +70,20 @@ head(m[, c("tf", "input", "kind", "tier", "features", "cutoff_p60")])
 table(m$kind)
 ```
 
-`predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))` scores the requested TFs with these models. The first call downloads
-the hg38 archive (about 352 MB) from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)), checks its SHA-256 and caches it. To
-keep this vignette offline, the next steps use a local model.
+`predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))` would predict CTCF and FOXA1 with
+these models.
+The first time, it downloads the human models (about 352 MB) from Zenodo
+([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)),
+checks the download and keeps it on your computer.
+To stay offline, this vignette uses a small model of its own instead.
 
-## 4. Train a local model
+## 4. Train your own model
 
-`train_tfbs_model()` trains a per-TF model on the `training_label` rows. A small fixed parameter set keeps this
-example fast. The default `training_config()` tunes over the grid the shipped models were tuned on.
+`train_tfbs_model()` trains a model for one TF on the peaks marked
+`training_label`.
+Here a few fixed settings keep it fast.
+Without them, `training_config()` tries the same settings that were tried for
+the ready-made models and keeps the best.
 
 ```{r}
 cfg <- training_config(
@@ -83,22 +101,32 @@ obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = ctcf), verbose = FAL
 head(obj$tfbs)
 ```
 
-`binding_score` ranks the regions within a sample. `binding_call` (`bound` / `unbound`) uses a model's calibrated
-cutoff for `target_precision` (0.6 by default). A local model has no calibrated cutoff, so its calls are empty.
-The shipped models carry cutoffs for precision 0.5, 0.6 and 0.7.
+`binding_score`: higher means more likely bound;
+use it to rank the regions of a sample.
+`binding_call` says `bound` or `unbound`, using a cutoff on the score.
+`target_precision` sets how strict that cutoff is (0.6 by default: about 6 in 10
+regions called bound were truly bound when the model was tested).
+The ready-made models have cutoffs for 0.5, 0.6 and 0.7.
+A model you train yourself has no tested cutoff, so its calls are empty.
 
 ## 6. Evaluate
 
-`evaluate_tfbs()` scores a model on the `evaluation` rows. Its TF-specific AUROC / AUPRC compare bound regions
-with unbound regions of equal openness: 0.5 means the model ranks no better than openness alone. The
-all-region values include open versus closed regions.
+`evaluate_tfbs()` tests a model against the peaks marked `evaluation`.
+Open regions are bound more often by every TF, so the main result,
+the TF-specific AUROC / AUPRC, compares bound and unbound regions that are
+equally open.
+It shows whether the model knows where this TF binds: 0.5 = no better than
+openness alone, 1 = perfect.
+The all-region values also count open versus closed regions.
 
 ```{r}
 evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = ctcf))
 ```
 
-This tiny model uses ATAC alone, so it has no TF-specific skill (0.5). The shipped models add the TF's motif
-and, where it helps, a TF prior from public ChIP.
+This tiny model only sees ATAC (how open each region is),
+so it cannot tell this TF's sites apart (0.5).
+The ready-made models also use the TF's DNA motif and, where it helps,
+the sites where the TF binds in public ChIP data.
 
 ## 7. Save, reload and export
 
@@ -109,5 +137,11 @@ files <- export_tfbs(obj, file.path(project, "bed"))
 basename(files)
 ```
 
-`combine_with_pretrained(ctcf)` blends a local model with the shipped model of the same TF and input.
-`load_craftgrn_object(project)` reopens a saved project.
+`combine_with_pretrained(ctcf)` mixes your model with the ready-made model of
+the same TF and data type.
+`load_craftgrn_object(project)` re-opens a saved project.
+
+<nav class="d-flex justify-content-between border-top pt-3 mt-5" aria-label="Previous and next page">
+<a href="https://oncologylab.github.io/craftgrn/articles/module1.html">&larr; Module 1 - CraftTFBS</a>
+<a href="https://oncologylab.github.io/craftgrn/articles/module2.html">Module 2 - CraftTFregulon &rarr;</a>
+</nav>

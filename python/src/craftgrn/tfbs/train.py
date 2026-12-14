@@ -47,31 +47,36 @@ def default_grid() -> list[dict[str, float]]:
 
 @dataclass
 class TrainingConfig:
-    """Training settings for TFBS models.
+    """Settings for training your own models.
 
-    R has the same settings, names and defaults in ``training_config()``.
+    The settings used by :func:`train_tfbs_model`. The defaults are the settings the ready-made models were built with,
+    so most users can use ``TrainingConfig()`` as it is. R has the same settings, names and defaults in
+    ``training_config()``. The models are gradient boosting models made with LightGBM.
 
     Attributes
     ----------
     grid : list of dict
-        Hyperparameter grid (``num_leaves``, ``learning_rate``, ``n_estimators``). The setting is chosen by 2-fold
-        cross-validation over training samples (median per-sample AUROC). Default: the grid the shipped models were
-        tuned on, num_leaves 7 or 31, learning_rate 0.05, n_estimators 100 or 300.
+        The model settings to try. The best one is picked by testing on your training samples. Each setting is a dict
+        with num_leaves, learning_rate and n_estimators, for example
+        ``[dict(num_leaves=7, learning_rate=0.05, n_estimators=100)]``. Default: 4 settings (num_leaves 7 or 31,
+        learning_rate 0.05, n_estimators 100 or 300).
     default_params : dict
-        Parameters used with fewer than 2 training samples, where tuning is not possible (default num_leaves 15,
+        The settings used when you have only 1 training sample, so nothing can be tested (default num_leaves 15,
         learning_rate 0.05, n_estimators 300).
     n_bound, n_unbound : int
-        Regions sampled per training sample (default 1500 bound, 3000 unbound).
+        How many bound and unbound regions to use from each training sample (default 1500 and 3000). More is slower
+        and rarely better.
     chip_top : int
-        Strongest ChIP / CUT&Tag / CUT&RUN peaks used per sample (default 50000).
+        How many of the strongest ChIP peaks of each sample count as bound (default 50000).
     min_data_in_leaf : int
-        LightGBM ``min_data_in_leaf`` (default 50).
+        Smallest group of regions the model may split off (default 50). Larger values give a simpler model.
     use_motif : bool
-        Use the motif feature (needs a motif for the TF and a genome FASTA; default True).
+        Use the TF's DNA motif (default True). This needs a genome FASTA in your project. Set False to train on peak
+        signal alone.
     threads : int
-        LightGBM threads (default 1).
+        Number of CPU cores to use (default 1).
     seed : int
-        LightGBM seed (default 0).
+        Random seed (default 0). The same seed gives the same model.
 
     Examples
     --------
@@ -270,35 +275,42 @@ def train_tfbs_model(
     evaluate: bool = True,
     fasta: str | None = None,
 ) -> TFBSModel:
-    """Train a per-TF TFBS model on your data.
+    """Train a model for one TF on your own data.
 
-    Trains on the object's TF ChIP / CUT&Tag / CUT&RUN rows for ``tf`` with role ``training_label``. Each of these
-    samples needs input peak files under the same sample_id. The features are within-sample percentiles of the input
-    signal and the TF's motif score. The label is the within-sample percentile of the ChIP signal among bound regions.
+    If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a transcription factor (TF) in your own cells, you can train a
+    model for that TF that learns from your cells. Mark those peak files with role ``training_label`` in your metadata
+    table. Each of these samples also needs its open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac) under the same
+    sample_id.
+
+    The model learns which regions are bound from two things: how open each region is (peak signal) and, if a genome
+    FASTA is given, how well the region matches the TF's DNA motif.
 
     Parameters
     ----------
     obj : CraftGRN
-        A CraftGRN object.
+        Your CraftGRN object, made by :func:`create_craftgrn_object`.
     tf : str
-        TF symbol.
+        The TF to train, for example ``"CTCF"``.
     config : TrainingConfig or None, default None
-        Settings (None: ``TrainingConfig()``).
+        Training settings. None uses ``TrainingConfig()``, which works for most data.
     input : str or None, default None
-        Input to train on (None: the input of the first training sample).
+        The data type to train on: ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``. None uses the data
+        type of your first training sample.
     motif : list of (id, counts) or None, default None
-        Motif matrices (positions x 4 counts, A C G T). None: the TF's built-in motif.
+        Your own DNA motif for the TF, if you have one. None uses the TF's motif that comes with CraftGRN. Give a list
+        of (name, counts) pairs, where counts is a matrix with one row per motif position and 4 columns of counts for
+        A, C, G and T.
     evaluate : bool, default True
-        Add held-out metrics to the model card: leave-one-cell-type-out with >= 2 cell types, otherwise a chromosome
-        split (even chromosomes held out).
+        Test the model on data it did not train on, and store the results in the model. With 2 or more cell types,
+        each cell type is left out in turn; with 1, half of the chromosomes are left out.
     fasta : str or None, default None
-        Genome FASTA path (None: the object's ``reference`` row).
+        Path of the genome sequence (FASTA file). None uses the FASTA in your metadata table.
 
     Returns
     -------
     TFBSModel
-        Its card lists the training samples and cell types, the chosen parameters, the inner CV AUROC and, with
-        ``evaluate``, held-out metrics in ``card["held_out"]``.
+        The trained model. With ``evaluate``, the test results are in ``model.card["held_out"]``. Save it with
+        :meth:`TFBSModel.save`; use it with :func:`predict_tfbs`.
 
     Examples
     --------
@@ -406,37 +418,43 @@ def evaluate_tfbs(
     fasta: str | None = None,
     chip_top: int = 50000,
 ) -> pd.DataFrame:
-    """Evaluate TFBS models on held-out ChIP.
+    """Test how well models find the real binding sites.
 
-    Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role ``evaluation``. Reports TF-specific AUROC and AUPRC
-    (bound vs unbound regions of equal openness; AUROC 0.5 = no better than openness), AUROC and AUPRC over all
-    regions, and a random-TF control: the same model scored on another evaluation TF's labels in the same sample.
+    Compares the predictions with ChIP-seq, CUT&Tag or CUT&RUN peaks that you marked with role ``evaluation`` in the
+    metadata table. Regions with a ChIP peak count as truly bound.
+
+    The main results are the TF-specific AUROC and AUPRC. They compare bound and unbound regions that are equally open,
+    so they show whether a model knows where this TF binds, beyond finding open DNA. 0.5 means no better than openness
+    alone; higher is better. The same values over all regions are given too, but these are high for any model that
+    finds open DNA. As a check, the same predictions are also scored against another TF's peaks (the "random TF"
+    control): a good model scores lower there.
 
     Parameters
     ----------
     obj : CraftGRN
-        A CraftGRN object.
+        Your CraftGRN object, made by :func:`create_craftgrn_object`.
     tfs : sequence of str or None, default None
-        TF symbols (None: every evaluation TF).
+        Which TFs to test, for example ``["CTCF"]``. None tests every TF with evaluation peaks.
     models : dict of str to TFBSModel or None, default None
-        Your models, keyed by TF. Used instead of the shipped models.
+        Your own models, if you trained any, as a dict keyed by TF, for example ``{"CTCF": my_model}``. None tests the
+        ready-made CraftGRN models.
     cache : str, os.PathLike or None, default None
-        Model cache folder.
+        Folder where downloaded models are kept. None uses the standard place on your computer.
     model_dir : str, os.PathLike or None, default None
-        Local copy of the model bundle.
+        Folder with a copy of the model files that you downloaded yourself. None downloads them automatically.
     random_tf : bool, default True
-        Add the random-TF control.
+        Add the random-TF check. It needs peaks of a second TF in the same sample.
     fasta : str or None, default None
-        Genome FASTA path (None: the object's ``reference`` row).
+        Path of the genome sequence (FASTA file). None uses the FASTA in your metadata table.
     chip_top : int, default 50000
-        Strongest ChIP peaks used per sample.
+        How many of the strongest ChIP peaks of each sample count as bound.
 
     Returns
     -------
     pandas.DataFrame
-        One row per sample and TF: tf_specific_auroc, tf_specific_auprc, matched_pairs, auroc_all_regions,
-        auprc_all_regions, n_bound, n_regions and, with ``random_tf``, the control columns random_tf,
-        random_tf_specific_auroc and random_tf_specific_auprc (needs a second evaluation TF in the sample).
+        One row per sample and TF. tf_specific_auroc and tf_specific_auprc are the main results; auroc_all_regions and
+        auprc_all_regions use all regions; matched_pairs, n_bound and n_regions give the numbers of regions used. With
+        the random-TF check: random_tf (the other TF), random_tf_specific_auroc and random_tf_specific_auprc.
 
     Examples
     --------
@@ -502,23 +520,25 @@ def evaluate_tfbs(
 def combine_with_pretrained(
     local: TFBSModel, cache: str | os.PathLike[str] | None = None, model_dir: str | os.PathLike[str] | None = None
 ) -> TFBSModel:
-    """Combine your model with the shipped model of the same TF and input.
+    """Combine your model with the ready-made model of the same TF.
 
-    binding_score = 0.5 x percentile(your model) + 0.5 x percentile(shipped model).
+    Makes a model that averages your model and the ready-made CraftGRN model for the same TF and data type. This mixes
+    what was learned from your cells with what was learned from public data. Each region's score is the average of its
+    rank under the two models.
 
     Parameters
     ----------
     local : TFBSModel
         Your model, from :func:`train_tfbs_model` or :func:`load_model`.
     cache : str, os.PathLike or None, default None
-        Model cache folder.
+        Folder where downloaded models are kept. None uses the standard place on your computer.
     model_dir : str, os.PathLike or None, default None
-        Local copy of the model bundle.
+        Folder with a copy of the model files that you downloaded yourself. None downloads them automatically.
 
     Returns
     -------
     TFBSModel
-        Model with ``card["scoring"] == "combine"``.
+        The combined model. Use it with :func:`predict_tfbs` like any other model.
 
     Examples
     --------

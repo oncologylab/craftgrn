@@ -136,48 +136,57 @@ def predict_tfbs(
     target_precision: float = 0.6,
     verbose: bool = True,
 ) -> CraftGRN:
-    """Predict TF binding sites.
+    """Predict where transcription factors bind in your samples.
 
-    Scores every region of every input sample (ATAC, DNase or H3K27ac peaks with role ``input``) for the requested
-    TFs. It uses the shipped per-TF models, a fallback where a TF has no model, or your own models.
+    For each sample, takes the open regions of DNA (the peaks in your ATAC-seq, DNase-seq or H3K27ac files) and scores
+    how likely each transcription factor (TF) is to bind there. By default it uses the ready-made CraftGRN models, one
+    per TF. For a TF without a model it uses a simpler score from the TF's DNA motif. You can also give your own models.
 
-    A sample's regions are the union of its peak files; ATAC and H3K27ac unions are merged. ``binding_score`` ranks
-    regions within a sample; it is not a probability. ``binding_call`` is ``"bound"`` where ``binding_score`` reaches
-    the model's cutoff for ``target_precision``. The cutoff is the lowest score that reached this precision on held-out
-    (leave-one-cell-type-out) scores of the model's training data. Precision on your data depends on the share of
-    bound regions in your peaks. ``binding_call`` is NA where the model has no calibrated cutoff (see
-    :func:`list_models`).
+    Each region gets two values:
+
+    * ``binding_score``: higher means more likely bound. Use it to rank the regions of one sample. It is not a
+      probability.
+    * ``binding_call``: ``"bound"`` or ``"unbound"``, from a cutoff on ``binding_score``. The cutoff is set so that
+      about ``target_precision`` of the regions called bound were truly bound when the model was tested on cell types
+      it had not seen. The real share on your data can differ. ``binding_call`` is empty (NA) when a model has no such
+      cutoff; :func:`list_models` says which models have one.
+
+    If a sample has more than one peak file, their regions are combined.
 
     Parameters
     ----------
     obj : CraftGRN
-        Object from :func:`create_craftgrn_object`.
+        Your CraftGRN object, made by :func:`create_craftgrn_object`.
     tfs : sequence of str or None, default None
-        TF symbols. None: every TF with a model or fallback for the sample's input, plus the TFs in ``models``. Give
-        ``tfs`` with ``models`` to score only your models.
+        Which TFs to predict, for example ``["CTCF", "FOXA1"]``. None predicts every TF that has a model for your data
+        type (this can take a while).
     samples : sequence of str or None, default None
-        Sample IDs (None: all input samples).
+        Which samples to predict, by sample_id, for example ``["A"]``. None uses all samples.
     models : dict of str to TFBSModel or None, default None
-        Your models, keyed by TF (from :func:`load_model`, :func:`train_tfbs_model` or
-        :func:`combine_with_pretrained`). Used instead of the shipped models.
+        Your own models, if you trained any. None uses the ready-made CraftGRN models. Give a dict with one model per
+        TF, keyed by the TF, for example ``{"CTCF": my_model}``. Make models with :func:`train_tfbs_model`, or read
+        saved ones with :func:`load_model`.
     fasta : str or None, default None
-        Genome FASTA path (None: the object's ``reference`` row).
+        Path of the genome sequence (FASTA file), needed to score DNA motifs. None uses the FASTA listed in your
+        metadata table.
     cache : str, os.PathLike or None, default None
-        Model cache folder (see :func:`download_models`).
+        Folder where downloaded models are kept. None uses the standard place on your computer.
     model_dir : str, os.PathLike or None, default None
-        Local copy of the model bundle (also ``CRAFTGRN_MODEL_DIR``).
+        Folder with a copy of the model files that you downloaded yourself. None downloads them automatically.
     threads : int, default 1
-        Threads for motif scanning and LightGBM. Results do not depend on it.
+        Number of CPU cores to use, for example ``4``. More cores is faster; the results are the same.
     target_precision : float, default 0.6
-        Target precision of ``binding_call``: 0.5, 0.6 or 0.7.
+        How strict ``binding_call`` is: 0.5, 0.6 or 0.7. With 0.7, about 7 in 10 of the regions called bound were
+        truly bound in testing; fewer regions are called bound.
     verbose : bool, default True
-        Print progress messages.
+        Show progress messages (True) or work quietly (False).
 
     Returns
     -------
     CraftGRN
-        The object with ``tfbs`` (columns sample_id, tf, chrom, start, end, binding_score, binding_call, model,
-        input), also written to ``<project>/tfbs_predictions.tsv.gz``.
+        The same object with the predictions added as a table in ``obj.tfbs``, one row per sample, TF and region.
+        Columns: sample_id, tf, chrom, start, end, binding_score, binding_call, model (which model made the prediction)
+        and input (the data type used). The table is also saved in the project folder as ``tfbs_predictions.tsv.gz``.
 
     Examples
     --------

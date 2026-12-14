@@ -40,16 +40,25 @@
   .reg_env[[genome]]
 }
 
-#' List the shipped per-TF models and fallbacks
+#' List the ready-made models
 #'
-#' @param genome `"hg38"` or `"mm10"`.
-#' @param input Optional input filter: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`.
-#' @return A data frame with one row per TF and input. Columns: `tf`, `input`, `kind`, `tier` (training data
-#'   tier), `scoring` and `features`; `motif_A` and `motif_K`, the motif matrices scored on the ATAC or DNase part
-#'   and on the H3K27ac part (`"HOCOMOCO:<id>"`, `"JASPAR:<id>+<id>"` or `"de novo"`); `motif_flags`, set where the
-#'   training tables were scored with more than one matrix set; `cutoff_p50`, `cutoff_p60` and `cutoff_p70`, the
-#'   `binding_call` cutoffs for target precision 0.5, 0.6 and 0.7 (`NA`: no calibrated cutoff, `cutoff_note` says
-#'   why); `bytes`, the download size.
+#' Shows, for each transcription factor (TF) and data type, which ready-made CraftGRN model will be used and how
+#' it was built. Nothing is downloaded.
+#'
+#' @param genome `"hg38"` (human) or `"mm10"` (mouse).
+#' @param input Show only one data type: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. Leave empty to show
+#'   all.
+#' @return A table with one row per TF and data type. The main columns:
+#' * `tf`, `input`: the TF and the data type;
+#' * `kind`: `"per-TF model"` (a model trained for this TF) or a `"fallback"` (no model; a simple score from the
+#'   TF's DNA motif and the peak signal);
+#' * `tier`: how much training data the model had: `A` = 3 or more cell types, `B` = 2, `C` = 1, `F` = fallback;
+#' * `features`: what the model looks at (`f_atac` / `f_k27` = peak signal, `f_pwm` = known DNA motif, `f_dn` =
+#'   motif learned from the data);
+#' * `cutoff_p50`, `cutoff_p60`, `cutoff_p70`: the `binding_score` cutoffs that [predict_tfbs()] uses for
+#'   `target_precision` 0.5, 0.6 and 0.7. `NA` means no cutoff; `cutoff_note` says why;
+#' * also `scoring`, `motif_A` and `motif_K` (the motif used on ATAC / DNase and on H3K27ac), `motif_flags` (notes
+#'   on the motif) and `bytes` (download size).
 #' @examples
 #' head(list_models("hg38", "ATAC"))
 #' @export
@@ -149,18 +158,21 @@ list_models <- function(genome, input = NULL) {
   dst
 }
 
-#' Download shipped models into the cache
+#' Download ready-made models in advance
 #'
-#' Downloads the models of the selected TFs and checks each against its SHA-256. The first download for a genome
-#' fetches that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB) and keeps it in the cache. Set the
-#' environment variable `CRAFTGRN_MODEL_DIR` to use a local copy of the bundle instead.
+#' [predict_tfbs()] downloads the models it needs by itself, so you rarely need this function. Use it to download
+#' models before working offline. The first time, all models of a genome are downloaded at once (human about
+#' 352 MB, mouse about 92 MB) and kept on your computer, so later calls are fast. Each file is checked after
+#' download.
 #'
-#' The model files are licensed CC BY 4.0, separately from the package code.
+#' To use model files you downloaded yourself, set the environment variable `CRAFTGRN_MODEL_DIR` to their folder.
+#' The model files are shared under the CC BY 4.0 licence, separately from the package code.
 #'
 #' @inheritParams list_models
-#' @param tfs TF symbols (default: all).
-#' @param cache Cache folder (default: `CRAFTGRN_CACHE` or `tools::R_user_dir("craftgrn", "cache")`).
-#' @return The registry rows fetched (invisibly).
+#' @param tfs Which TFs to get, for example `c("CTCF", "FOXA1")`. Leave empty to get all.
+#' @param cache Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder
+#'   in the environment variable `CRAFTGRN_CACHE`).
+#' @return The rows of [list_models()] for the models downloaded (returned invisibly).
 #' @examples
 #' \dontrun{
 #' # downloads the hg38 model bundle (about 352 MB) once
@@ -182,8 +194,8 @@ download_models <- function(genome, tfs = NULL, input = NULL, cache = NULL) {
 }
 
 #' @rdname load_model
-#' @param x A `craftgrn_tfbs_model`.
-#' @param ... Unused.
+#' @param x A model.
+#' @param ... Not used.
 #' @export
 print.craftgrn_tfbs_model <- function(x, ...) {
   c <- x$card
@@ -195,15 +207,16 @@ print.craftgrn_tfbs_model <- function(x, ...) {
 
 .read_text <- function(path) readChar(path, file.size(path), useBytes = TRUE)
 
-#' Read or write a TFBS model
+#' Open or save a model
 #'
-#' A model is a folder with `model.json` (the model card), `start_model.txt` (LightGBM text model) and, where used,
-#' `prior_model.txt`, `prior_table.tsv.gz` and a motif file. `load_model()` stops if `genome` or `input` does not
-#' match the card.
+#' `save_model()` saves a model (for example one you trained with [train_tfbs_model()]) to a folder, so you can use
+#' it again later. `load_model()` opens a saved model. Give the opened model to [predict_tfbs()] with
+#' `models = list(TF = model)`.
 #'
-#' @param path Model folder.
-#' @param genome,input Optional expected genome and input.
-#' @return `load_model()`: a `craftgrn_tfbs_model`. `save_model()`: the folder path (invisibly).
+#' @param path The model's folder.
+#' @param genome,input Optional checks: the genome (`"hg38"` or `"mm10"`) and data type (for example `"ATAC"`) you
+#'   expect. `load_model()` stops with an error if the model was made for something else.
+#' @return `load_model()`: the model. `save_model()`: the folder it was saved to (returned invisibly).
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"), genome = "hg38", input = "ATAC")
@@ -232,7 +245,7 @@ load_model <- function(path, genome = NULL, input = NULL) {
 }
 
 #' @rdname load_model
-#' @param model A `craftgrn_tfbs_model`.
+#' @param model The model to save, for example from [train_tfbs_model()].
 #' @export
 save_model <- function(model, path) {
   dir.create(path, recursive = TRUE, showWarnings = FALSE)

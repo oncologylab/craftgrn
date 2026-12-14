@@ -1,6 +1,8 @@
 # craftgrn (Python)
 
-CraftGRN Module 1 (CraftTFBS): per-TF binding-site prediction from ATAC / DNase / H3K27ac peaks and DNA sequence.
+CraftGRN Module 1 (CraftTFBS) predicts where transcription factors (TFs) bind,
+from ATAC-seq, DNase-seq or H3K27ac peaks and the DNA sequence.
+Each TF has its own ready-made model.
 The R package `craftgrn` has the same functions, object and outputs.
 
 ## Install
@@ -27,17 +29,26 @@ Command line:
     craftgrn init --metadata metadata.tsv --output my_project
     craftgrn tfbs predict --project my_project --tfs CTCF,FOXA1
 
-Shipped models are downloaded on first use into a cache (`CRAFTGRN_CACHE`), checked against their SHA-256,
-and can be read from a local copy instead (`CRAFTGRN_MODEL_DIR`). With your own TF ChIP
-(`role = training_label`), `train_tfbs_model()` trains a local per-TF model and
-`combine_with_pretrained()` blends it with the shipped one.
+The ready-made models are downloaded the first time you use them,
+checked and kept in a cache folder (`CRAFTGRN_CACHE` sets another folder;
+`CRAFTGRN_MODEL_DIR` reads a copy you downloaded yourself).
+With your own TF ChIP peaks (`role = training_label`), `train_tfbs_model()`
+trains your own model for a TF and `combine_with_pretrained()` mixes it with the
+ready-made one.
 
-`binding_score` ranks regions within a sample; `binding_call` (bound / unbound) uses the model's calibrated
-cutoff for `target_precision` (0.5, 0.6 default, 0.7) and is empty where a model has no calibrated cutoff.
+`binding_score`: higher means more likely bound;
+use it to rank the regions of a sample.
+`binding_call`: bound or unbound, from a cutoff on the score; `target_precision`
+sets how strict it is (0.5, 0.6 default, 0.7).
+It is empty when a model has no tested cutoff, for example a model you trained
+yourself.
 
-Tutorial (runs offline on the bundled example): [docs/tutorial.md](https://github.com/oncologylab/craftgrn/blob/main/python/docs/tutorial.md).
-Model download source: [doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877).
+Tutorial (runs offline on the bundled example):
+[docs/tutorial.md](https://github.com/oncologylab/craftgrn/blob/main/python/docs/tutorial.md).
+Model download source:
+[doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877).
 
 Citation: Manuscript in preparation.
 
-License: package code GPL-3.0-or-later; models: CC BY 4.0 (downloaded model files, separate from the code).
+License: package code GPL-3.0-or-later; models: CC BY 4.0 (downloaded model
+files, separate from the code).

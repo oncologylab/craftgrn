@@ -2,18 +2,18 @@
 % Please edit documentation in R/object.R
 \name{load_craftgrn_object}
 \alias{load_craftgrn_object}
-\title{Re-open a CraftGRN project}
+\title{Re-open a saved CraftGRN project}
 \usage{
 load_craftgrn_object(project)
 }
 \arguments{
-\item{project}{Project folder written by [create_craftgrn_object()].}
+\item{project}{The project folder, the same one you gave to \code{\link[=create_craftgrn_object]{create_craftgrn_object()}}.}
 }
 \value{
-A `craftgrn` object, with `tfbs` when predictions exist.
+The CraftGRN object, including any predictions saved in the project (in \verb{$tfbs}).
 }
 \description{
-Re-open a CraftGRN project
+Loads a project made earlier, so you can continue where you stopped.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

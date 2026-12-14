@@ -93,31 +93,43 @@
   NULL
 }
 
-#' Predict TF binding sites
+#' Predict where transcription factors bind in your samples
 #'
-#' Scores every region of every input sample (ATAC, DNase or H3K27ac peaks with role `input`) for the requested
-#' TFs. It uses the shipped per-TF models, a fallback where a TF has no model, or your own models.
+#' For each sample, takes the open regions of DNA (the peaks in your ATAC-seq, DNase-seq or H3K27ac files) and
+#' scores how likely each transcription factor (TF) is to bind there. By default it uses the ready-made CraftGRN
+#' models, one per TF. For a TF without a model it uses a simpler score from the TF's DNA motif. You can also give
+#' your own models.
 #'
-#' A sample's regions are the union of its peak files; ATAC and H3K27ac unions are merged. `binding_score` ranks
-#' regions within a sample; it is not a probability. `binding_call` is `"bound"` where `binding_score` reaches the
-#' model's cutoff for `target_precision`. The cutoff is the lowest score that reached this precision on held-out
-#' (leave-one-cell-type-out) scores of the model's training data. Precision on your data depends on the share of
-#' bound regions in your peaks. `binding_call` is `NA` where the model has no calibrated cutoff (see
-#' [list_models()]).
+#' Each region gets two values:
+#' * `binding_score`: higher means more likely bound. Use it to rank the regions of one sample. It is not a
+#'   probability.
+#' * `binding_call`: `"bound"` or `"unbound"`, from a cutoff on `binding_score`. The cutoff is set so that about
+#'   `target_precision` of the regions called bound were truly bound when the model was tested on cell types it
+#'   had not seen. The real share on your data can differ. `binding_call` is empty (`NA`) when a model has no such
+#'   cutoff; [list_models()] says which models have one.
 #'
-#' @param obj A `craftgrn` object from [create_craftgrn_object()].
-#' @param tfs TF symbols. Default: every TF with a model or fallback for the sample's input, plus the TFs in
-#'   `models`. Give `tfs` with `models` to score only your models.
-#' @param samples Sample IDs (default: all input samples).
-#' @param models Your models, as a list named by TF (from [load_model()], [train_tfbs_model()] or
-#'   [combine_with_pretrained()]). Used instead of the shipped models.
-#' @param fasta Genome FASTA path (default: the object's `reference` row).
-#' @param cache,model_dir Model cache folder and optional local copy of the model bundle (see [download_models()]).
-#' @param threads Threads for motif scanning (OpenMP, when available) and LightGBM. Results do not depend on it.
-#' @param target_precision Target precision of `binding_call`: 0.5, 0.6 (default) or 0.7.
-#' @param verbose Print progress messages.
-#' @return The object with `obj$tfbs` (columns `sample_id`, `tf`, `chrom`, `start`, `end`, `binding_score`,
-#'   `binding_call`, `model`, `input`), also written to `<project>/tfbs_predictions.tsv.gz`.
+#' If a sample has more than one peak file, their regions are combined.
+#'
+#' @param obj Your CraftGRN object, made by [create_craftgrn_object()].
+#' @param tfs Which TFs to predict, for example `c("CTCF", "FOXA1")`. Leave empty to predict every TF that has a
+#'   model for your data type (this can take a while).
+#' @param samples Which samples to predict, by `sample_id`, for example `"A"`. Leave empty to use all samples.
+#' @param models Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a
+#'   list with one model per TF, named by the TF, for example `list(CTCF = my_model)`. Make models with
+#'   [train_tfbs_model()], or read saved ones with [load_model()].
+#' @param fasta Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA
+#'   listed in your metadata table.
+#' @param cache Folder where downloaded models are kept. Leave empty to use the standard place on your computer.
+#' @param model_dir Folder with a copy of the model files that you downloaded yourself. Leave empty to download
+#'   them automatically.
+#' @param threads Number of CPU cores to use, for example `4`. More cores is faster; the results are the same.
+#' @param target_precision How strict `binding_call` is: `0.5`, `0.6` (default) or `0.7`. With `0.7`, about 7 in 10
+#'   of the regions called bound were truly bound in testing; fewer regions are called bound.
+#' @param verbose Show progress messages (`TRUE`, default) or work quietly (`FALSE`).
+#' @return The same object with the predictions added as a table in `obj$tfbs`, one row per sample, TF and region.
+#'   Columns: `sample_id`, `tf`, `chrom`, `start`, `end`, `binding_score`, `binding_call`, `model` (which model
+#'   made the prediction) and `input` (the data type used). The table is also saved in the project folder as
+#'   `tfbs_predictions.tsv.gz`.
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())

@@ -2,7 +2,7 @@
 % Please edit documentation in R/train.R
 \name{evaluate_tfbs}
 \alias{evaluate_tfbs}
-\title{Evaluate TFBS models on held-out ChIP}
+\title{Test how well models find the real binding sites}
 \usage{
 evaluate_tfbs(
   obj,
@@ -16,32 +16,43 @@ evaluate_tfbs(
 )
 }
 \arguments{
-\item{obj}{A `craftgrn` object from [create_craftgrn_object()].}
+\item{obj}{Your CraftGRN object, made by \code{\link[=create_craftgrn_object]{create_craftgrn_object()}}.}
 
-\item{tfs}{TF symbols. Default: every TF with a model or fallback for the sample's input, plus the TFs in
-`models`. Give `tfs` with `models` to score only your models.}
+\item{tfs}{Which TFs to predict, for example \code{c("CTCF", "FOXA1")}. Leave empty to predict every TF that has a
+model for your data type (this can take a while).}
 
-\item{models}{Your models, as a list named by TF (from [load_model()], [train_tfbs_model()] or
-[combine_with_pretrained()]). Used instead of the shipped models.}
+\item{models}{Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a
+list with one model per TF, named by the TF, for example \code{list(CTCF = my_model)}. Make models with
+\code{\link[=train_tfbs_model]{train_tfbs_model()}}, or read saved ones with \code{\link[=load_model]{load_model()}}.}
 
-\item{cache, model_dir}{Model cache folder and optional local copy of the model bundle (see [download_models()]).}
+\item{cache}{Folder where downloaded models are kept. Leave empty to use the standard place on your computer.}
 
-\item{random_tf}{Add the random-TF control.}
+\item{model_dir}{Folder with a copy of the model files that you downloaded yourself. Leave empty to download
+them automatically.}
 
-\item{fasta}{Genome FASTA path (default: the object's `reference` row).}
+\item{random_tf}{Add the random-TF check (\code{TRUE}, default). It needs peaks of a second TF in the same sample.}
 
-\item{chip_top}{Strongest ChIP peaks used per sample.}
+\item{fasta}{Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA
+listed in your metadata table.}
+
+\item{chip_top}{How many of the strongest ChIP peaks of each sample count as bound (default 50000).}
 }
 \value{
-A data frame with one row per sample and TF: `tf_specific_auroc`, `tf_specific_auprc`, `matched_pairs`,
-  `auroc_all_regions`, `auprc_all_regions`, `n_bound`, `n_regions` and, with `random_tf`, the control columns
-  `random_tf`, `random_tf_specific_auroc` and `random_tf_specific_auprc` (needs a second evaluation TF in the
-  sample).
+A table with one row per sample and TF. \code{tf_specific_auroc} and \code{tf_specific_auprc} are the main
+results; \code{auroc_all_regions} and \code{auprc_all_regions} use all regions; \code{matched_pairs}, \code{n_bound} and
+\code{n_regions} give the numbers of regions used. With the random-TF check: \code{random_tf} (the other TF),
+\code{random_tf_specific_auroc} and \code{random_tf_specific_auprc}.
 }
 \description{
-Scores the object's TF ChIP / CUT&Tag / CUT&RUN rows with role `evaluation`. Reports TF-specific AUROC and
-AUPRC (bound vs unbound regions of equal openness; AUROC 0.5 = no better than openness), AUROC and AUPRC over all
-regions, and a random-TF control: the same model scored on another evaluation TF's labels in the same sample.
+Compares the predictions with ChIP-seq, CUT&Tag or CUT&RUN peaks that you marked with \code{role = evaluation} in the
+metadata table. Regions with a ChIP peak count as truly bound.
+}
+\details{
+The main results are the TF-specific AUROC and AUPRC. They compare bound and unbound regions that are equally
+open, so they show whether a model knows where this TF binds, beyond finding open DNA. 0.5 means no better than
+openness alone; higher is better. The same values over all regions are given too, but these are high for any
+model that finds open DNA. As a check, the same predictions are also scored against another TF's peaks (the
+"random TF" control): a good model scores lower there.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

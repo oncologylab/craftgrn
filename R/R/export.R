@@ -1,14 +1,15 @@
-#' Write TFBS predictions as BED or narrowPeak files
+#' Save predictions as genome browser files
 #'
-#' Writes one file per sample and TF, named `<sample>.<tf>.<bed|narrowPeak>`, plus `tfbs_export.json`. The name
-#' column is `binding_call` (`.` without a cutoff), the score is the percentile within the file x 1000, and the
-#' narrowPeak `signalValue` is `binding_score`.
+#' Writes the predictions made by [predict_tfbs()] as BED or narrowPeak files, which genome browsers such as IGV
+#' and the UCSC browser can open. You get one file per sample and TF, named `<sample>.<tf>.narrowPeak` (or `.bed`).
+#' In each file, the name column holds the binding call (`bound`, `unbound`, or `.` when there is no call), and the
+#' score column ranks the regions from 0 to 1000. A narrowPeak file also holds the `binding_score`.
 #'
-#' @param obj A `craftgrn` object with predictions from [predict_tfbs()].
-#' @param path Output folder.
-#' @param format `"narrowPeak"` or `"bed"`.
-#' @param bound_only Write only regions called bound.
-#' @return The paths of the written files (invisibly).
+#' @param obj Your CraftGRN object, after [predict_tfbs()].
+#' @param path Folder to write the files to. It is created if needed.
+#' @param format File type: `"narrowPeak"` (default) or `"bed"`.
+#' @param bound_only `FALSE` (default) writes every region. `TRUE` writes only regions called bound.
+#' @return The paths of the files written (returned invisibly).
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())

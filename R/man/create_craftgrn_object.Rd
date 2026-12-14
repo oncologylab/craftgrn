@@ -2,30 +2,38 @@
 % Please edit documentation in R/object.R
 \name{create_craftgrn_object}
 \alias{create_craftgrn_object}
-\title{Create a CraftGRN object from a metadata table}
+\title{Start a CraftGRN project from a metadata table}
 \usage{
 create_craftgrn_object(metadata, output_dir, base_dir = NULL)
 }
 \arguments{
-\item{metadata}{Metadata table: a TSV / CSV path or a data frame. Relative paths in a file refer to its folder.}
+\item{metadata}{Your file table: the path of a TSV or CSV file, or a data frame already in R. File paths in the
+table may be relative to the table's own folder.}
 
-\item{output_dir}{Project folder to create.}
+\item{output_dir}{Folder for the project's results, for example \code{"my_project"}. It is created if needed.}
 
-\item{base_dir}{Folder that relative paths in a data-frame `metadata` refer to (default: the working directory).}
+\item{base_dir}{Only used when \code{metadata} is a data frame: the folder that relative file paths start from.
+Leave empty to use the current working folder.}
 }
 \value{
-A `craftgrn` object.
+A CraftGRN object. Print it or call \code{summary()} to see what it holds and which steps can run.
 }
 \description{
-Every module starts from one metadata table with one row per file. Its columns are `sample_id`, `condition`,
-`cell_type`, `replicate`, `genome`, `assay`, `tf`, `file_type`, `path` and `role`. The object holds the checked
-table and a project folder for results.
+CraftGRN starts every analysis from one table that lists your files, one row per file. This function checks
+the table, finds the files and makes a project folder where results are saved. It returns a CraftGRN object
+that you pass to the other functions.
 }
 \details{
-Module 1 uses three kinds of files:
-* input peaks: ATAC, DNase or H3K27ac, role `input` (signal in `narrowPeak` column 7 or `bed` column 5);
-* TF ChIP, CUT&Tag or CUT&RUN peaks, role `training_label` (training) or `evaluation`;
-* an optional genome FASTA (assay `reference`, file_type `fasta`), needed for motif scores.
+The table needs these columns: \code{sample_id}, \code{condition}, \code{cell_type}, \code{replicate}, \code{genome} (\code{hg38} or \code{mm10}),
+\code{assay}, \code{tf}, \code{file_type}, \code{path} and \code{role}. Module 1 uses three kinds of files:
+\itemize{
+\item open-chromatin peaks of your samples (ATAC-seq, DNase-seq or H3K27ac), with \code{role = input}. The signal is read
+from column 7 of a \code{narrowPeak} file or column 5 of a \code{bed} file;
+\item peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), only if you want to train or test
+models: \code{role = training_label} to train, \code{role = evaluation} to test;
+\item optionally the genome sequence as a FASTA file (\code{assay = reference}, \code{file_type = fasta}). It is needed to
+score the DNA motif of each TF.
+}
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

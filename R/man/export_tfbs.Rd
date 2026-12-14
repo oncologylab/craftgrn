@@ -2,26 +2,27 @@
 % Please edit documentation in R/export.R
 \name{export_tfbs}
 \alias{export_tfbs}
-\title{Write TFBS predictions as BED or narrowPeak files}
+\title{Save predictions as genome browser files}
 \usage{
 export_tfbs(obj, path, format = c("narrowPeak", "bed"), bound_only = FALSE)
 }
 \arguments{
-\item{obj}{A `craftgrn` object with predictions from [predict_tfbs()].}
+\item{obj}{Your CraftGRN object, after \code{\link[=predict_tfbs]{predict_tfbs()}}.}
 
-\item{path}{Output folder.}
+\item{path}{Folder to write the files to. It is created if needed.}
 
-\item{format}{`"narrowPeak"` or `"bed"`.}
+\item{format}{File type: \code{"narrowPeak"} (default) or \code{"bed"}.}
 
-\item{bound_only}{Write only regions called bound.}
+\item{bound_only}{\code{FALSE} (default) writes every region. \code{TRUE} writes only regions called bound.}
 }
 \value{
-The paths of the written files (invisibly).
+The paths of the files written (returned invisibly).
 }
 \description{
-Writes one file per sample and TF, named `<sample>.<tf>.<bed|narrowPeak>`, plus `tfbs_export.json`. The name
-column is `binding_call` (`.` without a cutoff), the score is the percentile within the file x 1000, and the
-narrowPeak `signalValue` is `binding_score`.
+Writes the predictions made by \code{\link[=predict_tfbs]{predict_tfbs()}} as BED or narrowPeak files, which genome browsers such as IGV
+and the UCSC browser can open. You get one file per sample and TF, named \verb{<sample>.<tf>.narrowPeak} (or \code{.bed}).
+In each file, the name column holds the binding call (\code{bound}, \code{unbound}, or \code{.} when there is no call), and the
+score column ranks the regions from 0 to 1000. A narrowPeak file also holds the \code{binding_score}.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")

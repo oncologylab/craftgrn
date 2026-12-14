@@ -19,23 +19,23 @@ LABEL_ASSAYS = ("TF_ChIP", "CUT&Tag", "CUT&RUN")
 
 @dataclass
 class CraftGRN:
-    """A CraftGRN project: the checked metadata table, the project folder and the Module 1 predictions.
+    """A CraftGRN project: your file table, the project folder and the predictions.
 
-    R returns the same content as a list of class ``craftgrn``.
+    Make one with :func:`create_craftgrn_object`. In R the same object is a list of class ``craftgrn``.
 
     Attributes
     ----------
     metadata : pandas.DataFrame
-        One row per file (sample_id, condition, cell_type, replicate, genome, assay, tf, file_type, path, role). The
-        genome FASTA row moves to ``fasta``.
+        Your file table, one row per file (sample_id, condition, cell_type, replicate, genome, assay, tf, file_type,
+        path, role). The genome FASTA row is kept in ``fasta`` instead.
     project : pathlib.Path
-        Project folder (metadata.tsv, craftgrn.json, tfbs_predictions.tsv.gz).
+        The project folder, where the table and the predictions are saved.
     genome : str
-        ``"hg38"`` or ``"mm10"``.
+        ``"hg38"`` (human) or ``"mm10"`` (mouse).
     fasta : str or None
-        Genome FASTA path (metadata row with assay ``reference``), needed for motif scores.
+        Path of the genome sequence (FASTA file), needed to score DNA motifs; None if not given.
     tfbs : pandas.DataFrame or None
-        Predictions from :func:`predict_tfbs`.
+        The predictions, after :func:`predict_tfbs`; None before.
 
     Examples
     --------
@@ -74,31 +74,37 @@ def create_craftgrn_object(
     output_dir: str | os.PathLike[str],
     base_dir: str | os.PathLike[str] | None = None,
 ) -> CraftGRN:
-    """Create a CraftGRN object from a metadata table.
+    """Start a CraftGRN project from a metadata table.
 
-    Every module starts from one metadata table with one row per file. Its columns are sample_id, condition,
-    cell_type, replicate, genome, assay, tf, file_type, path and role (schema: ``shared/metadata_schema.json``). The
-    object holds the checked table and a project folder for results.
+    CraftGRN starts every analysis from one table that lists your files, one row per file. This function checks the
+    table, finds the files and makes a project folder where results are saved. It returns a CraftGRN object that you
+    pass to the other functions.
 
-    Module 1 uses three kinds of files:
+    The table needs these columns: sample_id, condition, cell_type, replicate, genome (``hg38`` or ``mm10``), assay,
+    tf, file_type, path and role. Module 1 uses three kinds of files:
 
-    * input peaks: ATAC, DNase or H3K27ac, role ``input`` (signal in narrowPeak column 7 or bed column 5);
-    * TF ChIP, CUT&Tag or CUT&RUN peaks, role ``training_label`` (training) or ``evaluation``;
-    * an optional genome FASTA (assay ``reference``, file_type ``fasta``), needed for motif scores.
+    * open-chromatin peaks of your samples (ATAC-seq, DNase-seq or H3K27ac), with role ``input``. The signal is read
+      from column 7 of a narrowPeak file or column 5 of a bed file;
+    * peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), only if you want to train or test models:
+      role ``training_label`` to train, role ``evaluation`` to test;
+    * optionally the genome sequence as a FASTA file (assay ``reference``, file_type ``fasta``). It is needed to score
+      the DNA motif of each TF.
 
     Parameters
     ----------
     metadata : str, os.PathLike or pandas.DataFrame
-        Metadata table: a TSV / CSV path or a data frame. Relative paths in a file refer to its folder.
+        Your file table: the path of a TSV or CSV file, or a data frame. File paths in the table may be relative to the
+        table's own folder.
     output_dir : str or os.PathLike
-        Project folder to create.
+        Folder for the project's results, for example ``"my_project"``. It is created if needed.
     base_dir : str, os.PathLike or None, default None
-        Folder that relative paths in a data-frame ``metadata`` refer to (None: the working directory).
+        Only used when ``metadata`` is a data frame: the folder that relative file paths start from. None uses the
+        current working folder.
 
     Returns
     -------
     CraftGRN
-        The object (also written to ``output_dir``).
+        The CraftGRN object. Call :func:`summarize_object` to see what it holds and which steps can run.
 
     Examples
     --------
@@ -126,17 +132,19 @@ def create_craftgrn_object(
 
 
 def load_craftgrn_object(project: str | os.PathLike[str]) -> CraftGRN:
-    """Re-open a CraftGRN project.
+    """Re-open a saved CraftGRN project.
+
+    Loads a project made earlier, so you can continue where you stopped.
 
     Parameters
     ----------
     project : str or os.PathLike
-        Project folder written by :func:`create_craftgrn_object`.
+        The project folder, the same one you gave to :func:`create_craftgrn_object`.
 
     Returns
     -------
     CraftGRN
-        The object, with ``tfbs`` when predictions exist.
+        The CraftGRN object, including any predictions saved in the project (in ``tfbs``).
 
     Examples
     --------
@@ -160,22 +168,22 @@ def load_craftgrn_object(project: str | os.PathLike[str]) -> CraftGRN:
 
 
 def summarize_object(obj: CraftGRN, print_out: bool = True) -> str:
-    """Summarise a CraftGRN object.
+    """Show what a CraftGRN object holds.
 
-    Lists the samples, Module 1 inputs, ChIP files and FASTA, and which steps can run. R gives the same lines with
-    ``summary(obj)``.
+    Lists the samples, the peak files, the TF ChIP files and the genome FASTA, and says which steps can run. In R,
+    ``summary(obj)`` gives the same lines.
 
     Parameters
     ----------
     obj : CraftGRN
-        A CraftGRN object.
+        A CraftGRN object, made by :func:`create_craftgrn_object`.
     print_out : bool, default True
-        Print the summary.
+        Print the summary (True) or only return it (False).
 
     Returns
     -------
     str
-        The summary lines.
+        The summary as text lines.
 
     Examples
     --------

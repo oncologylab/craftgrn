@@ -29,6 +29,7 @@ Suggests:
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 URL: https://oncologylab.github.io/craftgrn/, https://github.com/oncologylab/craftgrn
 BugReports: https://github.com/oncologylab/craftgrn/issues

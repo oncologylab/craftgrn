@@ -1,3 +1,22 @@
+# craftgrn 0.2.3
+
+* New model release (Zenodo version 0.2.3, new bundles `craftgrn-models-0.2.3-<genome>.tar`). The registry is rebuilt from the current per-TF model
+  choices: each TF and input ships the model with the highest median TF-specific
+  AUPRC on held-out cell lines, after the 2026-12-12 training-data audit. 2,923
+  model archives are unchanged from 0.2.0, 194 were retrained and 79 are new.
+* hg38 ZNF202 and ZNF783 (ATAC) gain a model. Seven models are retired and served by
+  the untrained fallback instead (hg38 FOXL2 H3K27ac, HOXA1 / PAX2 / PRDM16 ATAC;
+  mm10 HOXC9 / Pbx3 / SNAI1 ATAC). hg38 ASCL1, CEBPA, RELA and TCF7L2 now serve
+  H3K27ac input with their ATAC model, as chosen by the cross-input test.
+* Binding cutoffs: lines whose model is unchanged keep their 0.2.2 cutoffs exactly.
+  257 changed or new model lines (hg38 235, mm10 22) have no cutoff yet
+  (`binding_call` NA, `cutoff_note` "not yet calibrated (model changed after the
+  2026-12-10 calibration)"); use `binding_score` for them. Calibration follows in a
+  later release.
+* H3K27ac model parts trained with a JASPAR matrix while HOCOMOCO has one: hg38 647,
+  mm10 252 lines (were 653 / 254); they are served with the JASPAR matrix they were
+  trained with.
+
 # craftgrn 0.2.2
 
 * `train_tfbs_model()`: the default tuning grid of `training_config()` is now the

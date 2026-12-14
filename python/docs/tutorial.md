@@ -70,7 +70,7 @@ with the package and does not download anything.
 ```
 
 `cg.predict_tfbs(obj, tfs=["CTCF", "FOXA1"])` scores the requested TFs with these models. The first call downloads
-the hg38 archive (about 354 MB) from Zenodo ([doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872)), checks its SHA-256 and caches it
+the hg38 archive (about 352 MB) from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)), checks its SHA-256 and caches it
 (`CRAFTGRN_CACHE` overrides the cache folder; `CRAFTGRN_MODEL_DIR` reads a local copy). To keep this tutorial offline,
 the next steps use a local model.
 

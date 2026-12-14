@@ -111,8 +111,8 @@ Tutorials: the R vignette (`vignette("craftgrn", package = "craftgrn")`) and the
 
 ## Pre-trained models
 
-The shipped models are downloaded from Zenodo: [doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872).
-There is one archive per genome (hg38 about 354 MB, mm10 about 91 MB).
+The shipped models are downloaded from Zenodo: [doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877).
+There is one archive per genome (hg38 about 352 MB, mm10 about 92 MB).
 
 - An archive is downloaded the first time one of its models is used, checked against its SHA-256 and kept in a cache.
 - The cache is `tools::R_user_dir("craftgrn", "cache")` in R and the user cache folder in Python. Set

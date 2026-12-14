@@ -399,7 +399,7 @@ def registry_counts() -> dict:
     res = {}
     for g in cg_genome.GENOMES:
         r = pd.read_csv(ROOT / "shared" / "models" / f"registry_{g}.tsv", sep="\t", dtype=str, keep_default_na=False)
-        cut = {t: int((r[c] != "").sum()) for t, c in cg_registry.CUTOFF_COLUMNS.items()}
+        cut = {t: int((~r[c].isin(["", "NA"])).sum()) for t, c in cg_registry.CUTOFF_COLUMNS.items()}
         motif = Counter()
         for col in ("motif_A", "motif_K"):
             for v in r.loc[r.kind == "model", col]:
@@ -638,7 +638,7 @@ def model_table(r: dict, reg: dict, bparams: dict | None) -> pd.DataFrame:
         (
             "Licence",
             "Model files / code",
-            "models CC BY 4.0 (doi:10.5281/zenodo.25076872); code GPL (>= 3)",
+            "models CC BY 4.0 (doi:10.5281/zenodo.25209877); code GPL (>= 3)",
             "",
             "dev/MODEL_CARD.md",
         ),

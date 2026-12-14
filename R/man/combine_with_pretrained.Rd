@@ -21,7 +21,7 @@ A `craftgrn_tfbs_model` with `scoring = "combine"`.
 }
 \examples{
 \dontrun{
-# needs the shipped hg38 CTCF ATAC model (downloads the hg38 model bundle, about 354 MB)
+# needs the shipped hg38 CTCF ATAC model (downloads the hg38 model bundle, about 352 MB)
 ex <- system.file("shared", "example", package = "craftgrn")
 md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
 md$role[md$assay == "TF_ChIP"] <- "training_label"

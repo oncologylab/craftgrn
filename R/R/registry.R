@@ -1,9 +1,9 @@
 # Shipped model registry, model download / cache, model bundles (model.json card + LightGBM text models).
 
 # Models ship as one uncompressed tar per genome holding the per-model .tar.gz archives (shared/models/bundles.tsv).
-# .model_url is the Zenodo record (doi:10.5281/zenodo.25076872); CRAFTGRN_MODEL_URL replaces it ("{file}" is
+# .model_url is the Zenodo record (doi:10.5281/zenodo.25209877); CRAFTGRN_MODEL_URL replaces it ("{file}" is
 # filled with the bundle name, otherwise "/<bundle name>" is appended); CRAFTGRN_MODEL_DIR points at a local bundle.
-.model_url <- "https://zenodo.org/records/25076872/files/{file}?download=1"
+.model_url <- "https://zenodo.org/records/25209877/files/{file}?download=1"
 .input_keys <- c("ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac")
 .kinds <- c(model = "per-TF model", fallback_motif_x_signal = "fallback: untrained motif x signal",
             fallback_motif = "fallback: motif alone (no model)")
@@ -151,7 +151,7 @@ list_models <- function(genome, input = NULL) {
 #' Download shipped models into the cache
 #'
 #' Downloads and verifies (SHA-256) the model archives of the selected TFs. The first model of a genome downloads
-#' that genome's model bundle once (hg38 about 354 MB, mm10 about 91 MB); it is checked by SHA-256, kept in the
+#' that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB); it is checked by SHA-256, kept in the
 #' cache, and every model is unpacked from it and checked against its own SHA-256. Set the environment variable
 #' `CRAFTGRN_MODEL_DIR` to use a local copy of the model bundle instead.
 #'
@@ -163,7 +163,7 @@ list_models <- function(genome, input = NULL) {
 #' @return The registry rows fetched (invisibly).
 #' @examples
 #' \dontrun{
-#' # downloads the hg38 model bundle (about 354 MB) once into the cache
+#' # downloads the hg38 model bundle (about 352 MB) once into the cache
 #' download_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
 #' }
 #' @export

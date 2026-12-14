@@ -1,6 +1,6 @@
 # CraftGRN defaults (generated)
 
-Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.2 and Python craftgrn 0.2.2. Do not edit by hand. R-Python mismatches / undocumented arguments: 0.
+Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.3 and Python craftgrn 0.2.3. Do not edit by hand. R-Python mismatches / undocumented arguments: 0.
 
 ## Public functions
 
@@ -126,21 +126,21 @@ Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.2 and Python cr
 | Tiers | Performance tier | median TF-specific AUPRC of the shipped model on held-out cell lines: tier 1 >= 0.65 and better than random TF (exact Wilcoxon p < 0.05, >= 6 paired cell lines), tier 2 0.55-0.65 (or >= 0.65 without the test), tier 3 < 0.55; needs >= 3 held-out cell lines, else chromosome-split value (starred) |  | benchmark rule (Step 2b addenda 17-19) |
 | Tiers | MIN_BOUND | 50 bound regions per held-out unit for a performance value; 71 flagged tier-3 TFs ship without a performance tier |  | dev/MODEL_CARD.md; dev/fx_tier3_no_performance_tier.csv |
 | Motifs | Motif collection | HOCOMOCO v13 primary matrix where a TF has HOCOMOCO and JASPAR; JASPAR 2024 otherwise; de novo matrix (learned from training ChIP) for TFs without a database motif; some H3K27ac models keep the JASPAR matrix they were trained with |  | shared/motifs; dev/k_jaspar_trained_lines.tsv |
-| Licence | Model files / code | models CC BY 4.0 (doi:10.5281/zenodo.25076872); code GPL (>= 3) |  | dev/MODEL_CARD.md |
-| Registry | hg38 lines | 2,930; kind: model 2,375; fallback_motif_x_signal 555 |  | shared/models/registry_hg38.tsv |
-| Registry | hg38 training data tier | C 1,128; A 738; F 555; B 509 |  | shared/models/registry_hg38.tsv |
-| Registry | hg38 scoring (models) | model 1,845; prior 494; blend 36 |  | shared/models/registry_hg38.tsv |
-| Registry | hg38 input | ATAC 1,469; H3K27ac 917; ATAC+H3K27ac 393; DNase 151 |  | shared/models/registry_hg38.tsv |
-| Registry | hg38 motif collection (models) | motif_A HOCOMOCO 1,328; motif_A de novo 288; motif_A JASPAR 48; motif_K JASPAR 689; motif_K de novo 116; motif_K HOCOMOCO 104 |  | shared/models/registry_hg38.tsv |
-| Registry | hg38 lines with a binding_call cutoff | target 0.5: 2,930; target 0.6: 2,930; target 0.7: 2,930 |  | shared/models/registry_hg38.tsv |
-| Registry | mm10 lines | 2,066; kind: model 826; fallback_motif_x_signal 778; fallback_motif 462 |  | shared/models/registry_mm10.tsv |
-| Registry | mm10 training data tier | F 1,240; C 446; A 228; B 152 |  | shared/models/registry_mm10.tsv |
-| Registry | mm10 scoring (models) | model 666; prior 146; blend 14 |  | shared/models/registry_mm10.tsv |
+| Licence | Model files / code | models CC BY 4.0 (doi:10.5281/zenodo.25209877); code GPL (>= 3) |  | dev/MODEL_CARD.md |
+| Registry | hg38 lines | 2,932; kind: model 2,373; fallback_motif_x_signal 559 |  | shared/models/registry_hg38.tsv |
+| Registry | hg38 training data tier | C 1,128; A 737; F 559; B 508 |  | shared/models/registry_hg38.tsv |
+| Registry | hg38 scoring (models) | model 1,840; prior 492; blend 41 |  | shared/models/registry_hg38.tsv |
+| Registry | hg38 input | ATAC 1,471; H3K27ac 917; ATAC+H3K27ac 393; DNase 151 |  | shared/models/registry_hg38.tsv |
+| Registry | hg38 motif collection (models) | motif_A HOCOMOCO 1,317; motif_A de novo 290; motif_A JASPAR 48; motif_K JASPAR 684; motif_K de novo 114; motif_K HOCOMOCO 103 |  | shared/models/registry_hg38.tsv |
+| Registry | hg38 lines with a binding_call cutoff | target 0.5: 1,325; target 0.6: 1,154; target 0.7: 991 |  | shared/models/registry_hg38.tsv |
+| Registry | mm10 lines | 2,066; kind: model 823; fallback_motif_x_signal 778; fallback_motif 465 |  | shared/models/registry_mm10.tsv |
+| Registry | mm10 training data tier | F 1,243; C 447; A 228; B 148 |  | shared/models/registry_mm10.tsv |
+| Registry | mm10 scoring (models) | model 660; prior 149; blend 14 |  | shared/models/registry_mm10.tsv |
 | Registry | mm10 input | ATAC 989; H3K27ac 937; ATAC+H3K27ac 138; DNase 2 |  | shared/models/registry_mm10.tsv |
-| Registry | mm10 motif collection (models) | motif_A HOCOMOCO 573; motif_A de novo 41; motif_A JASPAR 32; motif_K JASPAR 268; motif_K HOCOMOCO 29; motif_K de novo 1 |  | shared/models/registry_mm10.tsv |
-| Registry | mm10 lines with a binding_call cutoff | target 0.5: 2,066; target 0.6: 2,066; target 0.7: 2,066 |  | shared/models/registry_mm10.tsv |
-| Shipped models | hg38 chosen LightGBM settings (2,905 model files) | num_leaves 7, learning_rate 0.05, trees 100: 2,252; num_leaves 7, learning_rate 0.05, trees 300: 258; num_leaves 31, learning_rate 0.05, trees 100: 227; num_leaves 31, learning_rate 0.05, trees 300: 168 | min_data_in_leaf / objective: [('50', 'regression')] | model bundle start_model.txt / prior_model.txt |
-| Shipped models | mm10 chosen LightGBM settings (986 model files) | num_leaves 7, learning_rate 0.05, trees 100: 753; num_leaves 7, learning_rate 0.05, trees 300: 96; num_leaves 31, learning_rate 0.05, trees 100: 82; num_leaves 31, learning_rate 0.05, trees 300: 55 | min_data_in_leaf / objective: [('50', 'regression')] | model bundle start_model.txt / prior_model.txt |
+| Registry | mm10 motif collection (models) | motif_A HOCOMOCO 568; motif_A de novo 42; motif_A JASPAR 32; motif_K JASPAR 264; motif_K HOCOMOCO 29; motif_K de novo 1 |  | shared/models/registry_mm10.tsv |
+| Registry | mm10 lines with a binding_call cutoff | target 0.5: 538; target 0.6: 455; target 0.7: 366 |  | shared/models/registry_mm10.tsv |
+| Shipped models | hg38 chosen LightGBM settings (2,906 model files) | num_leaves 7, learning_rate 0.05, trees 100: 2,272; num_leaves 7, learning_rate 0.05, trees 300: 262; num_leaves 31, learning_rate 0.05, trees 100: 220; num_leaves 31, learning_rate 0.05, trees 300: 152 | min_data_in_leaf / objective: [('50', 'regression')] | model bundle start_model.txt / prior_model.txt |
+| Shipped models | mm10 chosen LightGBM settings (986 model files) | num_leaves 7, learning_rate 0.05, trees 100: 757; num_leaves 7, learning_rate 0.05, trees 300: 93; num_leaves 31, learning_rate 0.05, trees 100: 80; num_leaves 31, learning_rate 0.05, trees 300: 56 | min_data_in_leaf / objective: [('50', 'regression')] | model bundle start_model.txt / prior_model.txt |
 
 ## R vs Python parity (non-identical items)
 

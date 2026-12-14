@@ -20,7 +20,7 @@ The registry rows fetched (invisibly).
 }
 \description{
 Downloads and verifies (SHA-256) the model archives of the selected TFs. The first model of a genome downloads
-that genome's model bundle once (hg38 about 354 MB, mm10 about 91 MB); it is checked by SHA-256, kept in the
+that genome's model bundle once (hg38 about 352 MB, mm10 about 92 MB); it is checked by SHA-256, kept in the
 cache, and every model is unpacked from it and checked against its own SHA-256. Set the environment variable
 `CRAFTGRN_MODEL_DIR` to use a local copy of the model bundle instead.
 }
@@ -29,7 +29,7 @@ The model files are licensed separately from the package code: models CC BY 4.0.
 }
 \examples{
 \dontrun{
-# downloads the hg38 model bundle (about 354 MB) once into the cache
+# downloads the hg38 model bundle (about 352 MB) once into the cache
 download_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
 }
 }

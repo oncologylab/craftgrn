@@ -38,3 +38,19 @@ test_that("the model registry lists shipped models", {
   expect_true(all(!nzchar(m$motif_K) | nzchar(m$motif_A)))  # K parts only on ATAC models also served for H3K27ac
   expect_error(list_models("hg19"))
 })
+
+test_that("every served motif-feature line names its motif matrix for each scored part", {
+  parts <- c(ATAC = "A", DNase = "A", H3K27ac = "K", "ATAC+H3K27ac" = "AK")
+  for (g in c("hg38", "mm10")) {
+    r <- .registry(g)
+    need <- r$kind != "model" | grepl("f_pwm|f_dn", paste(r$features, r$prior_features))
+    model <- r$kind == "model"
+    for (u in c("A", "K")) {
+      col <- r[[paste0("motif_", u)]]
+      miss <- need & model & grepl(u, parts[r$input]) & !nzchar(col)
+      expect_identical(paste(r$tf[miss], r$input[miss]), character(0), label = paste(g, "model lines without motif", u))
+    }
+    fb <- !model & !nzchar(r$motif_A) & !nzchar(r$motif_K)
+    expect_identical(paste(r$tf[fb], r$input[fb]), character(0), label = paste(g, "fallback lines without motif"))
+  }
+})

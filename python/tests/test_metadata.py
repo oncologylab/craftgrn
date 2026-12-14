@@ -58,3 +58,18 @@ def test_list_models() -> None:
     assert ((m.motif_K == "") | (m.motif_A != "")).all()
     with pytest.raises(ValueError):
         cg.list_models("hg19")
+
+
+def test_motif_feature_lines_name_their_matrix() -> None:
+    from craftgrn.tfbs.registry import registry
+
+    parts = {"ATAC": "A", "DNase": "A", "H3K27ac": "K", "ATAC+H3K27ac": "AK"}
+    for g in ("hg38", "mm10"):
+        r = registry(g)
+        model = r.kind == "model"
+        need = ~model | (r.features + ";" + r.prior_features).str.contains("f_pwm|f_dn")
+        for u in "AK":
+            miss = need & model & r.input.map(parts).str.contains(u) & (r[f"motif_{u}"] == "")
+            assert not miss.any(), (g, u, (r.tf[miss] + " " + r.input[miss]).tolist())
+        fb = ~model & (r.motif_A == "") & (r.motif_K == "")
+        assert not fb.any(), (g, (r.tf[fb] + " " + r.input[fb]).tolist())

@@ -536,7 +536,7 @@ def combine_with_pretrained(
     >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
     >>> cfg = cg.TrainingConfig(default_params=params, use_motif=False)
     >>> m = cg.train_tfbs_model(obj, "CTCF", config=cfg, input="ATAC", evaluate=False)
-    >>> both = cg.combine_with_pretrained(m)  # downloads the hg38 bundle (about 354 MB)  # doctest: +SKIP
+    >>> both = cg.combine_with_pretrained(m)  # downloads the hg38 bundle (about 352 MB)  # doctest: +SKIP
     """
     r = registry(local.card["genome"])
     hit = r[(r.tf.str.upper() == local.card["tf"].upper()) & (r.input == local.card["input"]) & (r.kind == "model")]

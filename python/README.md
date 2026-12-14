@@ -36,7 +36,7 @@ and can be read from a local copy instead (`CRAFTGRN_MODEL_DIR`). With your own 
 cutoff for `target_precision` (0.5, 0.6 default, 0.7) and is empty where a model has no calibrated cutoff.
 
 Tutorial (runs offline on the bundled example): [docs/tutorial.md](https://github.com/oncologylab/craftgrn/blob/main/python/docs/tutorial.md).
-Model download source: [doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872).
+Model download source: [doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877).
 
 Citation: Manuscript in preparation.
 

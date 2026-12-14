@@ -11,6 +11,7 @@ Predicts transcription factor binding sites from ATAC-seq, DNase-seq and H3K27ac
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://oncologylab.github.io/craftgrn/}
   \item \url{https://github.com/oncologylab/craftgrn}
   \item Report bugs at \url{https://github.com/oncologylab/craftgrn/issues}
 }

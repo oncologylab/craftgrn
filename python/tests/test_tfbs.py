@@ -72,7 +72,7 @@ def test_bundle_url(monkeypatch: pytest.MonkeyPatch) -> None:
     from craftgrn.tfbs import registry as R
 
     monkeypatch.delenv("CRAFTGRN_MODEL_URL", raising=False)
-    assert R.bundle_url("b.tar") == "https://zenodo.org/records/25076872/files/b.tar?download=1"
+    assert R.bundle_url("b.tar") == "https://zenodo.org/records/25209877/files/b.tar?download=1"
     monkeypatch.setenv("CRAFTGRN_MODEL_URL", "https://example.org/m/")
     assert R.bundle_url("b.tar") == "https://example.org/m/b.tar"
 
@@ -121,7 +121,7 @@ def test_corrupted_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
 def test_dnase_input_serving_order(monkeypatch: pytest.MonkeyPatch) -> None:
     from craftgrn.tfbs import predict as P
 
-    hit = P.resolve("hg38", "NRF1", "DNase")  # serve_given_DNase = b: the ATAC pick model given DNase
+    hit = P.resolve("hg38", "MAZ", "DNase")  # serve_given_DNase = b: the ATAC pick model given DNase
     assert hit is not None and (hit[0].input, hit[1]) == ("ATAC", "partial")
     hit = P.resolve("hg38", "E2F6", "DNase")  # serve_given_DNase = c: the line trained on DNase
     assert hit is not None and (hit[0].input, hit[1]) == ("DNase", "native")
@@ -129,7 +129,7 @@ def test_dnase_input_serving_order(monkeypatch: pytest.MonkeyPatch) -> None:
     assert hit is not None and (hit[0].input, hit[1]) == ("DNase", "partial")
     old = P.registry("hg38").drop(columns="serve_given_DNase")  # a registry from before 0.2.1
     monkeypatch.setattr(P, "registry", lambda genome: old)
-    hit = P.resolve("hg38", "NRF1", "DNase")
+    hit = P.resolve("hg38", "MAZ", "DNase")
     assert hit is not None and (hit[0].input, hit[1]) == ("DNase", "native")
 
 

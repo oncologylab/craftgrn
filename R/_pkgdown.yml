@@ -42,7 +42,7 @@ reference:
   - predict_tfbs
   - export_tfbs
 - title: Shipped models
-  desc: Per-TF models hosted on Zenodo ([doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872)).
+  desc: Per-TF models hosted on Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)).
   contents:
   - list_models
   - download_models

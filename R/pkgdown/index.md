@@ -74,7 +74,7 @@ AUROC / AUPRC.
 
 ## Pre-trained models
 
-The shipped models are downloaded from Zenodo ([doi:10.5281/zenodo.25076872](https://doi.org/10.5281/zenodo.25076872))
+The shipped models are downloaded from Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877))
 the first time one of them is used, checked against their SHA-256 and kept in a cache (`CRAFTGRN_CACHE`).
 `CRAFTGRN_MODEL_DIR` reads them from a local copy instead.
 

@@ -23,9 +23,9 @@ from craftgrn.core.genome import check_genome
 from craftgrn.core.resources import shared_path
 
 # Models ship as one uncompressed tar per genome holding the per-model .tar.gz archives (shared/models/bundles.tsv).
-# MODEL_URL is the Zenodo record (doi:10.5281/zenodo.25076872). CRAFTGRN_MODEL_URL replaces it ("{file}" is
+# MODEL_URL is the Zenodo record (doi:10.5281/zenodo.25209877). CRAFTGRN_MODEL_URL replaces it ("{file}" is
 # filled with the bundle name, otherwise "/<bundle name>" is appended); CRAFTGRN_MODEL_DIR points at a local bundle.
-MODEL_URL = "https://zenodo.org/records/25076872/files/{file}?download=1"
+MODEL_URL = "https://zenodo.org/records/25209877/files/{file}?download=1"
 INPUT_KEYS = ("ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac")
 KINDS = {
     "model": "per-TF model",
@@ -221,7 +221,7 @@ def download_models(
 ) -> pd.DataFrame:
     """Download (and verify) shipped model archives into the cache.
 
-    The first model of a genome downloads that genome's bundle once (hg38 about 354 MB, mm10 about 91 MB; exact
+    The first model of a genome downloads that genome's bundle once (hg38 about 352 MB, mm10 about 92 MB; exact
     sizes in `bundles()`); it stays in the cache and every model is unpacked from it and checked by SHA-256.
     The model files are licensed separately from the package code: models CC BY 4.0. Set ``CRAFTGRN_MODEL_DIR`` to
     use a local copy of the model bundle instead.

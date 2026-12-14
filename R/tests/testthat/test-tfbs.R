@@ -42,7 +42,7 @@ test_that("model bundles resolve to the Zenodo record unless CRAFTGRN_MODEL_URL 
   old <- Sys.getenv("CRAFTGRN_MODEL_URL", unset = NA)
   on.exit(if (is.na(old)) Sys.unsetenv("CRAFTGRN_MODEL_URL") else Sys.setenv(CRAFTGRN_MODEL_URL = old))
   Sys.unsetenv("CRAFTGRN_MODEL_URL")
-  expect_equal(.bundle_url("b.tar"), "https://zenodo.org/records/25076872/files/b.tar?download=1")
+  expect_equal(.bundle_url("b.tar"), "https://zenodo.org/records/25209877/files/b.tar?download=1")
   Sys.setenv(CRAFTGRN_MODEL_URL = "https://example.org/m/")
   expect_equal(.bundle_url("b.tar"), "https://example.org/m/b.tar")
 })
@@ -61,7 +61,7 @@ test_that("a corrupted model bundle is deleted and gives an actionable error", {
 })
 
 test_that("DNase input follows the cross-input serving order", {
-  hit <- .resolve("hg38", "NRF1", "DNase") # serve_given_DNase = b: the ATAC pick model given DNase
+  hit <- .resolve("hg38", "MAZ", "DNase") # serve_given_DNase = b: the ATAC pick model given DNase
   expect_equal(c(hit$entry$input, hit$how), c("ATAC", "partial"))
   hit <- .resolve("hg38", "E2F6", "DNase") # serve_given_DNase = c: the line trained on DNase
   expect_equal(c(hit$entry$input, hit$how), c("DNase", "native"))
@@ -70,7 +70,7 @@ test_that("DNase input follows the cross-input serving order", {
   old <- .registry("hg38")
   old$serve_given_DNase <- NULL # a registry from before 0.2.1
   testthat::local_mocked_bindings(.registry = function(genome) old)
-  hit <- .resolve("hg38", "NRF1", "DNase")
+  hit <- .resolve("hg38", "MAZ", "DNase")
   expect_equal(c(hit$entry$input, hit$how), c("DNase", "native"))
 })
 

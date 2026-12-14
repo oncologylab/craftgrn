@@ -46,18 +46,23 @@ Serving order: partial input (the TF's a16 pick model when serve_given_<input> =
 serve_given_ATAC / serve_given_H3K27ac / serve_given_DNase (0.2.1), a missing column = empty) ->
 native input -> subset
 (DNase -> ATAC; ATAC+H3K27ac -> ATAC, then H3K27ac). AlphaGenome 2 (tier G) is NOT in v0.2.
-hg38 2,930 lines (2,375 models, 555 fallbacks; 1,469 TFs); mm10 2,066 (826 models, 1,240 fallbacks; 1,135 TFs).
+hg38 2,932 lines (2,373 models, 559 fallbacks; 1,471 TFs); mm10 2,066 (823 models, 1,243 fallbacks; 1,135 TFs) (0.2.3).
 0.2.1 registry: serve_given_* refreshed from picks.csv 8e0d2389 with `dev/build_bundle.py --serve-only <archive dir>`
 (archives and sha256 unchanged, the 0.2.0 Zenodo bundles serve 0.2.1). A new 'b' on a part the archive does not score
 with the matrices a full build would give it is left out (hg38 ASCL1 / CEBPA / RELA / TCF7L2 ATAC given H3K27ac keep
 'c': the archive would need the TF's JASPAR K matrices); it needs a new archive in a later model release.
-One .tar.gz per model, shipped as one uncompressed tar per genome (Zenodo, option A): craftgrn-models-0.2.0-<genome>.tar,
-hg38 about 354 MB, mm10 about 91 MB, listed with sha256 / bytes in shared/models/bundles.tsv (dev/build_zenodo.py builds the
+0.2.3 registry and archives: rebuilt from picks.csv ab80ac5e (shipped arm = highest median TF-specific AUPRC,
+2026-12-11; data audit round 2, 2026-12-12); new Zenodo version with new bundles. 2,923 archives are byte-identical to 0.2.0,
+194 changed, 79 new; the four 'c' lines above are now 'b'. Cutoffs: lines whose scoring is unchanged carry their 0.2.2
+values exactly; 257 changed / new model lines are NA ("not yet calibrated ..."); retired models that became fallbacks
+were recalibrated with the fallback recipe.
+One .tar.gz per model, shipped as one uncompressed tar per genome (Zenodo, option A): craftgrn-models-0.2.3-<genome>.tar,
+hg38 about 352 MB, mm10 about 92 MB, listed with sha256 / bytes in shared/models/bundles.tsv (dev/build_zenodo.py builds the
 bundles, MANIFEST.md5 and zenodo_metadata.json OUTSIDE the repo). A genome's bundle is downloaded once, when a model of that
 genome is first needed, to <cache>/bundles/<name>.part (Python resumes with an HTTP Range request, R retries cleanly), checked
 by sha256 and only then renamed; a mismatch deletes the file and raises an error that says to rerun or use CRAFTGRN_MODEL_DIR.
 Each model is unpacked from the bundle into a temporary folder, checked by its own sha256 and moved into place in one rename,
-so an interrupted fetch never leaves a half-unpacked model. The bundles live in Zenodo record 25076872 (doi:10.5281/zenodo.25076872); CRAFTGRN_MODEL_URL overrides it ("{file}" = bundle name), CRAFTGRN_MODEL_DIR uses a local copy.
+so an interrupted fetch never leaves a half-unpacked model. The bundles live in Zenodo record 25209877 (doi:10.5281/zenodo.25209877); CRAFTGRN_MODEL_URL overrides it ("{file}" = bundle name), CRAFTGRN_MODEL_DIR uses a local copy.
 Licences: models: CC BY 4.0 (model files / bundles, zenodo_metadata.json); package code GPL-3 (R DESCRIPTION, Python
 pyproject: code only).
 
@@ -67,13 +72,13 @@ ATAC + H3K27ac merged with bedtools merge -d 0 semantics; PWM log2(((c + 0.2) / 
 max over positions / strands / matrices, -inf when shorter than the motif; prior bin = chrom index x 2e6 + mid // 200.
 Motif matrices per model part: the library (HOCOMOCO v13 primary, else all JASPAR 2024 matrices of the TF) unless
 the model card names `motif_parts` {A: ids, K: ids} with the matrices in the archive's motif.jaspar (the matrices its
-training tables were scored with, found by dev/motif_scan.py; H3K27ac tables: JASPAR 2024 for 688 / 703 hg38 and
-268 / 285 mm10 K parts outside the flagged-row sets). Registry columns
+training tables were scored with, found by dev/motif_scan.py; H3K27ac tables: JASPAR 2024 for 682 / 697 hg38 and
+264 / 281 mm10 K parts outside the flagged-row sets). Registry columns
 motif_A / motif_K record the matrix set scored per part ("HOCOMOCO:<id>", "JASPAR:<id>+<id>", "de novo"; fallbacks:
 the library matrix on the input's part), motif_flags the models whose training tables disagree and the H3K27ac (K)
 parts trained with a JASPAR matrix although the library has a HOCOMOCO matrix for the TF (user decision 2026-12-10, option
 b: served with the trained matrix, note "K: trained with JASPAR matrix; HOCOMOCO retrain planned for a later release";
-hg38 653 / mm10 254 lines, dev/k_jaspar_trained_lines.tsv, dev/k_jaspar_lines.py); list_models() shows
+hg38 647 / mm10 252 lines, dev/k_jaspar_trained_lines.tsv, dev/k_jaspar_lines.py); list_models() shows
 them in both languages (no motif_source column).
 Speed: per sample the region sequences are read once and every TF's matrices are scanned in one pass
 (threads: Python thread pool over 256 kb region chunks, R OpenMP over regions; float32 sums, results identical for

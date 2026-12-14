@@ -65,7 +65,7 @@ m <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALS
 obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = m), verbose = FALSE)
 head(obj$tfbs)
 \dontrun{
-# shipped models: downloads the hg38 model bundle (about 354 MB) on first use
+# shipped models: downloads the hg38 model bundle (about 352 MB) on first use
 obj <- predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))
 }
 }

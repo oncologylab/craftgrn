@@ -65,6 +65,7 @@ reference:
   desc: Per-TF models hosted on Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)).
   contents:
   - list_models
+  - supported_tfs
   - download_models
   - load_model
 - title: Local models and evaluation

@@ -409,6 +409,13 @@ def load_model(path: str | os.PathLike[str], genome: str | None = None, input: s
     for name in ("motif.jaspar", "denovo_motif.jaspar"):
         if (d / name).exists():
             motif = [(mid, c) for mid, _, c in read_jaspar((d / name).read_text())]
+    if card.get("source") == "local" and card.get("motif_ids"):
+        ids = [m for m, _ in motif or []]
+        if set(ids) != set(card["motif_ids"]):
+            raise ValueError(
+                f"model {d}: motif file does not match the motif the model was trained with "
+                f"({', '.join(card['motif_ids'])})"
+            )
     prior = (d / "prior_model.txt").read_text() if (d / "prior_model.txt").exists() else None
     parts = (load_model(d / "local"), load_model(d / "shipped")) if card.get("scoring") == "combine" else None
     return TFBSModel(card, (d / "start_model.txt").read_text(), prior, pt, motif, parts)
@@ -416,3 +423,33 @@ def load_model(path: str | os.PathLike[str], genome: str | None = None, input: s
 
 def _input_key(x: str) -> str:
     return x.replace(" + ", "+")
+
+
+def load_model_dir(path: str | os.PathLike[str], genome: str) -> dict[str, TFBSModel]:
+    """Every model in a folder written by train_tfbs_model(out_dir=...): subfolders with a model.json."""
+    d = Path(path)
+    if not d.is_dir():
+        raise ValueError(f"model folder not found: {d}")
+    subs = sorted((x for x in d.iterdir() if (x / "model.json").exists()), key=lambda x: x.name.encode())
+    if not subs:
+        raise ValueError(f"no models in {d} (no subfolder with a model.json)")
+    out: dict[str, TFBSModel] = {}
+    for sub in subs:
+        m = load_model(sub, genome=genome)
+        if str(m.card["tf"]).upper() != sub.name.upper():
+            raise ValueError(f"model folder {sub} holds a model for {m.card['tf']}; the folder name must be the TF")
+        out[str(m.card["tf"]).upper()] = m
+    return out
+
+
+def check_local_model(m: TFBSModel, tf: str, sr: Any, fasta: Any) -> None:
+    """A user's model must fit the sample: same data type(s), and a FASTA when it uses the motif."""
+    need = {"f_atac", "f_k27"} & set(m.features)
+    have = {f for f, v in (("f_atac", sr.atac), ("f_k27", sr.k27)) if v is not None}
+    if not need <= have:
+        raise ValueError(
+            f"your model for {tf} was trained on {m.card['input']} but sample {sr.sample_id} has {sr.input}; "
+            f"train a model on {sr.input} or leave this TF to the ready-made models"
+        )
+    if {"f_pwm", "f_dn"} & set(m.features) and fasta is None:
+        raise ValueError(f"your model for {tf} uses the DNA motif; give the genome FASTA (fasta=...)")

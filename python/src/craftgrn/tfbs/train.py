@@ -28,7 +28,8 @@ from craftgrn.tfbs.metrics import auprc, auroc, tf_specific
 from craftgrn.tfbs.motifs import motif_library
 from craftgrn.tfbs.predict import resolve, score_model
 from craftgrn.tfbs.regions import overlap_max, region_ids
-from craftgrn.tfbs.registry import TFBSModel, fetch_model, load_model, registry
+from craftgrn.tfbs.registry import TFBSModel, fetch_model, load_model, load_model_dir, registry
+from craftgrn.tfbs.tf_names import check_tf_names, label_name
 
 FEATURES = {
     "ATAC": ["f_atac", "f_pwm"],
@@ -161,6 +162,8 @@ class _Row:
     signal: np.ndarray  # openness signal used for matching (ATAC / DNase, else H3K27ac)
     chrom: np.ndarray
     names: list[str]  # feature names (columns of X)
+    rand_tf: str | None = None  # random-TF control of the multi-TF checks: partner TF and its bound regions
+    rand_bound: np.ndarray | None = None
 
 
 def _select(r: _Row, cfg: TrainingConfig, mask: np.ndarray | None = None) -> np.ndarray:
@@ -228,7 +231,9 @@ def _rows(
     cfg: TrainingConfig,
     features: list[str] | None,
     motif: list[np.ndarray] | None,
+    rand: dict[str, str | None] | None = None,
 ) -> list[_Row]:
+    """Training rows of one TF; rand maps sample_id -> partner TF (random-TF control of the multi-TF checks)."""
     md = obj.metadata
     chip = md[md.assay.isin(LABEL_ASSAYS) & (md.role == role) & (md.tf.str.upper() == tf.upper())]
     out: list[tuple[str, SampleRegions, np.ndarray, np.ndarray, str]] = []
@@ -245,6 +250,11 @@ def _rows(
     for sid, sr, lab, bound, cell in out:
         sig = sr.atac if sr.atac is not None else sr.k27
         assert sig is not None
+        p = (rand or {}).get(sid)
+        rb = None
+        if p is not None:
+            pf = md[md.assay.isin(LABEL_ASSAYS) & (md.role == role) & (md.sample_id == sid) & (md.tf == p)]
+            rb = chip_labels(sr, pf, obj.genome, cfg.chip_top)[1]
         rows.append(
             _Row(
                 sid,
@@ -256,6 +266,8 @@ def _rows(
                 sig,
                 sr.regions.chrom.to_numpy(),
                 list(feats),
+                p,
+                rb,
             )
         )
     return rows
@@ -268,13 +280,14 @@ def _even(chrom: np.ndarray) -> np.ndarray:
 
 def train_tfbs_model(
     obj: CraftGRN,
-    tf: str,
+    tf: str | Sequence[str],
     config: TrainingConfig | None = None,
     input: str | None = None,
-    motif: list[tuple[str, np.ndarray]] | None = None,
+    motif: list[tuple[str, np.ndarray]] | dict[str, list[tuple[str, np.ndarray]]] | None = None,
     evaluate: bool = True,
     fasta: str | None = None,
-) -> TFBSModel:
+    out_dir: str | os.PathLike[str] | None = None,
+) -> TFBSModel | pd.DataFrame:
     """Train a model for one TF on your own data.
 
     If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a transcription factor (TF) in your own cells, you can train a
@@ -289,8 +302,9 @@ def train_tfbs_model(
     ----------
     obj : CraftGRN
         Your CraftGRN object, made by :func:`create_craftgrn_object`.
-    tf : str
-        The TF to train, for example ``"CTCF"``.
+    tf : str or list of str
+        The TF to train, for example ``"CTCF"``. Give several TFs, for example ``["GATA1", "TAL1"]``, to train one
+        model per TF in one go; then also give ``out_dir``.
     config : TrainingConfig or None, default None
         Training settings. None uses ``TrainingConfig()``, which works for most data.
     input : str or None, default None
@@ -299,18 +313,41 @@ def train_tfbs_model(
     motif : list of (id, counts) or None, default None
         Your own DNA motif for the TF, if you have one. None uses the TF's motif that comes with CraftGRN. Give a list
         of (name, counts) pairs, where counts is a matrix with one row per motif position and 4 columns of counts for
-        A, C, G and T.
+        A, C, G and T. With several TFs, give a dict keyed by TF, for example ``{"GATA1": [...]}``.
     evaluate : bool, default True
         Test the model on data it did not train on, and store the results in the model. With 2 or more cell types,
         each cell type is left out in turn; with 1, half of the chromosomes are left out.
     fasta : str or None, default None
         Path of the genome sequence (FASTA file). None uses the FASTA in your metadata table.
+    out_dir : str or os.PathLike or None, default None
+        Folder to save the models in, one subfolder per TF (for example ``my_models/GATA1/``). None returns the model
+        without saving it (one TF only). See "Several TFs" below.
 
     Returns
     -------
-    TFBSModel
-        The trained model. With ``evaluate``, the test results are in ``model.card["held_out"]``. Save it with
-        :meth:`TFBSModel.save`; use it with :func:`predict_tfbs`.
+    TFBSModel or pandas.DataFrame
+        One TF without ``out_dir``: the trained model. With ``evaluate``, the test results are in
+        ``model.card["held_out"]``. Save it with :meth:`TFBSModel.save`; use it with :func:`predict_tfbs`.
+
+        With ``out_dir``: a table with one row per TF, also saved as ``summary.tsv`` in ``out_dir``.
+
+    Notes
+    -----
+    Several TFs: with ``out_dir``, each TF gets its own subfolder with the saved model, ``checks.tsv`` (the checks
+    below) and ``held_out.tsv`` (the test results). ``summary.tsv`` has one row per TF: ``status`` (``trained``,
+    ``no model`` or ``error``), the check results, the test results and ``reason``. Use all the models with
+    ``predict_tfbs(obj, models=out_dir)``.
+
+    Each TF is checked:
+
+    - Enough data: at least 50 bound and 50 unbound regions over your training samples. Otherwise no model is made.
+    - Beats a random TF: on the test data, the model should find this TF's peaks better than the peaks of another TF
+      from your training samples (TF-specific AUPRC; exact Wilcoxon signed-rank test, needs 6 or more tests). With
+      only one TF in your data this check is not possible. A model that fails is still saved, and flagged.
+    - Same genome and data type: the saved model opens for your genome and data type. :func:`predict_tfbs` and
+      :func:`load_model` also stop with an error when a model does not fit the data.
+    - Ready-made model: the test result of the ready-made CraftGRN model for the same TF and data type is shown next
+      to yours (``ready_made_*`` columns), so you can compare. CraftGRN does not choose for you.
 
     Examples
     --------
@@ -326,11 +363,45 @@ def train_tfbs_model(
     >>> model = cg.train_tfbs_model(obj, "CTCF", config=config, input="ATAC")
     >>> model.card["params"]
     {'num_leaves': 7, 'learning_rate': 0.1, 'n_estimators': 20}
+
+    Several TFs, one folder per TF:
+
+    >>> summary = cg.train_tfbs_model(obj, ["GATA1", "TAL1"], config=config, out_dir=tempfile.mkdtemp())
+    >>> summary.status.tolist()
+    ['trained', 'trained']
     """
     cfg = config or TrainingConfig()
+    if not isinstance(tf, str) or out_dir is not None:
+        from craftgrn.tfbs.model_folder import train_many
+
+        return train_many(obj, [tf] if isinstance(tf, str) else list(tf), cfg, input, motif, evaluate, fasta, out_dir)
+    model = _train_one(obj, tf, cfg, input, motif, evaluate, fasta)[0]
+    assert model is not None
+    return model
+
+
+def _train_one(
+    obj: CraftGRN,
+    tf: str,
+    cfg: TrainingConfig,
+    input: str | None,
+    motif: Any,
+    evaluate: bool,
+    fasta: str | None,
+    rand: dict[str, str | None] | None = None,
+    min_regions: int = 0,
+) -> tuple[TFBSModel | None, str, list[_Row], int, int]:
+    """One TF: training rows, then (unless fewer than min_regions bound or unbound regions) the model.
+    Returns (model or None, input, rows, n bound, n unbound)."""
     fa = fasta or obj.fasta
-    mats = (motif if motif is not None else motif_library(obj.genome).get(tf)) if cfg.use_motif else None
     md = obj.metadata
+    tf = label_name(md, tf, obj.genome)
+    mats = None
+    if cfg.use_motif:
+        lib = motif_library(obj.genome)
+        mats = motif if motif is not None else lib.get(tf)
+        if mats is None:
+            mats = lib.get(check_tf_names([tf], obj.genome, unknown="keep", verbose=False)[0])
     probe = md[md.assay.isin(LABEL_ASSAYS) & (md.role == "training_label") & (md.tf.str.upper() == tf.upper())]
     if probe.empty:
         raise ValueError(f"no {tf} ChIP / CUT&Tag / CUT&RUN files with role 'training_label'")
@@ -338,7 +409,11 @@ def train_tfbs_model(
     key = input or input_key(set(md[(md.sample_id == sid0) & (md.role == "input")].assay))
     feats = FEATURES[key] if mats else [f for f in FEATURES[key] if f != "f_pwm"]
     mc = [c for _, c in mats] if mats else None
-    rows = _rows(obj, tf, "training_label", Fasta(fa) if fa else None, key, cfg, feats, mc)
+    rows = _rows(obj, tf, "training_label", Fasta(fa) if fa else None, key, cfg, feats, mc, rand)
+    nb = int(sum(int(r.bound.sum()) for r in rows))
+    nu = int(sum(int((~r.bound).sum()) for r in rows))
+    if nb < min_regions or nu < min_regions:
+        return None, key, rows, nb, nu
     booster, p, inner = _train(rows, cfg)
     cells = sorted({r.cell_type for r in rows})
     card: dict[str, Any] = dict(
@@ -360,7 +435,7 @@ def train_tfbs_model(
     )
     if evaluate:
         card["held_out"] = _heldout(rows, cfg)
-    return TFBSModel(card, booster.model_to_string(), motif=list(mats) if mats else None)
+    return TFBSModel(card, booster.model_to_string(), motif=list(mats) if mats else None), key, rows, nb, nu
 
 
 def _heldout(rows: list[_Row], cfg: TrainingConfig) -> list[dict[str, Any]]:
@@ -377,6 +452,7 @@ def _heldout(rows: list[_Row], cfg: TrainingConfig) -> list[dict[str, Any]]:
                         held_out=c,
                         sample_id=r.sample_id,
                         **_metrics(r.bound, s, r.signal, r.ids),
+                        **_rand_metrics(r, s, np.ones(len(s), bool)),
                     )
                 )
     else:
@@ -390,9 +466,21 @@ def _heldout(rows: list[_Row], cfg: TrainingConfig) -> list[dict[str, Any]]:
                     held_out="even chromosomes",
                     sample_id=r.sample_id,
                     **_metrics(r.bound[t], s, r.signal[t], r.ids[t]),
+                    **_rand_metrics(r, s, t),
                 )
             )
     return out
+
+
+def _rand_metrics(r: _Row, s: np.ndarray, t: np.ndarray) -> dict[str, Any]:
+    if r.rand_bound is None:
+        return {}
+    m = _metrics(r.rand_bound[t], s, r.signal[t], r.ids[t])
+    return dict(
+        random_tf=r.rand_tf,
+        random_tf_specific_auroc=m["tf_specific_auroc"],
+        random_tf_specific_auprc=m["tf_specific_auprc"],
+    )
 
 
 def _metrics(bound: np.ndarray, s: np.ndarray, signal: np.ndarray, ids: np.ndarray) -> dict[str, float]:
@@ -411,7 +499,7 @@ def _metrics(bound: np.ndarray, s: np.ndarray, signal: np.ndarray, ids: np.ndarr
 def evaluate_tfbs(
     obj: CraftGRN,
     tfs: Sequence[str] | None = None,
-    models: dict[str, TFBSModel] | None = None,
+    models: dict[str, TFBSModel] | str | os.PathLike[str] | None = None,
     cache: str | os.PathLike[str] | None = None,
     model_dir: str | os.PathLike[str] | None = None,
     random_tf: bool = True,
@@ -476,6 +564,8 @@ def evaluate_tfbs(
         raise ValueError("no evaluation rows (TF ChIP / CUT&Tag / CUT&RUN with role 'evaluation')")
     fa = fasta or obj.fasta
     fa_obj = Fasta(fa) if fa else None
+    if isinstance(models, (str, os.PathLike)):
+        models = load_model_dir(models, obj.genome)
     models = {k.upper(): v for k, v in (models or {}).items()}
     want = {t.upper() for t in tfs} if tfs else None
     recs = []

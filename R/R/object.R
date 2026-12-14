@@ -124,6 +124,12 @@ summary.craftgrn <- function(object, ...) {
             if (any(lab$role == "training_label") && nrow(inp)) "yes" else "no",
             if (any(lab$role == "evaluation")) "yes" else "no")
   )
+  sc <- .supported_counts(object)
+  out <- c(out,
+           sprintf("  supported TFs: %d of %d for %s; see supported_tfs(obj)", sc$scored, sc$total,
+                   if (length(sc$keys)) paste(sc$keys, collapse = " / ") else "no input"),
+           sprintf("    %d with a ready-made model%s", sc$model,
+                   if (sc$ag_more) sprintf("; %d more with an AlphaGenome key", sc$ag_more) else ""))
   if (!is.null(object$tfbs))
     out <- c(out, sprintf("  TFBS predictions: %d rows, %d TFs", nrow(object$tfbs), length(unique(object$tfbs$tf))))
   structure(out, class = "summary.craftgrn")

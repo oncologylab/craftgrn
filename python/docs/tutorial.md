@@ -62,6 +62,8 @@ CraftGRN object (hg38), project ...
   TF ChIP / CUT&Tag / CUT&RUN files: 2 (1 TFs; training 1, evaluation 1)
   genome FASTA: not given (needed for motif scores)
   can run: predict_tfbs yes; train_tfbs_model yes; evaluate_tfbs yes
+  supported TFs: 1471 of 1637 for ATAC / ATAC+H3K27ac; see supported_tfs(obj)
+    1304 with a ready-made model; 166 more with an AlphaGenome key
 
 ```
 
@@ -90,6 +92,19 @@ checks the download and keeps it on your computer.
 To keep the models elsewhere, set `CRAFTGRN_CACHE`;
 to use a copy you downloaded yourself, set `CRAFTGRN_MODEL_DIR`.
 To stay offline, this tutorial uses a small model of its own instead.
+
+`supported_tfs()` lists every TF CraftGRN supports, with its other names,
+the data types it has a model for and its tiers.
+`predict_tfbs()` and `train_tfbs_model()` accept the other names too
+(for example SCL for TAL1).
+
+```python
+>>> tfs = cg.supported_tfs(obj)
+>>> tal1 = tfs[tfs.tf == "TAL1"].iloc[0]
+>>> tal1.aliases, tal1.model_inputs, int(tal1.training_tier)
+('SCL;TCL5;bHLHa17', 'ATAC;H3K27ac;ATAC+H3K27ac', 1)
+
+```
 
 ## 4. Train your own model
 
@@ -164,6 +179,38 @@ the sites where the TF binds in public ChIP data.
 the same TF and data type.
 `cg.load_craftgrn_object(project)` re-opens a saved project.
 
+## 8. Several TFs at once
+
+Give several TFs and a folder.
+Each TF gets its own subfolder with its model and `checks.tsv`;
+`summary.tsv` has one row per TF.
+The checks:
+
+- **enough data**: at least 50 bound and 50 unbound regions.
+- **beats a random TF**: the model finds its own TF's sites better than those
+  of another TF in the same samples
+  (needs at least 6 held-out comparisons; this tiny example has 2).
+- **same genome and data type** in every training sample.
+- **ready-made model**: its held-out score is shown next to yours.
+
+A TF that fails a check is flagged, and its model is still saved.
+Here CTCF has too few bound regions, so it gets no model.
+
+```python
+>>> obj2 = cg.create_craftgrn_object(ex / "metadata_training.tsv", Path(tempfile.mkdtemp()))
+>>> my_models = project / "my_models"
+>>> s = cg.train_tfbs_model(obj2, ["GATA1", "TAL1", "CTCF"], config=cfg, out_dir=my_models)
+>>> s[["tf", "status", "n_bound", "enough_data", "beats_random_tf"]]
+      tf    status  n_bound enough_data               beats_random_tf
+0  GATA1   trained      202         yes  n too small (n = 2; needs 6)
+1   TAL1   trained      195         yes  n too small (n = 2; needs 6)
+2   CTCF  no model       18          no                           NaN
+>>> obj2 = cg.predict_tfbs(obj2, tfs=["GATA1", "TAL1"], models=my_models, verbose=False)
+>>> obj2.tfbs.tf.value_counts().sort_index().to_dict()
+{'GATA1': 898, 'TAL1': 898}
+
+```
+
 ## Command line
 
 The same steps from a shell:
@@ -173,6 +220,7 @@ craftgrn init --metadata metadata.tsv --output my_project
 craftgrn models list --genome hg38 --input ATAC
 craftgrn tfbs predict --project my_project --tfs CTCF,FOXA1
 craftgrn tfbs train --project my_project --tf CTCF
+craftgrn tfbs train --project my_project --tfs GATA1,TAL1 --out my_models
 craftgrn tfbs combine --project my_project --tf CTCF
 craftgrn tfbs evaluate --project my_project --tfs CTCF
 ```

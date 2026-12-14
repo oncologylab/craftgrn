@@ -4,3 +4,7 @@ B	control	cellB	1	hg38	ATAC		narrowPeak	cellB_atac.narrowPeak	input
 B	control	cellB	1	hg38	H3K27ac		bed	cellB_h3k27ac.bed	input
 A	control	cellA	1	hg38	TF_ChIP	CTCF	narrowPeak	cellA_ctcf_chip.narrowPeak	training_label
 B	control	cellB	1	hg38	TF_ChIP	CTCF	narrowPeak	cellB_ctcf_chip.narrowPeak	evaluation
+A	control	cellA	1	hg38	TF_ChIP	GATA1	narrowPeak	cellA_gata1_chip.narrowPeak	training_label
+A	control	cellA	1	hg38	TF_ChIP	TAL1	narrowPeak	cellA_tal1_chip.narrowPeak	training_label
+B	control	cellB	1	hg38	TF_ChIP	GATA1	narrowPeak	cellB_gata1_chip.narrowPeak	training_label
+B	control	cellB	1	hg38	TF_ChIP	TAL1	narrowPeak	cellB_tal1_chip.narrowPeak	training_label

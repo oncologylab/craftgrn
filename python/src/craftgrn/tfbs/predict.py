@@ -15,7 +15,17 @@ from craftgrn.core.object import CraftGRN
 from craftgrn.tfbs import alphagenome as ag2
 from craftgrn.tfbs.features import DENOVO_KEY, MotifSpec, SampleRegions, feature_matrix, pct, sample_regions
 from craftgrn.tfbs.motifs import motif_library
-from craftgrn.tfbs.registry import TFBSModel, alphagenome_lines, cutoff_column, fetch_model, load_model, registry
+from craftgrn.tfbs.registry import (
+    TFBSModel,
+    alphagenome_lines,
+    check_local_model,
+    cutoff_column,
+    fetch_model,
+    load_model,
+    load_model_dir,
+    registry,
+)
+from craftgrn.tfbs.tf_names import check_tf_names
 
 OUT_COLUMNS = ["sample_id", "tf", "chrom", "start", "end", "binding_score", "binding_call", "model", "input", "source"]
 AG2_LABEL = {"default": "AlphaGenome 2 (default with a key)", "fallback": "AlphaGenome 2 (fallback)"}
@@ -131,7 +141,7 @@ def predict_tfbs(
     obj: CraftGRN,
     tfs: Sequence[str] | None = None,
     samples: Sequence[str] | None = None,
-    models: dict[str, TFBSModel] | None = None,
+    models: dict[str, TFBSModel] | str | os.PathLike[str] | None = None,
     fasta: str | None = None,
     cache: str | os.PathLike[str] | None = None,
     model_dir: str | os.PathLike[str] | None = None,
@@ -172,10 +182,11 @@ def predict_tfbs(
         type (this can take a while).
     samples : sequence of str or None, default None
         Which samples to predict, by sample_id, for example ``["A"]``. None uses all samples.
-    models : dict of str to TFBSModel or None, default None
+    models : dict of str to TFBSModel, folder path or None, default None
         Your own models, if you trained any. None uses the ready-made CraftGRN models. Give a dict with one model per
         TF, keyed by the TF, for example ``{"CTCF": my_model}``. Make models with :func:`train_tfbs_model`, or read
-        saved ones with :func:`load_model`.
+        saved ones with :func:`load_model`. Or give the folder written by ``train_tfbs_model(out_dir=...)`` to use
+        every model in it, for example ``models="my_models"``.
     fasta : str or None, default None
         Path of the genome sequence (FASTA file), needed to score DNA motifs. None uses the FASTA listed in your
         metadata table.
@@ -233,7 +244,11 @@ def predict_tfbs(
     sids = list(dict.fromkeys(ins.sample_id)) if samples is None else list(samples)
     if not sids:
         raise ValueError("no input samples (ATAC / DNase / H3K27ac peak files with role 'input')")
+    if isinstance(models, (str, os.PathLike)):
+        models = load_model_dir(models, g)
     models = {k.upper(): v for k, v in (models or {}).items()}
+    if tfs is not None:
+        tfs = check_tf_names(list(tfs), g, extra=models, unknown="keep", verbose=verbose)
     ag_key = alphagenome_key if alphagenome_key is not None else os.environ.get("ALPHAGENOME_API_KEY", "")
     ag = alphagenome_lines(g)
     out = []
@@ -259,13 +274,12 @@ def predict_tfbs(
             if local is not None:
                 if local.card["genome"] != g:
                     raise ValueError(f"model for {tf} is for {local.card['genome']}, object is {g}")
-                need = {"f_atac", "f_k27"} & set(local.features)
-                have = {f for f, v in (("f_atac", sr.atac), ("f_k27", sr.k27)) if v is not None}
+                check_local_model(local, tf, sr, fa_obj)
                 jobs.append(
                     (
                         tf,
                         local,
-                        "native" if need <= have else "partial",
+                        "native",
                         "local model",
                         float(local.card.get(ccol, np.nan)),
                     )

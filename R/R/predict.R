@@ -126,7 +126,8 @@
 #' @param samples Which samples to predict, by `sample_id`, for example `"A"`. Leave empty to use all samples.
 #' @param models Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a
 #'   list with one model per TF, named by the TF, for example `list(CTCF = my_model)`. Make models with
-#'   [train_tfbs_model()], or read saved ones with [load_model()].
+#'   [train_tfbs_model()], or read saved ones with [load_model()]. Or give the folder written by
+#'   `train_tfbs_model(out_dir = ...)` to use every model in it, for example `models = "my_models"`.
 #' @param fasta Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA
 #'   listed in your metadata table.
 #' @param cache Folder where downloaded models are kept. Leave empty to use the standard place on your computer.
@@ -171,7 +172,9 @@ predict_tfbs <- function(obj, tfs = NULL, samples = NULL, models = NULL, fasta =
   ins <- md[md$assay %in% c("ATAC", "DNase", "H3K27ac") & md$role == "input", , drop = FALSE]
   sids <- if (is.null(samples)) unique(ins$sample_id) else samples
   if (!length(sids)) stop("no input samples (ATAC / DNase / H3K27ac peak files with role 'input')", call. = FALSE)
+  if (is.character(models)) models <- .load_model_dir(models, g)
   if (!is.null(models)) names(models) <- toupper(names(models))
+  if (!is.null(tfs)) tfs <- .check_tf_names(tfs, g, extra = names(models), unknown = "keep", verbose = verbose)
   ag_key <- if (is.null(alphagenome_key) || is.na(alphagenome_key)) "" else alphagenome_key
   ag <- .alphagenome_lines(g)
   out <- list()
@@ -197,9 +200,8 @@ predict_tfbs <- function(obj, tfs = NULL, samples = NULL, models = NULL, fasta =
       if (!is.null(local)) {
         if (local$card$genome != g) stop("model for ", tf, " is for ", local$card$genome, ", object is ", g,
                                          call. = FALSE)
-        need <- intersect(c("f_atac", "f_k27"), local$card$features)
-        have <- c(if (!is.null(sr$atac)) "f_atac", if (!is.null(sr$k27)) "f_k27")
-        jobs[[length(jobs) + 1L]] <- list(tf = tf, m = local, how = if (all(need %in% have)) "native" else "partial",
+        .check_local_model(local, tf, sr, fa_obj)
+        jobs[[length(jobs) + 1L]] <- list(tf = tf, m = local, how = "native",
                                           label = "local model",
                                           cut = if (is.null(local$card[[ccol]])) NA_real_ else as.numeric(local$card[[ccol]]))
         next

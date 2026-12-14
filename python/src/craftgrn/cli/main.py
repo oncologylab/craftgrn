@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
 import typer
 
 import craftgrn as cg
@@ -81,11 +82,15 @@ def tfbs_predict(
     target_precision: float = typer.Option(
         0.6, help="How strict the bound / unbound call is: 0.5, 0.6 or 0.7 (higher = fewer, surer calls)"
     ),
+    my_models: Path | None = typer.Option(
+        None, help="Folder of your own models from 'craftgrn tfbs train --tfs' (used for their TFs)"
+    ),
 ) -> None:
     """Predict where TFs bind; saves the table <project>/tfbs_predictions.tsv.gz."""
     obj = cg.predict_tfbs(
         cg.load_craftgrn_object(project),
         _tfs(tfs),
+        models=my_models,
         threads=threads,
         cache=cache_dir,
         model_dir=model_dir,
@@ -98,12 +103,30 @@ def tfbs_predict(
 @tfbs_app.command("train")
 def tfbs_train(
     project: Path = PROJECT,
-    tf: str = typer.Option(..., help="The TF, for example CTCF"),
-    out: Path | None = typer.Option(None, help="Folder to save the model in (default: <project>/models/<tf>)"),
+    tf: str | None = typer.Option(None, help="One TF, for example CTCF"),
+    tfs: str | None = typer.Option(None, help="Several TFs, comma-separated, for example GATA1,TAL1"),
+    out: Path | None = typer.Option(
+        None, help="Folder to save in (default: <project>/models/<tf>, or <project>/models with --tfs)"
+    ),
     threads: int = typer.Option(1, help="CPU cores to use; more is faster, results are the same"),
 ) -> None:
-    """Train a model for one TF on your ChIP peaks (role training_label); saves <project>/models/<tf>/."""
-    m = cg.train_tfbs_model(cg.load_craftgrn_object(project), tf, cg.TrainingConfig(threads=threads))
+    """Train models on your ChIP peaks (role training_label). With --tfs: one folder per TF plus summary.tsv."""
+    if (tf is None) == (tfs is None):
+        raise typer.BadParameter("give either --tf or --tfs")
+    obj = cg.load_craftgrn_object(project)
+    cfg = cg.TrainingConfig(threads=threads)
+    if tfs is not None:
+        names = [t.strip() for t in tfs.split(",") if t.strip()]
+        d = out or project / "models"
+        s = cg.train_tfbs_model(obj, names, cfg, out_dir=d)
+        assert isinstance(s, pd.DataFrame)
+        for t, st, why in zip(s["tf"], s["status"], s["reason"]):
+            typer.echo(f"{t}: {st}" + (f" ({why})" if isinstance(why, str) else ""))
+        typer.echo(f"summary saved to {Path(d) / 'summary.tsv'}")
+        return
+    assert tf is not None
+    m = cg.train_tfbs_model(obj, tf, cfg)
+    assert not isinstance(m, pd.DataFrame)
     d = m.save(out or project / "models" / tf)
     typer.echo(f"model saved to {d}")
 

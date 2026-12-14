@@ -6,6 +6,7 @@ from craftgrn.core.object import CraftGRN, create_craftgrn_object, load_craftgrn
 from craftgrn.tfbs.export import export_tfbs  # noqa: E402
 from craftgrn.tfbs.predict import predict_tfbs  # noqa: E402
 from craftgrn.tfbs.registry import TFBSModel, download_models, list_models, load_model  # noqa: E402
+from craftgrn.tfbs.tf_names import supported_tfs  # noqa: E402
 from craftgrn.tfbs.train import TrainingConfig, combine_with_pretrained, evaluate_tfbs, train_tfbs_model  # noqa: E402
 
 __all__ = [
@@ -22,5 +23,6 @@ __all__ = [
     "load_model",
     "predict_tfbs",
     "summarize_object",
+    "supported_tfs",
     "train_tfbs_model",
 ]

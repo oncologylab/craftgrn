@@ -11,13 +11,15 @@ train_tfbs_model(
   input = NULL,
   motif = NULL,
   evaluate = TRUE,
-  fasta = NULL
+  fasta = NULL,
+  out_dir = NULL
 )
 }
 \arguments{
 \item{obj}{Your CraftGRN object, made by \code{\link[=create_craftgrn_object]{create_craftgrn_object()}}.}
 
-\item{tf}{The TF to train, for example \code{"CTCF"}.}
+\item{tf}{The TF to train, for example \code{"CTCF"}. Give several TFs, for example \code{c("GATA1", "TAL1")}, to train
+one model per TF in one go; then also give \code{out_dir}.}
 
 \item{config}{Training settings from \code{\link[=training_config]{training_config()}}. The default works for most data.}
 
@@ -32,10 +34,16 @@ motif position and 4 columns of counts for A, C, G and T.}
 With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out.}
 
 \item{fasta}{Path of the genome sequence (FASTA file). Leave empty to use the FASTA in your metadata table.}
+
+\item{out_dir}{Folder to save the models in, one subfolder per TF (for example \verb{my_models/GATA1/}). Leave empty
+to get the model back without saving it (one TF only). See "Several TFs" below.}
 }
 \value{
-The trained model. Print it to see how it was trained. With \code{evaluate = TRUE}, the test results are in
-\code{model$card$held_out}. Save it with \code{\link[=save_model]{save_model()}}; use it with \code{\link[=predict_tfbs]{predict_tfbs()}}.
+One TF without \code{out_dir}: the trained model. Print it to see how it was trained. With
+\code{evaluate = TRUE}, the test results are in \code{model$card$held_out}. Save it with \code{\link[=save_model]{save_model()}}; use it with
+\code{\link[=predict_tfbs]{predict_tfbs()}}.
+
+With \code{out_dir}: a table with one row per TF, also saved as \code{summary.tsv} in \code{out_dir}.
 }
 \description{
 If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a transcription factor (TF) in your own cells, you can train a
@@ -47,6 +55,26 @@ under the same \code{sample_id}.
 The model learns which regions are bound from two things: how open each region is (peak signal) and, if a genome
 FASTA is given, how well the region matches the TF's DNA motif.
 }
+\section{Several TFs}{
+
+With \code{out_dir}, each TF gets its own subfolder with the saved model, \code{checks.tsv} (the checks below) and
+\code{held_out.tsv} (the test results). \code{summary.tsv} has one row per TF: \code{status} (\code{trained}, \verb{no model} or
+\code{error}), the check results, the test results and \code{reason}. Use all the models with
+\code{predict_tfbs(obj, models = out_dir)}.
+
+Each TF is checked:
+\itemize{
+\item Enough data: at least 50 bound and 50 unbound regions over your training samples. Otherwise no model is made.
+\item Beats a random TF: on the test data, the model should find this TF's peaks better than the peaks of another
+TF from your training samples (TF-specific AUPRC; exact Wilcoxon signed-rank test, needs 6 or more tests).
+With only one TF in your data this check is not possible. A model that fails is still saved, and flagged.
+\item Same genome and data type: the saved model opens for your genome and data type. \code{\link[=predict_tfbs]{predict_tfbs()}} and
+\code{\link[=load_model]{load_model()}} also stop with an error when a model does not fit the data.
+\item Ready-made model: the test result of the ready-made CraftGRN model for the same TF and data type is shown
+next to yours (\verb{ready_made_*} columns), so you can compare. CraftGRN does not choose for you.
+}
+}
+
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")
 # sample A has role training_label, sample B has role evaluation
@@ -55,4 +83,8 @@ params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
 config <- training_config(default_params = params, use_motif = FALSE)
 model <- train_tfbs_model(obj, "CTCF", config = config, input = "ATAC")
 model
+
+# several TFs, one folder per TF
+summary <- train_tfbs_model(obj, c("GATA1", "TAL1"), config = config, out_dir = tempfile())
+summary[, c("tf", "status", "tf_specific_auprc", "beats_random_tf")]
 }

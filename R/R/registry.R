@@ -252,6 +252,12 @@ load_model <- function(path, genome = NULL, input = NULL) {
   motif <- NULL
   for (nm in c("motif.jaspar", "denovo_motif.jaspar"))
     if (file.exists(f(nm))) motif <- lapply(.read_jaspar(readLines(f(nm))), function(m) m[c("id", "counts")])
+  if (identical(card$source, "local") && length(card$motif_ids)) {
+    ids <- vapply(motif, `[[`, "", "id")
+    if (!setequal(ids, unlist(card$motif_ids)))
+      stop("model ", path, ": motif file does not match the motif the model was trained with (",
+           paste(unlist(card$motif_ids), collapse = ", "), ")", call. = FALSE)
+  }
   prior <- if (file.exists(f("prior_model.txt"))) .read_text(f("prior_model.txt"))
   parts <- if (identical(card$scoring, "combine")) list(load_model(f("local")), load_model(f("shipped")))
   .new_model(card, .read_text(f("start_model.txt")), prior, pt, motif, parts)

@@ -1,0 +1,2280 @@
+genome	tf	input	evaluation	n_held_out	tf_specific_auroc	tf_specific_auprc	performance_tier
+hg38	ADNP	ATAC	held-out cell lines	5	0.5369	0.5336	3
+hg38	ADNP	H3K27ac	chromosome split	1	0.5906	0.579	2
+hg38	ADNP2	ATAC	held-out cell lines	1	0.5085	0.5084	
+hg38	AHDC1	ATAC	chromosome split	1	0.6904	0.6909	2
+hg38	AHR	ATAC	held-out cell lines	3	0.5308	0.5173	3
+hg38	AHR	ATAC+H3K27ac	held-out cell lines	2	0.4852	0.4994	
+hg38	AHRR	ATAC	chromosome split	1	0.8496	0.8564	2
+hg38	AKNA	ATAC	held-out cell lines	2	0.533	0.5424	
+hg38	AKNA	H3K27ac	chromosome split	1	0.5628	0.5499	3
+hg38	ALX4	ATAC	held-out cell lines	1	0.515	0.5529	
+hg38	AR	ATAC	held-out cell lines	22	0.7726	0.7691	1
+hg38	AR	ATAC+H3K27ac	held-out cell lines	8	0.7098	0.7382	1
+hg38	AR	H3K27ac	held-out cell lines	10	0.7105	0.7321	1
+hg38	ARHGAP35	ATAC	held-out cell lines	3	0.5125	0.5137	3
+hg38	ARHGAP35	H3K27ac	chromosome split	1	0.653	0.628	2
+hg38	ARID3A	ATAC	held-out cell lines	5	0.5698	0.5527	2
+hg38	ARID3A	ATAC+H3K27ac	held-out cell lines	4	0.6202	0.6325	2
+hg38	ARID3A	DNase	held-out cell lines	3	0.5165	0.5516	2
+hg38	ARID3A	H3K27ac	held-out cell lines	4	0.5889	0.6017	2
+hg38	ARID3B	ATAC	chromosome split	1	0.5037	0.5073	3
+hg38	ARID3B	ATAC+H3K27ac	chromosome split	1	0.5123	0.5165	3
+hg38	ARID3B	H3K27ac	chromosome split	1	0.5067	0.5048	3
+hg38	ARID5B	ATAC	chromosome split	2	0.6054	0.595	
+hg38	ARID5B	H3K27ac	chromosome split	1	0.8235	0.8036	2
+hg38	ARNT	ATAC	held-out cell lines	11	0.7684	0.7872	1
+hg38	ARNT	ATAC+H3K27ac	held-out cell lines	3	0.6145	0.5251	3
+hg38	ARNT	DNase	chromosome split	2	0.5	0.5012	
+hg38	ARNT	H3K27ac	held-out cell lines	6	0.5596	0.5365	3
+hg38	ARNT2	ATAC	chromosome split	1	0.7084	0.7528	2
+hg38	ARNT2	ATAC+H3K27ac	chromosome split	1	0.7339	0.7779	2
+hg38	ARNT2	H3K27ac	chromosome split	1	0.7343	0.7274	2
+hg38	ASCL1	ATAC	held-out cell lines	13	0.7514	0.7254	1
+hg38	ASCL1	ATAC+H3K27ac	held-out cell lines	5	0.5979	0.6181	2
+hg38	ASCL1	H3K27ac	held-out cell lines	5	0.6662	0.6334	2
+hg38	ASCL2	ATAC	held-out cell lines	2	0.5947	0.5685	
+hg38	ASCL2	ATAC+H3K27ac	chromosome split	1	0.7036	0.7177	2
+hg38	ASCL2	H3K27ac	chromosome split	1	0.5785	0.574	2
+hg38	ATF1	ATAC	held-out cell lines	7	0.6402	0.6227	2
+hg38	ATF1	ATAC+H3K27ac	held-out cell lines	4	0.5341	0.5354	3
+hg38	ATF1	DNase	chromosome split	3	0.6364	0.6727	2
+hg38	ATF1	H3K27ac	held-out cell lines	4	0.5617	0.5794	2
+hg38	ATF2	ATAC	held-out cell lines	7	0.6116	0.6417	2
+hg38	ATF2	ATAC+H3K27ac	held-out cell lines	3	0.5499	0.5992	2
+hg38	ATF2	DNase	held-out cell lines	4	0.569	0.5877	2
+hg38	ATF2	H3K27ac	held-out cell lines	3	0.5229	0.5443	3
+hg38	ATF3	ATAC	held-out cell lines	9	0.6393	0.6446	2
+hg38	ATF3	ATAC+H3K27ac	held-out cell lines	3	0.654	0.6436	2
+hg38	ATF3	DNase	held-out cell lines	7	0.6927	0.7184	2
+hg38	ATF3	H3K27ac	held-out cell lines	3	0.563	0.5804	2
+hg38	ATF4	ATAC	held-out cell lines	15	0.7892	0.8275	1
+hg38	ATF4	ATAC+H3K27ac	held-out cell lines	5	0.7854	0.7658	2
+hg38	ATF4	DNase	held-out cell lines	2	0.5757	0.6181	
+hg38	ATF4	H3K27ac	held-out cell lines	5	0.6557	0.6801	2
+hg38	ATF5	ATAC	chromosome split	2	0.4506	0.4709	
+hg38	ATF5	H3K27ac	chromosome split	1	0.6122	0.5917	2
+hg38	ATF6	ATAC	held-out cell lines	4	0.5502	0.5451	3
+hg38	ATF6	ATAC+H3K27ac	held-out cell lines	2	0.5756	0.5923	
+hg38	ATF6	DNase	chromosome split	3	0.5007	0.5042	3
+hg38	ATF7	ATAC	chromosome split	4	0.6545	0.6788	2
+hg38	ATF7	ATAC+H3K27ac	chromosome split	4	0.6881	0.7147	2
+hg38	ATF7	DNase	held-out cell lines	4	0.6367	0.6698	2
+hg38	ATF7	H3K27ac	chromosome split	4	0.651	0.6894	2
+hg38	ATOH1	ATAC	chromosome split	1	0.7077	0.6624	2
+hg38	ATOH8	ATAC	chromosome split	2	0.4954	0.484	
+hg38	BACH1	ATAC	held-out cell lines	9	0.7951	0.8455	1
+hg38	BACH1	ATAC+H3K27ac	held-out cell lines	5	0.6738	0.6831	2
+hg38	BACH1	DNase	held-out cell lines	4	0.8126	0.8464	2
+hg38	BACH1	H3K27ac	held-out cell lines	5	0.6039	0.6354	2
+hg38	BACH2	ATAC	chromosome split	3	0.7448	0.7779	2
+hg38	BARHL1	ATAC	chromosome split	1	0.5221	0.5207	3
+hg38	BARX1	ATAC	chromosome split	1	0.562	0.5413	3
+hg38	BARX2	ATAC	chromosome split	1	0.5716	0.5457	3
+hg38	BATF	ATAC	held-out cell lines	3	0.7863	0.7881	2
+hg38	BATF	ATAC+H3K27ac	chromosome split	1	0.7051	0.7032	2
+hg38	BATF2	ATAC	chromosome split	1	0.5439	0.5345	3
+hg38	BATF3	ATAC	chromosome split	1	0.7808	0.7599	2
+hg38	BAZ2A	ATAC	held-out cell lines	2	0.5171	0.5138	
+hg38	BAZ2A	H3K27ac	chromosome split	1	0.7307	0.7224	2
+hg38	BAZ2B	ATAC	chromosome split	1	0.741	0.7518	2
+hg38	BCL11A	ATAC	held-out cell lines	4	0.5101	0.501	3
+hg38	BCL11A	ATAC+H3K27ac	chromosome split	1	0.5872	0.6134	2
+hg38	BCL11A	H3K27ac	chromosome split	1	0.5949	0.6221	2
+hg38	BCL11B	ATAC	chromosome split	1	0.6053	0.5822	2
+hg38	BCL11B	ATAC+H3K27ac	chromosome split	1	0.7283	0.7158	2
+hg38	BCL11B	H3K27ac	chromosome split	1	0.6385	0.648	2
+hg38	BCL6	ATAC	held-out cell lines	8	0.6735	0.6739	2
+hg38	BCL6	ATAC+H3K27ac	held-out cell lines	7	0.6899	0.6732	2
+hg38	BCL6	H3K27ac	held-out cell lines	8	0.573	0.5714	2
+hg38	BCL6B	ATAC	chromosome split	1	0.6881	0.7142	2
+hg38	BHLHA15	ATAC	chromosome split	1	0.5386	0.5505	2
+hg38	BHLHA15	ATAC+H3K27ac	chromosome split	1	0.5364	0.5549	2
+hg38	BHLHA15	H3K27ac	chromosome split	1	0.5422	0.5332	3
+hg38	BHLHA9	ATAC	chromosome split	1	0.6549	0.6476	2
+hg38	BHLHE40	ATAC	held-out cell lines	6	0.639	0.6591	1
+hg38	BHLHE40	ATAC+H3K27ac	held-out cell lines	5	0.6656	0.6796	2
+hg38	BHLHE40	DNase	held-out cell lines	5	0.7188	0.7468	2
+hg38	BHLHE40	H3K27ac	held-out cell lines	5	0.6662	0.6828	2
+hg38	BHLHE41	ATAC	chromosome split	1	0.506	0.4973	
+hg38	BMAL1	ATAC	held-out cell lines	7	0.7599	0.7654	1
+hg38	BMAL1	ATAC+H3K27ac	held-out cell lines	3	0.6625	0.6303	2
+hg38	BMAL1	H3K27ac	held-out cell lines	3	0.5659	0.5795	2
+hg38	BNC2	ATAC	chromosome split	1	0.6152	0.5893	2
+hg38	BORCS8-MEF2B	ATAC	chromosome split	1	0.6958	0.7341	2
+hg38	BORCS8-MEF2B	H3K27ac	chromosome split	1	0.7603	0.7527	2
+hg38	BPTF	ATAC	held-out cell lines	5	0.6147	0.5972	2
+hg38	BRF2	ATAC	held-out cell lines	5	0.6586	0.6494	2
+hg38	BRF2	H3K27ac	chromosome split	1	0.617	0.6143	2
+hg38	CAMTA1	ATAC	chromosome split	1	0.6512	0.6516	2
+hg38	CAMTA2	ATAC	held-out cell lines	3	0.5134	0.5208	3
+hg38	CAMTA2	H3K27ac	held-out cell lines	2	0.5572	0.5594	
+hg38	CASZ1	ATAC	chromosome split	1	0.5281	0.5208	3
+hg38	CASZ1	H3K27ac	chromosome split	1	0.6059	0.5835	2
+hg38	CBLL2	ATAC	chromosome split	1	0.6515	0.6953	2
+hg38	CC2D1A	ATAC	chromosome split	2	0.4969	0.494	
+hg38	CC2D1A	H3K27ac	chromosome split	1	0.5235	0.5239	3
+hg38	CDC5L	ATAC	held-out cell lines	2	0.5976	0.5681	
+hg38	CDX2	ATAC	held-out cell lines	3	0.8301	0.8411	2
+hg38	CDX2	ATAC+H3K27ac	held-out cell lines	2	0.6734	0.6786	
+hg38	CDX2	H3K27ac	held-out cell lines	3	0.6764	0.6497	2
+hg38	CDX4	ATAC	chromosome split	1	0.5518	0.5617	2
+hg38	CEBPA	ATAC	held-out cell lines	19	0.8577	0.8628	1
+hg38	CEBPA	ATAC+H3K27ac	held-out cell lines	7	0.7976	0.7968	1
+hg38	CEBPA	H3K27ac	held-out cell lines	7	0.7171	0.7177	1
+hg38	CEBPB	ATAC	held-out cell lines	25	0.8586	0.8584	1
+hg38	CEBPB	ATAC+H3K27ac	held-out cell lines	13	0.811	0.8186	1
+hg38	CEBPB	DNase	held-out cell lines	7	0.8357	0.8618	1
+hg38	CEBPB	H3K27ac	held-out cell lines	15	0.7541	0.7568	1
+hg38	CEBPD	ATAC	held-out cell lines	5	0.6747	0.6885	2
+hg38	CEBPD	ATAC+H3K27ac	held-out cell lines	2	0.6568	0.6542	
+hg38	CEBPD	DNase	held-out cell lines	2	0.5652	0.5779	
+hg38	CEBPE	ATAC	held-out cell lines	1	0.5685	0.5953	
+hg38	CEBPG	ATAC	chromosome split	3	0.7089	0.7075	2
+hg38	CEBPG	ATAC+H3K27ac	chromosome split	3	0.7602	0.7578	2
+hg38	CEBPG	DNase	held-out cell lines	3	0.7328	0.7663	2
+hg38	CEBPG	H3K27ac	chromosome split	3	0.6686	0.6879	2
+hg38	CEBPZ	ATAC	held-out cell lines	3	0.5905	0.6045	2
+hg38	CENPA	ATAC	chromosome split	1	0.5515	0.5555	2
+hg38	CENPB	ATAC	chromosome split	1	0.6829	0.7582	2
+hg38	CENPBD1P	ATAC	chromosome split	1	0.4994	0.4942	3
+hg38	CENPBD1P	H3K27ac	chromosome split	1	0.5232	0.5171	3
+hg38	CENPS	ATAC	chromosome split	1	0.5449	0.5362	3
+hg38	CENPT	ATAC	held-out cell lines	2	0.5411	0.5451	
+hg38	CENPT	H3K27ac	chromosome split	1	0.6817	0.6357	2
+hg38	CENPX	H3K27ac	chromosome split	1	0.5267	0.5177	3
+hg38	CGGBP1	ATAC	chromosome split	1	0.8352	0.8234	2
+hg38	CHAMP1	ATAC	held-out cell lines	2	0.4986	0.5072	
+hg38	CHCHD3	ATAC	chromosome split	2	0.4935	0.5051	
+hg38	CHCHD3	H3K27ac	held-out cell lines	2	0.5572	0.5426	
+hg38	CIC	ATAC	held-out cell lines	4	0.4658	0.4893	3
+hg38	CLOCK	ATAC	held-out cell lines	2	0.5133	0.5201	
+hg38	CLOCK	ATAC+H3K27ac	held-out cell lines	2	0.5756	0.5664	
+hg38	CPXCR1	ATAC	chromosome split	1	0.7274	0.6966	2
+hg38	CREB1	ATAC	held-out cell lines	12	0.7698	0.8015	1
+hg38	CREB1	ATAC+H3K27ac	held-out cell lines	7	0.7321	0.7642	1
+hg38	CREB1	DNase	held-out cell lines	7	0.7269	0.7763	1
+hg38	CREB1	H3K27ac	held-out cell lines	7	0.737	0.7626	1
+hg38	CREB3	ATAC	chromosome split	2	0.5107	0.518	
+hg38	CREB3	ATAC+H3K27ac	held-out cell lines	2	0.579	0.5724	
+hg38	CREB3L1	ATAC	chromosome split	1	0.6569	0.6882	2
+hg38	CREB3L1	ATAC+H3K27ac	chromosome split	1	0.7023	0.7333	2
+hg38	CREB3L1	H3K27ac	chromosome split	1	0.6299	0.6605	2
+hg38	CREB3L2	ATAC	chromosome split	2	0.499	0.4977	
+hg38	CREB3L3	ATAC	chromosome split	1	0.7011	0.7129	2
+hg38	CREB3L4	ATAC	chromosome split	1	0.4957	0.4965	3
+hg38	CREB5	ATAC	held-out cell lines	2	0.521	0.5274	
+hg38	CREB5	ATAC+H3K27ac	held-out cell lines	2	0.545	0.5461	
+hg38	CREBL2	H3K27ac	chromosome split	1	0.6539	0.6096	2
+hg38	CREM	ATAC	held-out cell lines	4	0.6879	0.7176	2
+hg38	CREM	ATAC+H3K27ac	chromosome split	3	0.7157	0.7649	2
+hg38	CREM	DNase	held-out cell lines	4	0.7314	0.7601	2
+hg38	CREM	H3K27ac	chromosome split	3	0.7471	0.771	2
+hg38	CRX	ATAC	chromosome split	1	0.842	0.8182	2
+hg38	CSRNP1	ATAC	held-out cell lines	2	0.5312	0.5318	
+hg38	CSRNP1	H3K27ac	chromosome split	1	0.6851	0.684	2
+hg38	CSRNP2	ATAC	held-out cell lines	2	0.6065	0.5945	
+hg38	CSRNP2	H3K27ac	chromosome split	1	0.6782	0.6443	2
+hg38	CSRNP3	ATAC	chromosome split	2	0.4502	0.4687	
+hg38	CTCF	ATAC	held-out cell lines	38	0.9678	0.9657	1
+hg38	CTCF	ATAC+H3K27ac	held-out cell lines	6	0.971	0.9733	2
+hg38	CTCF	DNase	held-out cell lines	72	0.9754	0.9759	1
+hg38	CTCF	H3K27ac	held-out cell lines	31	0.8799	0.8855	1
+hg38	CTCFL	ATAC	held-out cell lines	4	0.8784	0.8755	2
+hg38	CTCFL	ATAC+H3K27ac	held-out cell lines	4	0.8697	0.861	2
+hg38	CTCFL	H3K27ac	held-out cell lines	5	0.6065	0.594	2
+hg38	CUX1	ATAC	held-out cell lines	4	0.5975	0.5983	2
+hg38	CUX1	ATAC+H3K27ac	chromosome split	3	0.6353	0.6165	2
+hg38	CUX1	DNase	held-out cell lines	3	0.553	0.5689	2
+hg38	CUX1	H3K27ac	held-out cell lines	3	0.598	0.5932	2
+hg38	CXXC1	ATAC	held-out cell lines	2	0.6965	0.6703	
+hg38	CXXC4	ATAC	chromosome split	1	0.7861	0.8226	2
+hg38	CXXC5	ATAC	held-out cell lines	3	0.5231	0.5236	3
+hg38	CXXC5	H3K27ac	chromosome split	1	0.8444	0.8444	2
+hg38	DACH1	ATAC	held-out cell lines	2	0.5724	0.5494	
+hg38	DACH2	ATAC	chromosome split	1	0.5978	0.584	2
+hg38	DBP	ATAC	chromosome split	2	0.4886	0.4951	
+hg38	DBP	H3K27ac	chromosome split	1	0.5109	0.5144	3
+hg38	DDIT3	ATAC	held-out cell lines	4	0.5921	0.5875	2
+hg38	DDIT3	ATAC+H3K27ac	held-out cell lines	2	0.5779	0.5676	
+hg38	DEAF1	ATAC	chromosome split	1	0.5161	0.5362	3
+hg38	DEAF1	H3K27ac	chromosome split	1	0.5032	0.5033	3
+hg38	DLX1	ATAC	chromosome split	1	0.6155	0.5889	2
+hg38	DLX2	ATAC	chromosome split	1	0.7742	0.7231	2
+hg38	DLX3	ATAC	chromosome split	1	0.61	0.5836	2
+hg38	DLX4	ATAC	held-out cell lines	2	0.5168	0.5068	
+hg38	DLX5	ATAC	held-out cell lines	2	0.5556	0.544	
+hg38	DLX5	ATAC+H3K27ac	chromosome split	1	0.6921	0.6879	2
+hg38	DLX5	H3K27ac	chromosome split	1	0.609	0.5935	2
+hg38	DLX6	ATAC	held-out cell lines	2	0.5996	0.5918	
+hg38	DLX6	ATAC+H3K27ac	held-out cell lines	2	0.5507	0.5284	
+hg38	DMBX1	ATAC	chromosome split	1	0.5184	0.5278	3
+hg38	DMBX1	ATAC+H3K27ac	chromosome split	1	0.6273	0.6285	2
+hg38	DMBX1	H3K27ac	chromosome split	1	0.5582	0.5754	2
+hg38	DMRT1	ATAC	chromosome split	1	0.6189	0.6051	2
+hg38	DMRTB1	ATAC	chromosome split	1	0.6252	0.5882	2
+hg38	DMTF1	ATAC	chromosome split	1	0.6408	0.6803	2
+hg38	DMTF1	DNase	held-out cell lines	2	0.5009	0.5033	
+hg38	DNMT1	ATAC	held-out cell lines	2	0.7324	0.6973	
+hg38	DOT1L	ATAC	held-out cell lines	4	0.5461	0.5304	3
+hg38	DR1	ATAC	chromosome split	1	0.5746	0.5556	2
+hg38	DRAP1	ATAC	held-out cell lines	4	0.5451	0.5444	3
+hg38	DUX4	ATAC	held-out cell lines	2	0.5891	0.6203	
+hg38	DUX4	ATAC+H3K27ac	chromosome split	1	0.7571	0.743	2
+hg38	DUX4	H3K27ac	chromosome split	1	0.6748	0.67	2
+hg38	E2F1	ATAC	held-out cell lines	14	0.8857	0.8857	1
+hg38	E2F1	ATAC+H3K27ac	held-out cell lines	8	0.7534	0.7927	1
+hg38	E2F1	DNase	held-out cell lines	4	0.6576	0.6642	2
+hg38	E2F1	H3K27ac	held-out cell lines	10	0.8162	0.7893	1
+hg38	E2F2	ATAC	chromosome split	2	0.487	0.492	
+hg38	E2F2	H3K27ac	chromosome split	1	0.6885	0.6843	2
+hg38	E2F3	ATAC	held-out cell lines	4	0.7598	0.7597	2
+hg38	E2F3	ATAC+H3K27ac	chromosome split	1	0.6266	0.6589	2
+hg38	E2F3	H3K27ac	chromosome split	1	0.5349	0.5518	2
+hg38	E2F4	ATAC	held-out cell lines	11	0.7757	0.8267	1
+hg38	E2F4	ATAC+H3K27ac	held-out cell lines	5	0.6254	0.621	2
+hg38	E2F4	DNase	held-out cell lines	5	0.8153	0.835	2
+hg38	E2F4	H3K27ac	held-out cell lines	5	0.7152	0.7077	2
+hg38	E2F5	ATAC	held-out cell lines	3	0.5583	0.5411	3
+hg38	E2F5	H3K27ac	held-out cell lines	2	0.5882	0.5625	
+hg38	E2F6	ATAC	chromosome split	4	0.6589	0.6647	2
+hg38	E2F6	ATAC+H3K27ac	held-out cell lines	2	0.6535	0.6655	
+hg38	E2F6	DNase	held-out cell lines	3	0.7544	0.7267	2
+hg38	E2F7	ATAC	held-out cell lines	2	0.5177	0.525	
+hg38	E2F7	ATAC+H3K27ac	held-out cell lines	2	0.539	0.5384	
+hg38	E2F8	ATAC	held-out cell lines	6	0.6203	0.6511	2
+hg38	E2F8	DNase	held-out cell lines	3	0.6156	0.6014	2
+hg38	E4F1	ATAC	chromosome split	1	0.7244	0.7221	2
+hg38	EBF1	ATAC	held-out cell lines	8	0.8031	0.8169	1
+hg38	EBF1	ATAC+H3K27ac	held-out cell lines	4	0.7436	0.7401	2
+hg38	EBF1	H3K27ac	held-out cell lines	4	0.695	0.6893	2
+hg38	EBF3	ATAC	chromosome split	1	0.7807	0.7889	2
+hg38	EBF3	ATAC+H3K27ac	chromosome split	1	0.7554	0.7614	2
+hg38	EBF3	H3K27ac	chromosome split	1	0.6365	0.6445	2
+hg38	EGR1	ATAC	held-out cell lines	13	0.7417	0.77	1
+hg38	EGR1	ATAC+H3K27ac	held-out cell lines	7	0.7416	0.7067	2
+hg38	EGR1	DNase	held-out cell lines	6	0.7913	0.827	1
+hg38	EGR1	H3K27ac	held-out cell lines	7	0.6555	0.6588	2
+hg38	EGR2	ATAC	chromosome split	1	0.7461	0.7226	2
+hg38	EGR3	ATAC	chromosome split	1	0.7466	0.7157	2
+hg38	EHF	ATAC	chromosome split	1	0.716	0.7314	2
+hg38	ELF1	ATAC	held-out cell lines	8	0.7551	0.7868	1
+hg38	ELF1	ATAC+H3K27ac	held-out cell lines	8	0.761	0.7887	1
+hg38	ELF1	DNase	held-out cell lines	6	0.8294	0.8509	1
+hg38	ELF1	H3K27ac	held-out cell lines	8	0.7423	0.7644	1
+hg38	ELF2	ATAC	held-out cell lines	2	0.6173	0.6238	
+hg38	ELF2	ATAC+H3K27ac	chromosome split	1	0.6	0.6283	2
+hg38	ELF2	H3K27ac	chromosome split	1	0.5749	0.6032	2
+hg38	ELF3	ATAC	held-out cell lines	2	0.5898	0.5949	
+hg38	ELF3	ATAC+H3K27ac	chromosome split	1	0.7318	0.7784	2
+hg38	ELF3	H3K27ac	chromosome split	1	0.8583	0.8445	2
+hg38	ELF4	ATAC	held-out cell lines	3	0.6694	0.6913	2
+hg38	ELF4	ATAC+H3K27ac	held-out cell lines	2	0.6102	0.6234	
+hg38	ELF4	DNase	held-out cell lines	3	0.5907	0.598	2
+hg38	ELF5	ATAC	chromosome split	1	0.5663	0.601	2
+hg38	ELK1	ATAC	held-out cell lines	8	0.6971	0.7331	1
+hg38	ELK1	ATAC+H3K27ac	held-out cell lines	6	0.6516	0.6671	2
+hg38	ELK1	DNase	held-out cell lines	4	0.7359	0.7832	2
+hg38	ELK1	H3K27ac	held-out cell lines	6	0.6434	0.6612	2
+hg38	ELK3	ATAC	chromosome split	2	0.4938	0.4862	
+hg38	ELK3	ATAC+H3K27ac	chromosome split	1	0.5412	0.5305	3
+hg38	ELK3	H3K27ac	chromosome split	1	0.5069	0.5108	3
+hg38	ELK4	ATAC	held-out cell lines	2	0.6032	0.5995	
+hg38	ELK4	ATAC+H3K27ac	held-out cell lines	2	0.6223	0.6058	
+hg38	EMX1	ATAC	chromosome split	1	0.4991	0.5004	3
+hg38	EN1	ATAC	held-out cell lines	5	0.5188	0.5239	3
+hg38	EOMES	ATAC	held-out cell lines	3	0.6235	0.6444	2
+hg38	EPAS1	ATAC	held-out cell lines	14	0.7331	0.7835	1
+hg38	EPAS1	ATAC+H3K27ac	chromosome split	4	0.799	0.8216	2
+hg38	EPAS1	H3K27ac	held-out cell lines	5	0.7051	0.6686	2
+hg38	ERF	ATAC	held-out cell lines	3	0.5405	0.5271	3
+hg38	ERF	ATAC+H3K27ac	held-out cell lines	2	0.5427	0.554	
+hg38	ERG	ATAC	held-out cell lines	16	0.7427	0.7443	1
+hg38	ERG	ATAC+H3K27ac	held-out cell lines	9	0.6895	0.6716	2
+hg38	ERG	H3K27ac	held-out cell lines	9	0.5789	0.5839	2
+hg38	ESR1	ATAC	held-out cell lines	15	0.7771	0.7773	1
+hg38	ESR1	ATAC+H3K27ac	held-out cell lines	4	0.6035	0.6466	2
+hg38	ESR1	DNase	held-out cell lines	2	0.5619	0.5878	
+hg38	ESR1	H3K27ac	held-out cell lines	8	0.6067	0.6331	2
+hg38	ESR2	ATAC	held-out cell lines	4	0.6819	0.6516	2
+hg38	ESRRA	ATAC	held-out cell lines	9	0.6841	0.695	1
+hg38	ESRRA	ATAC+H3K27ac	held-out cell lines	6	0.6572	0.674	2
+hg38	ESRRA	DNase	held-out cell lines	5	0.6769	0.7052	2
+hg38	ESRRA	H3K27ac	held-out cell lines	6	0.6307	0.6432	2
+hg38	ESRRB	ATAC	chromosome split	1	0.5031	0.4995	3
+hg38	ESRRB	ATAC+H3K27ac	chromosome split	1	0.52	0.5116	3
+hg38	ESRRB	H3K27ac	chromosome split	1	0.5089	0.5072	3
+hg38	ESRRG	ATAC	chromosome split	3	0.6484	0.6699	2
+hg38	ETS1	ATAC	held-out cell lines	13	0.809	0.806	1
+hg38	ETS1	ATAC+H3K27ac	held-out cell lines	6	0.7479	0.7397	1
+hg38	ETS1	DNase	held-out cell lines	4	0.7174	0.7087	2
+hg38	ETS1	H3K27ac	held-out cell lines	9	0.6624	0.6773	1
+hg38	ETS2	ATAC	chromosome split	2	0.7046	0.6624	
+hg38	ETS2	ATAC+H3K27ac	chromosome split	1	0.5446	0.5359	3
+hg38	ETS2	H3K27ac	chromosome split	1	0.5208	0.5195	3
+hg38	ETV1	ATAC	held-out cell lines	5	0.7799	0.7947	2
+hg38	ETV1	ATAC+H3K27ac	held-out cell lines	3	0.7194	0.7157	2
+hg38	ETV1	H3K27ac	held-out cell lines	3	0.6754	0.6402	2
+hg38	ETV2	ATAC	chromosome split	1	0.6766	0.6884	2
+hg38	ETV3	ATAC	chromosome split	1	0.6477	0.6728	2
+hg38	ETV3	ATAC+H3K27ac	chromosome split	1	0.726	0.7578	2
+hg38	ETV3	H3K27ac	chromosome split	1	0.6078	0.6542	2
+hg38	ETV4	ATAC	held-out cell lines	2	0.5806	0.5771	
+hg38	ETV4	ATAC+H3K27ac	chromosome split	1	0.6511	0.6625	2
+hg38	ETV4	H3K27ac	chromosome split	1	0.6249	0.6389	2
+hg38	ETV5	ATAC	held-out cell lines	4	0.6511	0.6655	2
+hg38	ETV5	ATAC+H3K27ac	held-out cell lines	2	0.6824	0.7061	
+hg38	ETV5	DNase	held-out cell lines	2	0.6402	0.6734	
+hg38	ETV6	ATAC	held-out cell lines	8	0.5653	0.5425	3
+hg38	ETV6	ATAC+H3K27ac	held-out cell lines	4	0.5672	0.5644	2
+hg38	ETV6	DNase	held-out cell lines	3	0.5678	0.5647	2
+hg38	ETV6	H3K27ac	held-out cell lines	4	0.5435	0.5532	2
+hg38	ETV7	ATAC	chromosome split	1	0.5239	0.5205	3
+hg38	FAM170A	ATAC	chromosome split	1	0.7262	0.7017	2
+hg38	FBXL19	ATAC	chromosome split	1	0.5145	0.5139	3
+hg38	FEV	ATAC	chromosome split	1	0.5448	0.5441	3
+hg38	FEZF1	ATAC	chromosome split	1	0.592	0.5877	2
+hg38	FIZ1	ATAC	chromosome split	1	0.7038	0.7289	2
+hg38	FLI1	ATAC	held-out cell lines	15	0.7865	0.7838	1
+hg38	FLI1	ATAC+H3K27ac	held-out cell lines	6	0.6819	0.6519	2
+hg38	FLI1	H3K27ac	held-out cell lines	10	0.5901	0.5805	2
+hg38	FLYWCH1	ATAC	held-out cell lines	3	0.6388	0.6375	2
+hg38	FLYWCH1	H3K27ac	chromosome split	1	0.5215	0.5264	3
+hg38	FOS	ATAC	held-out cell lines	14	0.7046	0.699	1
+hg38	FOS	ATAC+H3K27ac	held-out cell lines	6	0.7402	0.7312	1
+hg38	FOS	DNase	held-out cell lines	5	0.7187	0.7484	2
+hg38	FOS	H3K27ac	held-out cell lines	6	0.6086	0.616	2
+hg38	FOSB	ATAC	chromosome split	1	0.5208	0.5302	3
+hg38	FOSB	ATAC+H3K27ac	chromosome split	1	0.5374	0.5741	2
+hg38	FOSB	H3K27ac	chromosome split	1	0.5202	0.5183	3
+hg38	FOSL1	ATAC	held-out cell lines	14	0.7487	0.7474	1
+hg38	FOSL1	ATAC+H3K27ac	held-out cell lines	7	0.7309	0.7008	2
+hg38	FOSL1	DNase	held-out cell lines	4	0.7554	0.7967	2
+hg38	FOSL1	H3K27ac	held-out cell lines	7	0.6701	0.6534	1
+hg38	FOSL2	ATAC	held-out cell lines	16	0.8233	0.8187	1
+hg38	FOSL2	ATAC+H3K27ac	held-out cell lines	6	0.7858	0.7644	2
+hg38	FOSL2	DNase	held-out cell lines	3	0.7691	0.8034	2
+hg38	FOSL2	H3K27ac	held-out cell lines	6	0.7527	0.7206	2
+hg38	FOXA1	ATAC	held-out cell lines	27	0.8242	0.8189	1
+hg38	FOXA1	ATAC+H3K27ac	held-out cell lines	17	0.7707	0.7651	1
+hg38	FOXA1	DNase	held-out cell lines	4	0.8226	0.833	2
+hg38	FOXA1	H3K27ac	held-out cell lines	20	0.7065	0.7015	1
+hg38	FOXA2	ATAC	held-out cell lines	15	0.8478	0.838	1
+hg38	FOXA2	ATAC+H3K27ac	held-out cell lines	11	0.8039	0.7975	1
+hg38	FOXA2	H3K27ac	held-out cell lines	12	0.7205	0.7163	1
+hg38	FOXA3	ATAC	held-out cell lines	2	0.6068	0.6117	
+hg38	FOXA3	ATAC+H3K27ac	held-out cell lines	2	0.6486	0.6592	
+hg38	FOXA3	DNase	held-out cell lines	2	0.6326	0.664	
+hg38	FOXB1	ATAC	chromosome split	1	0.5601	0.6022	2
+hg38	FOXC1	ATAC	held-out cell lines	8	0.7004	0.6491	2
+hg38	FOXC1	ATAC+H3K27ac	chromosome split	1	0.6842	0.7359	2
+hg38	FOXC2	ATAC	chromosome split	1	0.6661	0.6779	2
+hg38	FOXD2	ATAC	chromosome split	1	0.5307	0.5268	3
+hg38	FOXF1	ATAC	held-out cell lines	2	0.8422	0.8445	
+hg38	FOXF2	ATAC	chromosome split	1	0.5934	0.5827	2
+hg38	FOXF2	ATAC+H3K27ac	chromosome split	1	0.6412	0.6661	2
+hg38	FOXF2	H3K27ac	chromosome split	1	0.6362	0.6114	2
+hg38	FOXG1	ATAC	chromosome split	1	0.5534	0.5357	3
+hg38	FOXJ2	ATAC	chromosome split	1	0.5324	0.5364	3
+hg38	FOXJ2	ATAC+H3K27ac	chromosome split	1	0.5832	0.589	2
+hg38	FOXJ2	H3K27ac	chromosome split	1	0.5272	0.5405	3
+hg38	FOXJ3	ATAC	held-out cell lines	4	0.5445	0.5436	3
+hg38	FOXJ3	ATAC+H3K27ac	held-out cell lines	2	0.5538	0.5576	
+hg38	FOXJ3	DNase	chromosome split	4	0.582	0.589	2
+hg38	FOXK1	ATAC	held-out cell lines	6	0.709	0.7186	1
+hg38	FOXK1	ATAC+H3K27ac	held-out cell lines	4	0.6589	0.6315	2
+hg38	FOXK1	DNase	held-out cell lines	3	0.5721	0.6118	2
+hg38	FOXK1	H3K27ac	held-out cell lines	4	0.5778	0.5645	2
+hg38	FOXK2	ATAC	chromosome split	5	0.5674	0.5656	2
+hg38	FOXK2	DNase	held-out cell lines	3	0.7364	0.732	2
+hg38	FOXK2	H3K27ac	chromosome split	5	0.5288	0.5357	3
+hg38	FOXM1	ATAC	held-out cell lines	5	0.7205	0.7384	2
+hg38	FOXM1	DNase	held-out cell lines	4	0.5172	0.5332	3
+hg38	FOXN3	ATAC	chromosome split	1	0.5052	0.5082	3
+hg38	FOXO1	ATAC	held-out cell lines	6	0.6617	0.6359	2
+hg38	FOXO1	ATAC+H3K27ac	held-out cell lines	5	0.6303	0.6032	2
+hg38	FOXO1	H3K27ac	held-out cell lines	5	0.5996	0.565	2
+hg38	FOXO3	ATAC	held-out cell lines	2	0.5363	0.5257	
+hg38	FOXO4	ATAC	held-out cell lines	3	0.5037	0.5092	3
+hg38	FOXO4	ATAC+H3K27ac	held-out cell lines	2	0.5214	0.5265	
+hg38	FOXP1	ATAC	held-out cell lines	9	0.6302	0.6261	2
+hg38	FOXP1	ATAC+H3K27ac	held-out cell lines	5	0.6148	0.6073	2
+hg38	FOXP1	DNase	held-out cell lines	3	0.5021	0.5063	3
+hg38	FOXP1	H3K27ac	held-out cell lines	5	0.5602	0.5857	2
+hg38	FOXP2	ATAC	held-out cell lines	2	0.5733	0.5663	
+hg38	FOXP3	ATAC	chromosome split	1	0.5678	0.5628	2
+hg38	FOXP3	ATAC+H3K27ac	chromosome split	1	0.6646	0.6336	2
+hg38	FOXP3	H3K27ac	chromosome split	1	0.5229	0.5254	3
+hg38	FOXP4	ATAC	held-out cell lines	3	0.6423	0.6651	2
+hg38	FOXP4	ATAC+H3K27ac	held-out cell lines	2	0.6063	0.6245	
+hg38	FOXP4	DNase	held-out cell lines	3	0.5165	0.5262	3
+hg38	FOXQ1	ATAC	chromosome split	1	0.543	0.561	2
+hg38	FOXQ1	ATAC+H3K27ac	chromosome split	1	0.6106	0.6279	2
+hg38	FOXQ1	H3K27ac	chromosome split	1	0.5301	0.5467	3
+hg38	FOXR2	ATAC	held-out cell lines	2	0.4932	0.5068	
+hg38	FOXS1	ATAC	chromosome split	1	0.5689	0.5588	2
+hg38	GABPA	ATAC	held-out cell lines	16	0.8573	0.8797	1
+hg38	GABPA	ATAC+H3K27ac	held-out cell lines	8	0.8131	0.8371	1
+hg38	GABPA	DNase	held-out cell lines	7	0.7461	0.8025	1
+hg38	GABPA	H3K27ac	held-out cell lines	9	0.7637	0.7998	1
+hg38	GATA1	ATAC	held-out cell lines	8	0.8578	0.8558	1
+hg38	GATA1	ATAC+H3K27ac	held-out cell lines	5	0.7862	0.7821	2
+hg38	GATA1	H3K27ac	held-out cell lines	5	0.6889	0.6931	2
+hg38	GATA2	ATAC	held-out cell lines	20	0.7832	0.7518	1
+hg38	GATA2	ATAC+H3K27ac	held-out cell lines	4	0.6637	0.6296	2
+hg38	GATA2	DNase	held-out cell lines	3	0.7473	0.739	2
+hg38	GATA2	H3K27ac	held-out cell lines	4	0.5661	0.5554	2
+hg38	GATA3	ATAC	held-out cell lines	19	0.8161	0.8035	1
+hg38	GATA3	ATAC+H3K27ac	held-out cell lines	11	0.7179	0.715	1
+hg38	GATA3	DNase	held-out cell lines	4	0.6859	0.6919	2
+hg38	GATA3	H3K27ac	held-out cell lines	12	0.7005	0.6943	1
+hg38	GATA4	ATAC	held-out cell lines	9	0.7278	0.7382	1
+hg38	GATA4	ATAC+H3K27ac	held-out cell lines	5	0.6687	0.642	2
+hg38	GATA4	H3K27ac	held-out cell lines	5	0.6148	0.6077	2
+hg38	GATA6	ATAC	held-out cell lines	14	0.7997	0.802	1
+hg38	GATA6	ATAC+H3K27ac	held-out cell lines	5	0.7354	0.734	2
+hg38	GATA6	H3K27ac	held-out cell lines	6	0.6927	0.6919	1
+hg38	GATAD2B	ATAC	held-out cell lines	2	0.5412	0.5243	
+hg38	GCM1	ATAC	held-out cell lines	2	0.6512	0.6571	
+hg38	GFI1	ATAC	held-out cell lines	4	0.6805	0.694	2
+hg38	GFI1	ATAC+H3K27ac	held-out cell lines	2	0.5774	0.5783	
+hg38	GFI1B	ATAC	held-out cell lines	2	0.6542	0.6722	
+hg38	GFI1B	ATAC+H3K27ac	chromosome split	1	0.7367	0.7669	2
+hg38	GFI1B	H3K27ac	chromosome split	1	0.5639	0.5566	2
+hg38	GLI1	ATAC	held-out cell lines	2	0.615	0.6098	
+hg38	GLI2	ATAC	chromosome split	2	0.5258	0.5301	
+hg38	GLI3	ATAC	chromosome split	1	0.5321	0.5141	3
+hg38	GLI4	ATAC	held-out cell lines	2	0.6122	0.587	
+hg38	GLI4	H3K27ac	chromosome split	1	0.6885	0.6892	2
+hg38	GLIS1	ATAC	chromosome split	1	0.7029	0.701	2
+hg38	GLIS2	ATAC	chromosome split	1	0.7002	0.682	2
+hg38	GLIS3	ATAC	held-out cell lines	4	0.531	0.5527	2
+hg38	GLMP	ATAC	held-out cell lines	2	0.5623	0.5498	
+hg38	GLMP	H3K27ac	chromosome split	1	0.6012	0.5836	2
+hg38	GMEB1	ATAC	held-out cell lines	2	0.63	0.6534	
+hg38	GMEB1	ATAC+H3K27ac	held-out cell lines	2	0.6671	0.676	
+hg38	GMEB1	DNase	held-out cell lines	2	0.6066	0.6056	
+hg38	GMEB2	ATAC	chromosome split	1	0.5408	0.5422	3
+hg38	GMEB2	ATAC+H3K27ac	chromosome split	1	0.6213	0.5992	2
+hg38	GMEB2	H3K27ac	chromosome split	1	0.533	0.5305	3
+hg38	GPBP1L1	ATAC	held-out cell lines	2	0.5418	0.543	
+hg38	GRHL1	ATAC	chromosome split	2	0.4722	0.4896	
+hg38	GRHL1	ATAC+H3K27ac	chromosome split	2	0.4664	0.4812	
+hg38	GRHL2	ATAC	held-out cell lines	7	0.8579	0.8693	1
+hg38	GRHL2	ATAC+H3K27ac	held-out cell lines	2	0.6462	0.6442	
+hg38	GRHL2	H3K27ac	held-out cell lines	3	0.6668	0.7051	2
+hg38	GRHL3	ATAC	held-out cell lines	2	0.5568	0.5621	
+hg38	GSX2	ATAC	chromosome split	1	0.6726	0.6607	2
+hg38	GTF2B	ATAC	chromosome split	1	0.8689	0.8226	2
+hg38	GTF2I	ATAC	chromosome split	1	0.7892	0.7396	2
+hg38	GTF2IRD2	ATAC	chromosome split	1	0.8521	0.8531	2
+hg38	GZF1	H3K27ac	chromosome split	1	0.616	0.5999	2
+hg38	HAND1	ATAC	held-out cell lines	2	0.62	0.6314	
+hg38	HAND2	ATAC	held-out cell lines	4	0.7171	0.7303	2
+hg38	HAND2	ATAC+H3K27ac	chromosome split	3	0.7285	0.7309	2
+hg38	HAND2	H3K27ac	chromosome split	3	0.5774	0.5646	2
+hg38	HBP1	ATAC	chromosome split	1	0.537	0.5395	3
+hg38	HES1	ATAC	chromosome split	3	0.4992	0.5112	3
+hg38	HES1	ATAC+H3K27ac	held-out cell lines	2	0.4876	0.494	
+hg38	HES2	ATAC	chromosome split	1	0.5648	0.5871	2
+hg38	HES2	ATAC+H3K27ac	chromosome split	1	0.7109	0.7524	2
+hg38	HES2	H3K27ac	chromosome split	1	0.5137	0.5236	3
+hg38	HES4	ATAC	chromosome split	1	0.7481	0.7508	2
+hg38	HEY1	ATAC	chromosome split	2	0.4692	0.4792	
+hg38	HEY1	ATAC+H3K27ac	chromosome split	1	0.5632	0.5604	2
+hg38	HEY1	H3K27ac	chromosome split	1	0.5042	0.5054	3
+hg38	HEY2	ATAC	chromosome split	1	0.5836	0.6307	2
+hg38	HEYL	ATAC	chromosome split	2	0.4558	0.4834	
+hg38	HEYL	H3K27ac	chromosome split	1	0.5677	0.5577	2
+hg38	HHEX	ATAC	held-out cell lines	2	0.6298	0.622	
+hg38	HIC1	ATAC	held-out cell lines	2	0.6194	0.5904	
+hg38	HIC2	ATAC	chromosome split	1	0.5694	0.6005	2
+hg38	HIC2	ATAC+H3K27ac	chromosome split	1	0.6094	0.6405	2
+hg38	HIC2	H3K27ac	chromosome split	1	0.5791	0.5745	2
+hg38	HIF1A	ATAC	held-out cell lines	12	0.7807	0.7944	1
+hg38	HIF1A	ATAC+H3K27ac	held-out cell lines	2	0.7562	0.7708	
+hg38	HIF1A	H3K27ac	held-out cell lines	3	0.636	0.6559	2
+hg38	HIF3A	ATAC	chromosome split	1	0.5845	0.5913	2
+hg38	HINFP	ATAC	chromosome split	2	0.5664	0.5685	
+hg38	HINFP	ATAC+H3K27ac	chromosome split	2	0.5914	0.5819	
+hg38	HIVEP1	ATAC	held-out cell lines	3	0.4777	0.4827	3
+hg38	HLF	ATAC	held-out cell lines	2	0.7852	0.7994	
+hg38	HLF	ATAC+H3K27ac	chromosome split	1	0.798	0.8078	2
+hg38	HLF	H3K27ac	chromosome split	1	0.7116	0.7258	2
+hg38	HMBOX1	ATAC	chromosome split	1	0.5801	0.5777	2
+hg38	HMBOX1	ATAC+H3K27ac	chromosome split	1	0.6463	0.6395	2
+hg38	HMBOX1	H3K27ac	chromosome split	1	0.6406	0.6115	2
+hg38	HMG20A	ATAC	chromosome split	1	0.6996	0.7663	2
+hg38	HMG20B	ATAC	held-out cell lines	2	0.5234	0.5211	
+hg38	HMGN3	ATAC	chromosome split	1	0.7323	0.7198	2
+hg38	HNF1A	ATAC	held-out cell lines	2	0.7904	0.807	
+hg38	HNF1A	ATAC+H3K27ac	held-out cell lines	2	0.7315	0.7603	
+hg38	HNF1B	ATAC	chromosome split	1	0.6487	0.6639	
+hg38	HNF1B	ATAC+H3K27ac	held-out cell lines	2	0.634	0.6488	
+hg38	HNF4A	ATAC	held-out cell lines	15	0.7748	0.7894	1
+hg38	HNF4A	ATAC+H3K27ac	held-out cell lines	6	0.7436	0.7578	1
+hg38	HNF4A	H3K27ac	held-out cell lines	8	0.744	0.759	1
+hg38	HNF4G	ATAC	held-out cell lines	4	0.6274	0.6476	2
+hg38	HNF4G	ATAC+H3K27ac	held-out cell lines	4	0.6096	0.6227	2
+hg38	HNF4G	H3K27ac	held-out cell lines	4	0.5951	0.598	2
+hg38	HOMEZ	ATAC	held-out cell lines	3	0.5647	0.5364	3
+hg38	HOXA10	ATAC	chromosome split	2	0.5636	0.5682	
+hg38	HOXA10	H3K27ac	chromosome split	1	0.79	0.7844	2
+hg38	HOXA13	ATAC	chromosome split	1	0.6313	0.6245	2
+hg38	HOXA2	ATAC	chromosome split	1	0.672	0.6363	2
+hg38	HOXA3	ATAC	chromosome split	1	0.7385	0.7806	2
+hg38	HOXA3	ATAC+H3K27ac	chromosome split	1	0.771	0.8165	2
+hg38	HOXA3	H3K27ac	chromosome split	1	0.829	0.8164	2
+hg38	HOXA4	ATAC	chromosome split	1	0.7762	0.77	2
+hg38	HOXA5	ATAC	chromosome split	1	0.6655	0.7121	2
+hg38	HOXA5	ATAC+H3K27ac	chromosome split	1	0.7059	0.7566	2
+hg38	HOXA5	H3K27ac	chromosome split	1	0.744	0.7416	2
+hg38	HOXA6	ATAC	chromosome split	1	0.7098	0.7029	2
+hg38	HOXA7	ATAC	chromosome split	1	0.5055	0.5084	3
+hg38	HOXA7	ATAC+H3K27ac	chromosome split	1	0.5351	0.5749	2
+hg38	HOXA7	H3K27ac	chromosome split	1	0.5134	0.5069	3
+hg38	HOXA9	ATAC	held-out cell lines	3	0.6837	0.6609	2
+hg38	HOXA9	ATAC+H3K27ac	chromosome split	1	0.7933	0.8204	2
+hg38	HOXA9	H3K27ac	chromosome split	1	0.5546	0.5542	2
+hg38	HOXB13	ATAC	held-out cell lines	9	0.8241	0.8292	1
+hg38	HOXB13	ATAC+H3K27ac	held-out cell lines	5	0.6676	0.6712	2
+hg38	HOXB13	H3K27ac	held-out cell lines	5	0.6269	0.6015	2
+hg38	HOXB4	ATAC	held-out cell lines	2	0.5036	0.513	
+hg38	HOXB5	ATAC	chromosome split	1	0.5204	0.5371	3
+hg38	HOXB5	ATAC+H3K27ac	chromosome split	1	0.5587	0.6011	2
+hg38	HOXB5	H3K27ac	chromosome split	1	0.6827	0.6632	2
+hg38	HOXB6	ATAC	chromosome split	1	0.5063	0.5086	3
+hg38	HOXB6	ATAC+H3K27ac	chromosome split	1	0.5392	0.5394	3
+hg38	HOXB6	H3K27ac	chromosome split	1	0.5158	0.5196	3
+hg38	HOXB7	ATAC	held-out cell lines	2	0.5057	0.522	
+hg38	HOXB8	ATAC	held-out cell lines	2	0.5708	0.5484	
+hg38	HOXB8	ATAC+H3K27ac	chromosome split	1	0.5456	0.5329	3
+hg38	HOXB8	H3K27ac	chromosome split	1	0.5295	0.5211	3
+hg38	HOXC11	ATAC	held-out cell lines	2	0.4794	0.5252	
+hg38	HOXC5	ATAC	chromosome split	1	0.6092	0.6215	2
+hg38	HOXC6	ATAC	chromosome split	1	0.7544	0.6969	2
+hg38	HOXC8	ATAC	chromosome split	1	0.537	0.5212	3
+hg38	HOXC9	ATAC	chromosome split	1	0.7775	0.7492	2
+hg38	HOXD1	ATAC	held-out cell lines	1	0.502	0.5113	
+hg38	HOXD1	H3K27ac	chromosome split	1	0.7506	0.7519	2
+hg38	HOXD11	ATAC	chromosome split	1	0.4226	0.4606	3
+hg38	HOXD13	H3K27ac	chromosome split	1	0.7367	0.718	2
+hg38	HSF1	ATAC	held-out cell lines	11	0.7934	0.8251	1
+hg38	HSF1	ATAC+H3K27ac	chromosome split	3	0.618	0.6454	2
+hg38	HSF1	H3K27ac	chromosome split	3	0.6037	0.6396	2
+hg38	HSF2	ATAC	chromosome split	1	0.6123	0.6322	2
+hg38	HSF2	ATAC+H3K27ac	chromosome split	1	0.6601	0.669	2
+hg38	HSF2	H3K27ac	chromosome split	1	0.568	0.582	2
+hg38	HSF4	ATAC	chromosome split	1	0.5074	0.5089	3
+hg38	HSF4	ATAC+H3K27ac	chromosome split	1	0.6038	0.5852	2
+hg38	HSF4	H3K27ac	chromosome split	1	0.517	0.5266	3
+hg38	HSFX1	ATAC	chromosome split	1	0.5	0.5	3
+hg38	HSFX2	ATAC	chromosome split	1	0.7619	0.7755	2
+hg38	IKZF1	ATAC	held-out cell lines	10	0.6511	0.6587	1
+hg38	IKZF1	ATAC+H3K27ac	held-out cell lines	4	0.5354	0.5323	3
+hg38	IKZF1	DNase	chromosome split	3	0.5402	0.5455	3
+hg38	IKZF1	H3K27ac	held-out cell lines	6	0.5734	0.5374	3
+hg38	IKZF2	ATAC	held-out cell lines	2	0.5272	0.5222	
+hg38	IKZF2	ATAC+H3K27ac	chromosome split	1	0.681	0.7077	2
+hg38	IKZF3	ATAC	chromosome split	1	0.504	0.5007	3
+hg38	IKZF4	ATAC	chromosome split	1	0.6184	0.616	2
+hg38	IKZF4	H3K27ac	chromosome split	1	0.6573	0.629	2
+hg38	IKZF5	ATAC	chromosome split	1	0.6664	0.6776	2
+hg38	INSM1	ATAC	chromosome split	1	0.5235	0.5169	3
+hg38	INSM2	ATAC	chromosome split	1	0.5748	0.5947	2
+hg38	IRF1	ATAC	held-out cell lines	15	0.8098	0.8225	1
+hg38	IRF1	ATAC+H3K27ac	held-out cell lines	3	0.5597	0.5664	2
+hg38	IRF1	DNase	chromosome split	3	0.5057	0.5092	3
+hg38	IRF1	H3K27ac	held-out cell lines	4	0.5456	0.5645	2
+hg38	IRF2	ATAC	held-out cell lines	4	0.5183	0.5326	3
+hg38	IRF2	ATAC+H3K27ac	held-out cell lines	2	0.5537	0.5774	
+hg38	IRF2	DNase	chromosome split	3	0.5299	0.5588	2
+hg38	IRF3	ATAC	held-out cell lines	9	0.6855	0.6598	1
+hg38	IRF3	ATAC+H3K27ac	held-out cell lines	3	0.5205	0.5244	3
+hg38	IRF3	H3K27ac	held-out cell lines	3	0.622	0.5984	2
+hg38	IRF4	ATAC	held-out cell lines	11	0.604	0.6198	2
+hg38	IRF4	ATAC+H3K27ac	held-out cell lines	5	0.5887	0.5944	2
+hg38	IRF4	H3K27ac	held-out cell lines	7	0.559	0.5408	3
+hg38	IRF5	ATAC	held-out cell lines	2	0.5439	0.5549	
+hg38	IRF5	ATAC+H3K27ac	held-out cell lines	2	0.5506	0.5478	
+hg38	IRF5	DNase	held-out cell lines	2	0.5102	0.5068	
+hg38	IRF7	ATAC	chromosome split	1	0.6435	0.6476	2
+hg38	IRF8	ATAC	held-out cell lines	4	0.7545	0.7931	2
+hg38	IRF8	ATAC+H3K27ac	held-out cell lines	4	0.7365	0.7766	2
+hg38	IRF8	H3K27ac	held-out cell lines	4	0.6596	0.6878	2
+hg38	IRF9	ATAC	held-out cell lines	3	0.5188	0.5206	3
+hg38	IRF9	ATAC+H3K27ac	held-out cell lines	2	0.5595	0.547	
+hg38	IRX2	ATAC	held-out cell lines	1	0.5315	0.572	
+hg38	IRX3	ATAC	chromosome split	1	0.4684	0.4677	
+hg38	IRX3	H3K27ac	chromosome split	1	0.6405	0.6464	2
+hg38	ISL1	ATAC	held-out cell lines	7	0.6853	0.6571	1
+hg38	ISL1	ATAC+H3K27ac	held-out cell lines	2	0.6028	0.5918	
+hg38	ISL2	ATAC	chromosome split	1	0.6622	0.7008	2
+hg38	ISL2	ATAC+H3K27ac	chromosome split	1	0.7487	0.7903	2
+hg38	ISX	ATAC	chromosome split	1	0.5235	0.5218	3
+hg38	JAZF1	ATAC	held-out cell lines	4	0.5259	0.5092	3
+hg38	JDP2	ATAC	held-out cell lines	2	0.5023	0.5042	
+hg38	JDP2	ATAC+H3K27ac	chromosome split	1	0.54	0.5303	3
+hg38	JDP2	H3K27ac	chromosome split	1	0.5152	0.5114	3
+hg38	JRK	ATAC	chromosome split	1	0.6289	0.666	2
+hg38	JUN	ATAC	held-out cell lines	29	0.7158	0.7149	1
+hg38	JUN	ATAC+H3K27ac	held-out cell lines	11	0.7057	0.6969	1
+hg38	JUN	DNase	held-out cell lines	4	0.5536	0.5643	2
+hg38	JUN	H3K27ac	held-out cell lines	14	0.6838	0.6811	1
+hg38	JUNB	ATAC	held-out cell lines	19	0.8175	0.818	1
+hg38	JUNB	ATAC+H3K27ac	held-out cell lines	10	0.7765	0.7632	1
+hg38	JUNB	DNase	held-out cell lines	3	0.6008	0.6415	2
+hg38	JUNB	H3K27ac	held-out cell lines	11	0.7337	0.7202	1
+hg38	JUND	ATAC	held-out cell lines	18	0.7173	0.747	1
+hg38	JUND	ATAC+H3K27ac	held-out cell lines	11	0.7375	0.7661	1
+hg38	JUND	DNase	held-out cell lines	7	0.6513	0.6841	1
+hg38	JUND	H3K27ac	held-out cell lines	11	0.6656	0.692	1
+hg38	KAT7	ATAC	held-out cell lines	5	0.7008	0.6832	2
+hg38	KAT7	H3K27ac	chromosome split	1	0.6461	0.6395	2
+hg38	KCNIP3	ATAC	chromosome split	1	0.7475	0.7478	2
+hg38	KDM2B	ATAC	held-out cell lines	2	0.8312	0.8225	
+hg38	KIN	ATAC	chromosome split	1	0.7972	0.78	2
+hg38	KLF1	ATAC	held-out cell lines	4	0.7433	0.7337	2
+hg38	KLF1	ATAC+H3K27ac	held-out cell lines	2	0.6659	0.6514	
+hg38	KLF10	ATAC	held-out cell lines	5	0.6488	0.6648	2
+hg38	KLF10	ATAC+H3K27ac	held-out cell lines	2	0.558	0.5408	
+hg38	KLF11	ATAC	chromosome split	2	0.4858	0.5044	
+hg38	KLF11	ATAC+H3K27ac	chromosome split	1	0.6584	0.6838	2
+hg38	KLF11	H3K27ac	chromosome split	1	0.6442	0.655	2
+hg38	KLF12	ATAC	held-out cell lines	2	0.6936	0.6647	
+hg38	KLF13	ATAC	chromosome split	2	0.5496	0.5689	
+hg38	KLF13	ATAC+H3K27ac	held-out cell lines	2	0.557	0.5772	
+hg38	KLF14	ATAC	chromosome split	1	0.6579	0.6411	2
+hg38	KLF15	ATAC	held-out cell lines	2	0.5888	0.5696	
+hg38	KLF15	ATAC+H3K27ac	chromosome split	1	0.5928	0.5996	2
+hg38	KLF15	H3K27ac	chromosome split	1	0.6848	0.6355	2
+hg38	KLF16	ATAC	chromosome split	2	0.4879	0.4927	
+hg38	KLF16	ATAC+H3K27ac	chromosome split	2	0.5002	0.5034	
+hg38	KLF16	DNase	chromosome split	2	0.5	0.5	
+hg38	KLF17	ATAC	chromosome split	1	0.6613	0.6129	2
+hg38	KLF3	ATAC	chromosome split	1	0.8729	0.8673	2
+hg38	KLF3	ATAC+H3K27ac	chromosome split	1	0.8677	0.8676	2
+hg38	KLF3	H3K27ac	chromosome split	1	0.7673	0.7682	2
+hg38	KLF4	ATAC	held-out cell lines	6	0.697	0.6924	2
+hg38	KLF4	ATAC+H3K27ac	held-out cell lines	3	0.7452	0.7284	2
+hg38	KLF4	H3K27ac	held-out cell lines	4	0.622	0.6119	2
+hg38	KLF5	ATAC	held-out cell lines	10	0.7977	0.7941	1
+hg38	KLF5	ATAC+H3K27ac	held-out cell lines	4	0.8133	0.8204	2
+hg38	KLF5	H3K27ac	held-out cell lines	6	0.6662	0.664	1
+hg38	KLF6	ATAC	chromosome split	1	0.5378	0.5134	
+hg38	KLF6	ATAC+H3K27ac	held-out cell lines	2	0.6247	0.6244	
+hg38	KLF7	ATAC	chromosome split	1	0.6462	0.6441	2
+hg38	KLF8	ATAC	chromosome split	1	0.6441	0.6455	2
+hg38	KLF9	ATAC+H3K27ac	held-out cell lines	2	0.5824	0.6142	
+hg38	KLF9	DNase	held-out cell lines	2	0.6768	0.6904	
+hg38	L3MBTL4	ATAC	held-out cell lines	2	0.6225	0.6107	
+hg38	LBX2	ATAC	chromosome split	1	0.5337	0.55	2
+hg38	LBX2	ATAC+H3K27ac	chromosome split	1	0.5546	0.5687	2
+hg38	LBX2	H3K27ac	chromosome split	1	0.5418	0.5338	3
+hg38	LCOR	ATAC	chromosome split	1	0.7547	0.7617	2
+hg38	LCORL	H3K27ac	chromosome split	1	0.8227	0.8026	2
+hg38	LEF1	ATAC	held-out cell lines	8	0.635	0.6331	2
+hg38	LEF1	ATAC+H3K27ac	held-out cell lines	4	0.6293	0.6131	2
+hg38	LEF1	H3K27ac	held-out cell lines	4	0.5589	0.5456	3
+hg38	LEUTX	ATAC	chromosome split	1	0.7886	0.7727	2
+hg38	LHX2	ATAC	chromosome split	1	0.7629	0.7617	2
+hg38	LHX2	ATAC+H3K27ac	chromosome split	1	0.7478	0.7497	2
+hg38	LHX2	H3K27ac	chromosome split	1	0.6114	0.6396	2
+hg38	LHX3	ATAC	chromosome split	1	0.7316	0.6991	2
+hg38	LHX6	ATAC	chromosome split	1	0.6876	0.6618	2
+hg38	LHX9	ATAC	chromosome split	1	0.8008	0.7749	2
+hg38	LIN28B	ATAC	held-out cell lines	2	0.5931	0.6356	
+hg38	LIN54	ATAC	chromosome split	1	0.7236	0.7736	2
+hg38	LIN54	ATAC+H3K27ac	chromosome split	1	0.7623	0.8141	2
+hg38	LIN54	H3K27ac	chromosome split	1	0.8424	0.8285	2
+hg38	LYL1	ATAC	held-out cell lines	6	0.6626	0.6864	1
+hg38	MAF	ATAC	chromosome split	3	0.6689	0.6868	2
+hg38	MAF	ATAC+H3K27ac	chromosome split	1	0.6782	0.6883	2
+hg38	MAF	H3K27ac	chromosome split	1	0.6148	0.6129	2
+hg38	MAFB	ATAC	held-out cell lines	3	0.5175	0.5482	3
+hg38	MAFB	ATAC+H3K27ac	held-out cell lines	2	0.7101	0.6875	
+hg38	MAFF	ATAC	held-out cell lines	5	0.669	0.6869	2
+hg38	MAFF	ATAC+H3K27ac	chromosome split	1	0.8284	0.7999	
+hg38	MAFF	DNase	held-out cell lines	3	0.689	0.724	2
+hg38	MAFF	H3K27ac	chromosome split	1	0.8602	0.7998	
+hg38	MAFG	ATAC	held-out cell lines	4	0.7347	0.7643	2
+hg38	MAFG	ATAC+H3K27ac	held-out cell lines	4	0.6697	0.7021	2
+hg38	MAFG	DNase	held-out cell lines	2	0.6691	0.718	
+hg38	MAFG	H3K27ac	held-out cell lines	4	0.6308	0.6728	2
+hg38	MAFK	ATAC	held-out cell lines	10	0.7612	0.7841	1
+hg38	MAFK	ATAC+H3K27ac	held-out cell lines	8	0.7436	0.7611	1
+hg38	MAFK	DNase	held-out cell lines	6	0.8633	0.8881	1
+hg38	MAFK	H3K27ac	held-out cell lines	8	0.655	0.6857	1
+hg38	MAX	ATAC	held-out cell lines	22	0.7897	0.8093	1
+hg38	MAX	ATAC+H3K27ac	held-out cell lines	9	0.7725	0.7983	1
+hg38	MAX	DNase	held-out cell lines	9	0.7572	0.7824	1
+hg38	MAX	H3K27ac	held-out cell lines	10	0.7859	0.8153	1
+hg38	MAZ	ATAC	held-out cell lines	10	0.7574	0.7831	1
+hg38	MAZ	ATAC+H3K27ac	held-out cell lines	7	0.7364	0.7804	1
+hg38	MAZ	DNase	held-out cell lines	5	0.7707	0.7721	2
+hg38	MAZ	H3K27ac	held-out cell lines	7	0.7363	0.7413	2
+hg38	MBD1	ATAC	chromosome split	1	0.5846	0.5384	3
+hg38	MBD2	ATAC	held-out cell lines	2	0.5646	0.5716	
+hg38	MBD4	ATAC	chromosome split	1	0.5779	0.5713	2
+hg38	MBD6	ATAC	held-out cell lines	2	0.6298	0.6394	
+hg38	MBNL2	ATAC	chromosome split	1	0.7353	0.6978	2
+hg38	MECOM	ATAC	chromosome split	1	0.5306	0.5311	3
+hg38	MECOM	ATAC+H3K27ac	chromosome split	1	0.594	0.5914	2
+hg38	MECP2	ATAC	held-out cell lines	2	0.5446	0.5484	
+hg38	MEF2A	ATAC	chromosome split	3	0.5969	0.5951	2
+hg38	MEF2A	ATAC+H3K27ac	chromosome split	3	0.6675	0.6646	2
+hg38	MEF2A	DNase	chromosome split	3	0.6262	0.6588	2
+hg38	MEF2A	H3K27ac	chromosome split	3	0.574	0.5796	2
+hg38	MEF2B	ATAC	held-out cell lines	4	0.7935	0.7824	2
+hg38	MEF2B	ATAC+H3K27ac	held-out cell lines	4	0.7557	0.7441	2
+hg38	MEF2B	H3K27ac	held-out cell lines	4	0.7017	0.6778	2
+hg38	MEF2C	ATAC	held-out cell lines	3	0.6715	0.6933	2
+hg38	MEF2C	ATAC+H3K27ac	held-out cell lines	2	0.631	0.6158	
+hg38	MEF2D	ATAC	held-out cell lines	7	0.6465	0.6493	2
+hg38	MEF2D	ATAC+H3K27ac	held-out cell lines	4	0.6302	0.6402	2
+hg38	MEF2D	H3K27ac	held-out cell lines	4	0.5713	0.5855	2
+hg38	MEIS1	ATAC	held-out cell lines	8	0.6308	0.6271	2
+hg38	MEIS1	ATAC+H3K27ac	held-out cell lines	5	0.5636	0.5504	2
+hg38	MEIS1	H3K27ac	held-out cell lines	6	0.5802	0.5629	2
+hg38	MEIS2	ATAC	chromosome split	2	0.5842	0.588	
+hg38	MEIS2	ATAC+H3K27ac	chromosome split	2	0.6187	0.63	
+hg38	MEIS2	DNase	chromosome split	2	0.5181	0.5269	
+hg38	MESP1	ATAC	chromosome split	1	0.5413	0.5288	3
+hg38	MGA	ATAC	held-out cell lines	4	0.6855	0.698	2
+hg38	MGA	ATAC+H3K27ac	held-out cell lines	3	0.6987	0.6778	2
+hg38	MGA	DNase	held-out cell lines	2	0.5345	0.5496	
+hg38	MGA	H3K27ac	held-out cell lines	3	0.603	0.6152	2
+hg38	MITF	ATAC	held-out cell lines	7	0.793	0.7826	1
+hg38	MITF	ATAC+H3K27ac	held-out cell lines	4	0.7522	0.7685	2
+hg38	MITF	H3K27ac	held-out cell lines	4	0.7924	0.7812	2
+hg38	MIXL1	ATAC	chromosome split	1	0.6218	0.6334	2
+hg38	MIXL1	ATAC+H3K27ac	chromosome split	1	0.6801	0.7239	2
+hg38	MIXL1	H3K27ac	chromosome split	1	0.7835	0.7828	2
+hg38	MKX	ATAC	chromosome split	1	0.5982	0.5926	2
+hg38	MLX	ATAC	held-out cell lines	3	0.5163	0.5156	3
+hg38	MLX	ATAC+H3K27ac	held-out cell lines	2	0.5468	0.5668	
+hg38	MLX	DNase	held-out cell lines	3	0.5437	0.5578	2
+hg38	MLXIP	ATAC	held-out cell lines	3	0.57	0.5615	2
+hg38	MLXIP	ATAC+H3K27ac	chromosome split	1	0.5839	0.5882	2
+hg38	MLXIP	H3K27ac	chromosome split	1	0.5316	0.5332	3
+hg38	MNT	ATAC	held-out cell lines	5	0.6738	0.6908	2
+hg38	MNT	ATAC+H3K27ac	chromosome split	5	0.7375	0.7162	2
+hg38	MNT	DNase	chromosome split	3	0.6198	0.6445	2
+hg38	MNT	H3K27ac	held-out cell lines	5	0.6616	0.6438	2
+hg38	MNX1	ATAC	chromosome split	1	0.7521	0.7932	2
+hg38	MNX1	ATAC+H3K27ac	chromosome split	1	0.7527	0.7989	2
+hg38	MNX1	H3K27ac	chromosome split	1	0.7534	0.7463	2
+hg38	MSANTD1	ATAC	chromosome split	1	0.6552	0.6689	2
+hg38	MSANTD4	ATAC	chromosome split	1	0.547	0.5531	2
+hg38	MSX1	ATAC	chromosome split	1	0.7523	0.7247	2
+hg38	MSX2	ATAC	held-out cell lines	2	0.5332	0.5263	
+hg38	MSX2	ATAC+H3K27ac	chromosome split	1	0.5944	0.6036	2
+hg38	MSX2	H3K27ac	chromosome split	1	0.515	0.5233	3
+hg38	MTERF2	ATAC	held-out cell lines	2	0.5614	0.5467	
+hg38	MTERF2	H3K27ac	chromosome split	1	0.6357	0.6181	2
+hg38	MTERF4	ATAC	held-out cell lines	2	0.5454	0.5234	
+hg38	MTERF4	H3K27ac	chromosome split	1	0.6812	0.6619	2
+hg38	MTF1	ATAC	held-out cell lines	2	0.5056	0.5084	
+hg38	MTF1	ATAC+H3K27ac	held-out cell lines	2	0.5396	0.543	
+hg38	MTF2	ATAC	held-out cell lines	5	0.6309	0.6377	2
+hg38	MTF2	H3K27ac	chromosome split	1	0.6042	0.5748	2
+hg38	MXD1	ATAC	held-out cell lines	4	0.5108	0.505	3
+hg38	MXD1	H3K27ac	held-out cell lines	2	0.6264	0.605	
+hg38	MXD3	ATAC	chromosome split	1	0.3916	0.444	
+hg38	MXD4	ATAC	held-out cell lines	3	0.4937	0.4967	3
+hg38	MXI1	ATAC	chromosome split	7	0.6039	0.6172	2
+hg38	MXI1	DNase	held-out cell lines	5	0.7458	0.7813	2
+hg38	MYB	ATAC	held-out cell lines	14	0.7463	0.7439	1
+hg38	MYB	ATAC+H3K27ac	held-out cell lines	4	0.6498	0.6532	2
+hg38	MYB	H3K27ac	held-out cell lines	5	0.5352	0.5344	3
+hg38	MYBL1	ATAC	held-out cell lines	2	0.52	0.5614	
+hg38	MYBL2	ATAC	held-out cell lines	4	0.591	0.5896	2
+hg38	MYBL2	ATAC+H3K27ac	held-out cell lines	2	0.511	0.5407	
+hg38	MYBL2	DNase	chromosome split	3	0.514	0.521	3
+hg38	MYC	ATAC	held-out cell lines	28	0.819	0.8231	1
+hg38	MYC	ATAC+H3K27ac	held-out cell lines	11	0.8049	0.8185	1
+hg38	MYC	DNase	held-out cell lines	7	0.7043	0.7197	1
+hg38	MYC	H3K27ac	held-out cell lines	12	0.7516	0.7713	1
+hg38	MYCL	ATAC	held-out cell lines	2	0.632	0.689	
+hg38	MYCN	ATAC	held-out cell lines	14	0.8565	0.856	1
+hg38	MYCN	ATAC+H3K27ac	held-out cell lines	5	0.8105	0.8252	2
+hg38	MYCN	H3K27ac	held-out cell lines	6	0.8204	0.8344	1
+hg38	MYF5	H3K27ac	chromosome split	1	0.575	0.5683	2
+hg38	MYF6	ATAC	chromosome split	1	0.7275	0.7601	2
+hg38	MYNN	ATAC	chromosome split	1	0.6193	0.6275	2
+hg38	MYOD1	ATAC	held-out cell lines	6	0.7751	0.7651	1
+hg38	MYOD1	ATAC+H3K27ac	held-out cell lines	3	0.8028	0.7904	2
+hg38	MYOD1	H3K27ac	held-out cell lines	4	0.7616	0.7672	2
+hg38	MYOG	ATAC	held-out cell lines	2	0.7684	0.7381	
+hg38	MYOG	ATAC+H3K27ac	chromosome split	1	0.6525	0.623	2
+hg38	MYOG	H3K27ac	chromosome split	1	0.6276	0.6244	2
+hg38	MYPOP	ATAC	chromosome split	1	0.8123	0.8185	2
+hg38	MYRF	ATAC	chromosome split	1	0.5534	0.5702	2
+hg38	MYRFL	ATAC	chromosome split	1	0.637	0.6785	2
+hg38	MYSM1	ATAC	chromosome split	1	0.7134	0.762	2
+hg38	MYT1	ATAC	chromosome split	1	0.6943	0.6698	2
+hg38	MZF1	ATAC	chromosome split	2	0.5067	0.5078	
+hg38	MZF1	ATAC+H3K27ac	chromosome split	1	0.5289	0.5444	3
+hg38	MZF1	H3K27ac	chromosome split	1	0.512	0.5118	3
+hg38	NACC2	ATAC	chromosome split	1	0.6067	0.605	2
+hg38	NAIF1	ATAC	chromosome split	1	0.5601	0.5476	3
+hg38	NANOG	ATAC	held-out cell lines	11	0.8292	0.8411	1
+hg38	NANOG	ATAC+H3K27ac	held-out cell lines	5	0.7154	0.712	2
+hg38	NANOG	H3K27ac	held-out cell lines	5	0.6832	0.6792	2
+hg38	NANOGNB	ATAC	chromosome split	1	0.8377	0.8089	2
+hg38	NEUROD1	ATAC	held-out cell lines	5	0.6797	0.6907	2
+hg38	NEUROD1	ATAC+H3K27ac	chromosome split	3	0.7508	0.752	2
+hg38	NEUROD1	H3K27ac	chromosome split	3	0.5487	0.5575	2
+hg38	NEUROG2	ATAC	chromosome split	1	0.7148	0.688	2
+hg38	NFAT5	ATAC	chromosome split	1	0.5935	0.621	2
+hg38	NFAT5	ATAC+H3K27ac	chromosome split	1	0.6097	0.6458	2
+hg38	NFAT5	H3K27ac	chromosome split	1	0.5231	0.5196	3
+hg38	NFATC1	ATAC	chromosome split	2	0.4988	0.4976	
+hg38	NFATC1	ATAC+H3K27ac	chromosome split	2	0.592	0.5619	
+hg38	NFATC2	ATAC	chromosome split	1	0.7611	0.7605	2
+hg38	NFATC3	ATAC	held-out cell lines	3	0.514	0.5056	3
+hg38	NFATC3	ATAC+H3K27ac	chromosome split	1	0.5904	0.6023	
+hg38	NFATC3	DNase	chromosome split	2	0.5002	0.5003	
+hg38	NFATC3	H3K27ac	chromosome split	1	0.5154	0.5195	
+hg38	NFATC4	ATAC	chromosome split	1	0.5014	0.5051	3
+hg38	NFE2	ATAC	held-out cell lines	6	0.7023	0.7154	1
+hg38	NFE2	ATAC+H3K27ac	held-out cell lines	4	0.6978	0.7158	2
+hg38	NFE2	DNase	held-out cell lines	3	0.6735	0.7237	2
+hg38	NFE2	H3K27ac	held-out cell lines	4	0.598	0.6175	2
+hg38	NFE2L1	ATAC	held-out cell lines	3	0.5689	0.5909	2
+hg38	NFE2L1	ATAC+H3K27ac	held-out cell lines	2	0.594	0.6106	
+hg38	NFE2L1	DNase	chromosome split	3	0.5336	0.5443	3
+hg38	NFE2L2	ATAC	held-out cell lines	8	0.7064	0.7259	1
+hg38	NFE2L2	ATAC+H3K27ac	held-out cell lines	5	0.7838	0.7999	2
+hg38	NFE2L2	DNase	held-out cell lines	3	0.7345	0.7538	2
+hg38	NFE2L2	H3K27ac	held-out cell lines	5	0.6546	0.6618	2
+hg38	NFIA	ATAC	held-out cell lines	2	0.6227	0.5921	
+hg38	NFIA	ATAC+H3K27ac	chromosome split	1	0.5959	0.6251	2
+hg38	NFIA	H3K27ac	chromosome split	1	0.6173	0.6304	2
+hg38	NFIB	ATAC	held-out cell lines	6	0.6653	0.6861	1
+hg38	NFIB	ATAC+H3K27ac	held-out cell lines	5	0.6447	0.6525	2
+hg38	NFIB	DNase	held-out cell lines	2	0.5868	0.6178	
+hg38	NFIB	H3K27ac	held-out cell lines	5	0.5781	0.5801	2
+hg38	NFIC	ATAC	held-out cell lines	3	0.5874	0.6159	2
+hg38	NFIC	ATAC+H3K27ac	held-out cell lines	3	0.6224	0.6407	2
+hg38	NFIC	DNase	held-out cell lines	3	0.6611	0.6511	2
+hg38	NFIC	H3K27ac	held-out cell lines	3	0.5488	0.5656	2
+hg38	NFIL3	ATAC	held-out cell lines	2	0.8446	0.8741	
+hg38	NFIL3	ATAC+H3K27ac	chromosome split	1	0.7451	0.7658	2
+hg38	NFIL3	H3K27ac	chromosome split	1	0.7812	0.7798	2
+hg38	NFIX	ATAC	chromosome split	1	0.7586	0.8026	2
+hg38	NFIX	ATAC+H3K27ac	chromosome split	1	0.7659	0.8071	2
+hg38	NFIX	H3K27ac	chromosome split	1	0.6298	0.681	2
+hg38	NFKB1	ATAC	held-out cell lines	5	0.8737	0.8755	2
+hg38	NFKB1	ATAC+H3K27ac	held-out cell lines	2	0.6168	0.6247	
+hg38	NFKB2	ATAC	held-out cell lines	8	0.7119	0.749	1
+hg38	NFKB2	ATAC+H3K27ac	chromosome split	6	0.7524	0.7865	2
+hg38	NFKB2	H3K27ac	chromosome split	1	0.546	0.5527	
+hg38	NFXL1	ATAC	held-out cell lines	3	0.568	0.5991	2
+hg38	NFXL1	H3K27ac	chromosome split	1	0.5417	0.5555	2
+hg38	NFYA	ATAC	held-out cell lines	6	0.8057	0.8072	1
+hg38	NFYA	ATAC+H3K27ac	held-out cell lines	3	0.7315	0.7311	2
+hg38	NFYA	DNase	held-out cell lines	3	0.6911	0.7318	2
+hg38	NFYA	H3K27ac	held-out cell lines	3	0.7156	0.7167	2
+hg38	NFYB	ATAC	held-out cell lines	9	0.8674	0.8961	1
+hg38	NFYB	ATAC+H3K27ac	held-out cell lines	6	0.8503	0.8734	2
+hg38	NFYB	DNase	held-out cell lines	3	0.8306	0.8675	2
+hg38	NFYB	H3K27ac	held-out cell lines	6	0.7928	0.8338	1
+hg38	NFYC	ATAC	held-out cell lines	2	0.7132	0.7243	
+hg38	NFYC	ATAC+H3K27ac	chromosome split	1	0.7046	0.728	2
+hg38	NFYC	H3K27ac	chromosome split	1	0.5832	0.5886	2
+hg38	NKRF	ATAC	held-out cell lines	4	0.5641	0.5698	2
+hg38	NKRF	H3K27ac	held-out cell lines	2	0.7096	0.713	
+hg38	NKX2-1	ATAC	held-out cell lines	8	0.7338	0.7328	1
+hg38	NKX2-1	ATAC+H3K27ac	held-out cell lines	2	0.7556	0.7632	
+hg38	NKX2-1	H3K27ac	held-out cell lines	3	0.5992	0.6109	2
+hg38	NKX2-2	ATAC	chromosome split	1	0.608	0.6057	2
+hg38	NKX2-5	ATAC	held-out cell lines	3	0.6693	0.6354	2
+hg38	NKX2-5	ATAC+H3K27ac	chromosome split	1	0.6461	0.6364	2
+hg38	NKX2-5	H3K27ac	chromosome split	1	0.5766	0.5608	2
+hg38	NKX3-1	ATAC	chromosome split	1	0.6027	0.6378	2
+hg38	NKX3-1	ATAC+H3K27ac	chromosome split	1	0.6876	0.7106	2
+hg38	NKX3-1	H3K27ac	chromosome split	1	0.6238	0.6349	2
+hg38	NKX6-1	H3K27ac	chromosome split	1	0.5914	0.5672	2
+hg38	NME2	ATAC	chromosome split	1	0.8753	0.9084	2
+hg38	NPAS2	ATAC	held-out cell lines	2	0.5027	0.5029	
+hg38	NPAS2	ATAC+H3K27ac	held-out cell lines	2	0.5072	0.518	
+hg38	NR0B1	ATAC	chromosome split	1	0.5506	0.5604	2
+hg38	NR1D1	ATAC	held-out cell lines	2	0.5195	0.5268	
+hg38	NR1H2	ATAC	held-out cell lines	4	0.5529	0.555	2
+hg38	NR1H2	ATAC+H3K27ac	chromosome split	2	0.5319	0.5332	
+hg38	NR1H2	DNase	held-out cell lines	3	0.581	0.6002	2
+hg38	NR1H3	ATAC	chromosome split	1	0.5364	0.5454	3
+hg38	NR1H4	ATAC	chromosome split	1	0.6857	0.727	2
+hg38	NR1H4	ATAC+H3K27ac	chromosome split	1	0.7406	0.7623	2
+hg38	NR1H4	H3K27ac	chromosome split	1	0.6612	0.7003	2
+hg38	NR2C1	ATAC	chromosome split	3	0.5407	0.5489	3
+hg38	NR2C1	ATAC+H3K27ac	held-out cell lines	2	0.5814	0.5813	
+hg38	NR2C1	DNase	held-out cell lines	2	0.5508	0.5436	
+hg38	NR2C2	ATAC	held-out cell lines	8	0.7339	0.766	1
+hg38	NR2C2	ATAC+H3K27ac	held-out cell lines	4	0.6347	0.6389	2
+hg38	NR2C2	DNase	held-out cell lines	4	0.6815	0.7162	2
+hg38	NR2C2	H3K27ac	held-out cell lines	4	0.6536	0.6706	2
+hg38	NR2E3	ATAC	chromosome split	1	0.4764	0.4791	
+hg38	NR2E3	H3K27ac	chromosome split	1	0.6859	0.6752	2
+hg38	NR2F1	ATAC	held-out cell lines	2	0.6063	0.6039	
+hg38	NR2F1	ATAC+H3K27ac	held-out cell lines	2	0.6362	0.6146	
+hg38	NR2F1	DNase	held-out cell lines	3	0.6318	0.64	2
+hg38	NR2F2	ATAC	held-out cell lines	5	0.5671	0.576	2
+hg38	NR2F2	DNase	held-out cell lines	3	0.5815	0.5874	2
+hg38	NR2F6	ATAC	held-out cell lines	2	0.5743	0.5876	
+hg38	NR2F6	ATAC+H3K27ac	held-out cell lines	2	0.6159	0.629	
+hg38	NR3C1	ATAC	held-out cell lines	30	0.7249	0.727	1
+hg38	NR3C1	ATAC+H3K27ac	held-out cell lines	7	0.6136	0.6336	2
+hg38	NR3C1	DNase	held-out cell lines	4	0.5726	0.5807	2
+hg38	NR3C1	H3K27ac	held-out cell lines	7	0.5669	0.5653	2
+hg38	NR3C2	ATAC	chromosome split	1	0.5003	0.5232	3
+hg38	NR4A1	ATAC	held-out cell lines	2	0.4907	0.4996	
+hg38	NR4A1	ATAC+H3K27ac	chromosome split	1	0.5581	0.5796	2
+hg38	NR4A1	H3K27ac	chromosome split	1	0.5037	0.5117	3
+hg38	NR4A2	ATAC	held-out cell lines	2	0.5151	0.5542	
+hg38	NR5A1	ATAC	chromosome split	1	0.6117	0.6162	2
+hg38	NR5A1	ATAC+H3K27ac	chromosome split	1	0.7089	0.7171	2
+hg38	NR5A1	H3K27ac	chromosome split	1	0.6722	0.6937	2
+hg38	NR5A2	ATAC	held-out cell lines	2	0.6766	0.6652	
+hg38	NR5A2	ATAC+H3K27ac	chromosome split	1	0.6495	0.6764	2
+hg38	NR5A2	H3K27ac	chromosome split	1	0.7373	0.7287	2
+hg38	NRF1	ATAC	held-out cell lines	13	0.9144	0.9219	1
+hg38	NRF1	ATAC+H3K27ac	held-out cell lines	8	0.8496	0.876	1
+hg38	NRF1	DNase	held-out cell lines	5	0.9309	0.9411	2
+hg38	NRF1	H3K27ac	held-out cell lines	8	0.8633	0.873	1
+hg38	NRL	ATAC	held-out cell lines	2	0.4735	0.4822	
+hg38	NRL	ATAC+H3K27ac	chromosome split	1	0.6384	0.6769	2
+hg38	NRL	H3K27ac	chromosome split	1	0.5565	0.5614	2
+hg38	OLIG2	ATAC	held-out cell lines	4	0.6672	0.643	2
+hg38	ONECUT1	ATAC	held-out cell lines	4	0.8302	0.8534	2
+hg38	ONECUT1	ATAC+H3K27ac	held-out cell lines	2	0.759	0.7688	
+hg38	ONECUT2	ATAC	held-out cell lines	2	0.6592	0.6658	
+hg38	ONECUT2	ATAC+H3K27ac	chromosome split	1	0.7171	0.7074	2
+hg38	ONECUT2	H3K27ac	chromosome split	1	0.5881	0.6007	2
+hg38	OSR1	ATAC	chromosome split	1	0.6435	0.6704	2
+hg38	OSR2	ATAC	chromosome split	1	0.5769	0.5788	2
+hg38	OTX1	ATAC	chromosome split	2	0.5154	0.5288	
+hg38	OTX1	ATAC+H3K27ac	held-out cell lines	2	0.5294	0.5504	
+hg38	OTX1	DNase	chromosome split	2	0.5	0.5	
+hg38	OTX2	ATAC	held-out cell lines	8	0.8017	0.7884	1
+hg38	OTX2	ATAC+H3K27ac	held-out cell lines	3	0.7694	0.754	2
+hg38	OTX2	H3K27ac	held-out cell lines	3	0.6795	0.6967	2
+hg38	OVOL1	ATAC	chromosome split	1	0.5842	0.6141	2
+hg38	OVOL1	ATAC+H3K27ac	chromosome split	1	0.6559	0.6672	2
+hg38	OVOL1	H3K27ac	chromosome split	1	0.6053	0.6366	2
+hg38	OVOL2	ATAC	held-out cell lines	3	0.5262	0.5213	3
+hg38	OVOL2	H3K27ac	chromosome split	1	0.7068	0.6785	2
+hg38	OVOL3	ATAC	chromosome split	1	0.6715	0.652	2
+hg38	PATZ1	ATAC	chromosome split	1	0.7393	0.7716	
+hg38	PATZ1	ATAC+H3K27ac	held-out cell lines	2	0.621	0.633	
+hg38	PATZ1	DNase	chromosome split	3	0.5192	0.5188	3
+hg38	PAX3	ATAC	held-out cell lines	2	0.6418	0.645	
+hg38	PAX5	ATAC	held-out cell lines	7	0.6759	0.6624	2
+hg38	PAX5	ATAC+H3K27ac	held-out cell lines	4	0.7196	0.7256	2
+hg38	PAX5	DNase	held-out cell lines	3	0.7215	0.723	2
+hg38	PAX5	H3K27ac	held-out cell lines	4	0.7391	0.7253	2
+hg38	PAX6	ATAC	held-out cell lines	2	0.5822	0.5709	
+hg38	PAX6	ATAC+H3K27ac	held-out cell lines	2	0.5319	0.5277	
+hg38	PAX7	ATAC	chromosome split	1	0.5648	0.5733	2
+hg38	PAX8	ATAC	held-out cell lines	3	0.6523	0.6407	2
+hg38	PAX8	ATAC+H3K27ac	held-out cell lines	2	0.5977	0.5711	
+hg38	PAX8	DNase	chromosome split	4	0.5078	0.5122	3
+hg38	PAX9	ATAC	chromosome split	1	0.5472	0.5668	2
+hg38	PBX1	ATAC	held-out cell lines	5	0.7121	0.7582	2
+hg38	PBX1	ATAC+H3K27ac	held-out cell lines	2	0.6582	0.6747	
+hg38	PBX2	ATAC	held-out cell lines	2	0.5579	0.5639	
+hg38	PBX2	ATAC+H3K27ac	held-out cell lines	2	0.5874	0.589	
+hg38	PBX2	DNase	held-out cell lines	2	0.6196	0.6503	
+hg38	PBX3	ATAC	chromosome split	1	0.5631	0.566	
+hg38	PBX3	ATAC+H3K27ac	chromosome split	1	0.5497	0.5467	
+hg38	PBX3	DNase	held-out cell lines	3	0.5587	0.5855	2
+hg38	PBX3	H3K27ac	chromosome split	1	0.5	0.4996	
+hg38	PBX4	ATAC	chromosome split	1	0.6615	0.6328	2
+hg38	PCGF2	ATAC	chromosome split	1	0.523	0.5164	3
+hg38	PCGF6	ATAC	chromosome split	1	0.8651	0.8388	2
+hg38	PDX1	ATAC	held-out cell lines	3	0.6387	0.6457	2
+hg38	PDX1	ATAC+H3K27ac	held-out cell lines	2	0.6499	0.643	
+hg38	PEG3	ATAC	chromosome split	1	0.6498	0.6543	2
+hg38	PGR	ATAC	held-out cell lines	6	0.747	0.7474	2
+hg38	PGR	ATAC+H3K27ac	held-out cell lines	2	0.4599	0.4737	
+hg38	PHF19	ATAC	chromosome split	1	0.8596	0.8677	2
+hg38	PHOX2B	ATAC	held-out cell lines	3	0.8455	0.8326	2
+hg38	PHOX2B	ATAC+H3K27ac	held-out cell lines	2	0.7522	0.742	
+hg38	PIN1	ATAC	held-out cell lines	2	0.5484	0.5485	
+hg38	PIN1	H3K27ac	chromosome split	1	0.6004	0.5731	2
+hg38	PITX1	ATAC	chromosome split	1	0.6716	0.6966	2
+hg38	PITX1	ATAC+H3K27ac	chromosome split	1	0.7187	0.7552	2
+hg38	PITX1	H3K27ac	chromosome split	1	0.755	0.7564	2
+hg38	PITX3	ATAC	chromosome split	1	0.6357	0.6211	2
+hg38	PITX3	ATAC+H3K27ac	chromosome split	1	0.667	0.6438	2
+hg38	PITX3	H3K27ac	chromosome split	1	0.6182	0.5891	2
+hg38	PKNOX1	ATAC	chromosome split	5	0.6081	0.6013	2
+hg38	PKNOX1	DNase	held-out cell lines	3	0.6862	0.7194	2
+hg38	PLAG1	ATAC	chromosome split	1	0.4693	0.4644	
+hg38	PLAGL2	ATAC	chromosome split	1	0.7733	0.7428	2
+hg38	PLSCR1	ATAC	chromosome split	2	0.4944	0.4935	
+hg38	PLSCR1	H3K27ac	chromosome split	1	0.6304	0.6038	2
+hg38	POU2AF1	ATAC	held-out cell lines	7	0.5848	0.594	2
+hg38	POU2AF1	H3K27ac	held-out cell lines	2	0.5766	0.5878	
+hg38	POU2F1	ATAC	held-out cell lines	3	0.7589	0.7929	2
+hg38	POU2F1	ATAC+H3K27ac	chromosome split	1	0.7692	0.8145	2
+hg38	POU2F1	H3K27ac	chromosome split	1	0.8418	0.8258	2
+hg38	POU2F2	ATAC	held-out cell lines	10	0.8098	0.8042	1
+hg38	POU2F2	ATAC+H3K27ac	chromosome split	3	0.7384	0.7329	2
+hg38	POU2F2	DNase	held-out cell lines	2	0.6172	0.6389	
+hg38	POU2F2	H3K27ac	held-out cell lines	4	0.6353	0.6283	2
+hg38	POU2F3	ATAC	held-out cell lines	4	0.8073	0.8012	2
+hg38	POU3F1	ATAC	chromosome split	1	0.5196	0.5402	3
+hg38	POU3F2	ATAC	chromosome split	1	0.7151	0.6913	2
+hg38	POU3F2	H3K27ac	chromosome split	1	0.5559	0.538	3
+hg38	POU4F3	ATAC	chromosome split	1	0.6829	0.6774	2
+hg38	POU5F1	ATAC	held-out cell lines	11	0.7783	0.8145	1
+hg38	POU5F1	ATAC+H3K27ac	held-out cell lines	3	0.7758	0.776	2
+hg38	POU5F1	H3K27ac	held-out cell lines	3	0.7107	0.7221	2
+hg38	POU5F2	ATAC	chromosome split	1	0.7235	0.7102	2
+hg38	POU6F1	ATAC	chromosome split	1	0.5565	0.5554	2
+hg38	PPARA	ATAC	chromosome split	1	0.5161	0.5205	3
+hg38	PPARD	ATAC	chromosome split	1	0.5059	0.5122	3
+hg38	PPARD	ATAC+H3K27ac	chromosome split	1	0.5555	0.5469	3
+hg38	PPARD	H3K27ac	chromosome split	1	0.5092	0.5059	3
+hg38	PPARG	ATAC	held-out cell lines	7	0.7385	0.7573	1
+hg38	PPARG	ATAC+H3K27ac	held-out cell lines	2	0.5106	0.51	
+hg38	PRDM1	ATAC	chromosome split	3	0.6839	0.722	2
+hg38	PRDM1	ATAC+H3K27ac	chromosome split	1	0.6162	0.6467	2
+hg38	PRDM1	H3K27ac	chromosome split	1	0.6928	0.6744	2
+hg38	PRDM10	ATAC	held-out cell lines	2	0.639	0.6372	
+hg38	PRDM10	DNase	held-out cell lines	2	0.5456	0.5614	
+hg38	PRDM12	ATAC	chromosome split	1	0.6906	0.7674	2
+hg38	PRDM13	ATAC	chromosome split	1	0.666	0.6619	2
+hg38	PRDM14	ATAC	chromosome split	1	0.7658	0.7977	2
+hg38	PRDM14	ATAC+H3K27ac	chromosome split	1	0.7548	0.7719	2
+hg38	PRDM14	H3K27ac	chromosome split	1	0.5995	0.6162	2
+hg38	PRDM15	ATAC	held-out cell lines	3	0.5299	0.5297	3
+hg38	PRDM15	ATAC+H3K27ac	held-out cell lines	2	0.5421	0.5484	
+hg38	PRDM15	DNase	held-out cell lines	3	0.5887	0.6082	2
+hg38	PRDM4	ATAC	held-out cell lines	2	0.5065	0.5068	
+hg38	PRDM4	ATAC+H3K27ac	chromosome split	1	0.5401	0.5461	3
+hg38	PRDM4	H3K27ac	chromosome split	1	0.5	0.5015	3
+hg38	PRDM5	ATAC	chromosome split	2	0.3774	0.4178	
+hg38	PRDM6	ATAC	chromosome split	1	0.6352	0.6081	2
+hg38	PRDM8	ATAC	chromosome split	1	0.7395	0.7831	2
+hg38	PRDM9	ATAC	chromosome split	1	0.553	0.5573	2
+hg38	PREB	ATAC	held-out cell lines	3	0.4996	0.4998	3
+hg38	PREB	H3K27ac	chromosome split	1	0.5354	0.5242	3
+hg38	PRMT3	ATAC	chromosome split	1	0.5136	0.5242	
+hg38	PRMT3	H3K27ac	chromosome split	1	0.5995	0.5737	2
+hg38	PROX1	ATAC	held-out cell lines	4	0.5237	0.5166	3
+hg38	PROX1	ATAC+H3K27ac	held-out cell lines	3	0.5747	0.5631	2
+hg38	PROX1	H3K27ac	held-out cell lines	3	0.536	0.5281	3
+hg38	PRRX1	H3K27ac	chromosome split	1	0.6084	0.603	2
+hg38	PRRX2	ATAC	chromosome split	1	0.5032	0.5048	3
+hg38	PTF1A	ATAC	chromosome split	1	0.6795	0.6891	2
+hg38	PURB	ATAC	chromosome split	1	0.4604	0.4956	
+hg38	PURB	H3K27ac	chromosome split	1	0.5212	0.5146	3
+hg38	RAG1	ATAC	chromosome split	1	0.7439	0.749	2
+hg38	RARA	ATAC	held-out cell lines	10	0.5628	0.5756	2
+hg38	RARA	ATAC+H3K27ac	held-out cell lines	3	0.4399	0.4563	3
+hg38	RARA	H3K27ac	held-out cell lines	5	0.5117	0.5357	3
+hg38	RARB	ATAC	chromosome split	1	0.51	0.5158	3
+hg38	RARB	ATAC+H3K27ac	chromosome split	1	0.5701	0.6138	2
+hg38	RARB	DNase	held-out cell lines	2	0.5095	0.5079	
+hg38	RARB	H3K27ac	chromosome split	1	0.572	0.5894	2
+hg38	RARG	ATAC	chromosome split	2	0.4704	0.4796	
+hg38	RARG	ATAC+H3K27ac	chromosome split	1	0.5719	0.5715	2
+hg38	RARG	H3K27ac	chromosome split	1	0.5027	0.5054	3
+hg38	RBAK	ATAC	held-out cell lines	3	0.5454	0.5523	2
+hg38	RBAK	H3K27ac	chromosome split	1	0.6309	0.6444	2
+hg38	RBPJ	ATAC	held-out cell lines	9	0.6627	0.6672	1
+hg38	RBPJ	ATAC+H3K27ac	held-out cell lines	3	0.5597	0.5484	3
+hg38	RBPJ	H3K27ac	held-out cell lines	5	0.532	0.5222	3
+hg38	RBSN	ATAC	held-out cell lines	2	0.514	0.5281	
+hg38	RBSN	H3K27ac	chromosome split	1	0.6857	0.6471	2
+hg38	REL	ATAC	held-out cell lines	5	0.6498	0.6296	2
+hg38	REL	ATAC+H3K27ac	held-out cell lines	2	0.5214	0.5157	
+hg38	RELA	ATAC	held-out cell lines	31	0.7319	0.7283	1
+hg38	RELA	ATAC+H3K27ac	held-out cell lines	9	0.6937	0.6822	2
+hg38	RELA	DNase	held-out cell lines	5	0.6292	0.6252	2
+hg38	RELA	H3K27ac	held-out cell lines	14	0.6769	0.6853	1
+hg38	RELB	ATAC	held-out cell lines	3	0.6955	0.6996	2
+hg38	RELB	ATAC+H3K27ac	chromosome split	1	0.7445	0.7684	2
+hg38	RELB	H3K27ac	chromosome split	1	0.6716	0.6654	2
+hg38	REPIN1	ATAC	chromosome split	2	0.5444	0.5472	
+hg38	REPIN1	H3K27ac	chromosome split	1	0.7456	0.7455	2
+hg38	REST	ATAC	held-out cell lines	19	0.8312	0.8377	1
+hg38	REST	ATAC+H3K27ac	held-out cell lines	11	0.7583	0.7884	1
+hg38	REST	DNase	held-out cell lines	10	0.7803	0.8159	1
+hg38	REST	H3K27ac	held-out cell lines	12	0.6397	0.6421	2
+hg38	REXO4	ATAC	chromosome split	1	0.5263	0.5164	3
+hg38	REXO4	H3K27ac	chromosome split	1	0.6675	0.6239	2
+hg38	RFX1	DNase	held-out cell lines	3	0.8826	0.9048	2
+hg38	RFX2	ATAC	held-out cell lines	2	0.602	0.6456	
+hg38	RFX3	ATAC	chromosome split	1	0.6356	0.6806	2
+hg38	RFX3	ATAC+H3K27ac	chromosome split	1	0.6817	0.7094	2
+hg38	RFX3	H3K27ac	chromosome split	1	0.5768	0.6191	2
+hg38	RFX4	ATAC	chromosome split	1	0.8105	0.834	2
+hg38	RFX5	ATAC	held-out cell lines	9	0.6362	0.6686	2
+hg38	RFX5	ATAC+H3K27ac	held-out cell lines	6	0.6044	0.6237	2
+hg38	RFX5	DNase	held-out cell lines	3	0.7587	0.8099	2
+hg38	RFX5	H3K27ac	held-out cell lines	6	0.5737	0.5914	2
+hg38	RFX7	ATAC	chromosome split	1	0.5019	0.5001	3
+hg38	RFX7	ATAC+H3K27ac	chromosome split	1	0.536	0.5273	3
+hg38	RFX7	H3K27ac	chromosome split	1	0.5096	0.5096	3
+hg38	RFX8	ATAC	chromosome split	1	0.4841	0.542	3
+hg38	RHOXF2B	ATAC	chromosome split	1	0.6046	0.6843	2
+hg38	RHOXF2B	H3K27ac	chromosome split	1	0.5054	0.5063	3
+hg38	RLF	ATAC	chromosome split	1	0.6652	0.6629	2
+hg38	RORA	ATAC	chromosome split	1	0.5057	0.5057	3
+hg38	RORA	ATAC+H3K27ac	chromosome split	1	0.6372	0.6343	2
+hg38	RORA	H3K27ac	chromosome split	1	0.5202	0.521	3
+hg38	RORB	ATAC	held-out cell lines	3	0.5434	0.5475	3
+hg38	RORC	ATAC	chromosome split	1	0.4993	0.4965	3
+hg38	RORC	ATAC+H3K27ac	chromosome split	1	0.7621	0.7083	2
+hg38	RORC	H3K27ac	chromosome split	1	0.628	0.6281	2
+hg38	RREB1	ATAC	held-out cell lines	2	0.5678	0.5889	
+hg38	RREB1	ATAC+H3K27ac	chromosome split	2	0.5924	0.6065	
+hg38	RUNX1	ATAC	held-out cell lines	28	0.7854	0.7861	1
+hg38	RUNX1	ATAC+H3K27ac	held-out cell lines	11	0.7445	0.7576	1
+hg38	RUNX1	H3K27ac	held-out cell lines	11	0.7152	0.7128	1
+hg38	RUNX2	ATAC	held-out cell lines	5	0.7563	0.7336	2
+hg38	RUNX2	ATAC+H3K27ac	held-out cell lines	2	0.636	0.6427	
+hg38	RUNX3	ATAC	held-out cell lines	2	0.6256	0.6148	
+hg38	RUNX3	ATAC+H3K27ac	chromosome split	1	0.6805	0.6904	2
+hg38	RXRA	ATAC	held-out cell lines	7	0.6267	0.604	2
+hg38	RXRA	ATAC+H3K27ac	held-out cell lines	3	0.5701	0.5533	2
+hg38	RXRA	DNase	chromosome split	2	0.5083	0.5098	
+hg38	RXRA	H3K27ac	held-out cell lines	5	0.5453	0.5289	3
+hg38	RXRB	ATAC	chromosome split	1	0.6465	0.6742	2
+hg38	RXRB	ATAC+H3K27ac	chromosome split	1	0.7116	0.7563	2
+hg38	RXRB	H3K27ac	chromosome split	1	0.8316	0.8168	2
+hg38	SAFB	ATAC	chromosome split	1	0.7518	0.6944	2
+hg38	SAFB2	ATAC	held-out cell lines	4	0.5969	0.577	2
+hg38	SAFB2	H3K27ac	chromosome split	1	0.6978	0.669	2
+hg38	SALL1	ATAC	chromosome split	2	0.521	0.5324	
+hg38	SALL1	H3K27ac	chromosome split	1	0.8696	0.8548	2
+hg38	SALL2	ATAC	chromosome split	1	0.5762	0.5381	3
+hg38	SALL3	ATAC	chromosome split	2	0.4872	0.4983	
+hg38	SALL4	ATAC	held-out cell lines	5	0.5035	0.5867	2
+hg38	SALL4	H3K27ac	chromosome split	1	0.5417	0.5845	2
+hg38	SATB1	ATAC	chromosome split	1	0.5412	0.5328	3
+hg38	SATB2	ATAC	chromosome split	1	0.5646	0.5798	2
+hg38	SATB2	H3K27ac	chromosome split	1	0.5721	0.5749	2
+hg38	SCRT1	ATAC	chromosome split	1	0.7475	0.778	2
+hg38	SCRT2	ATAC	chromosome split	1	0.6393	0.6687	2
+hg38	SETDB1	ATAC	held-out cell lines	2	0.5277	0.523	
+hg38	SHOX2	ATAC	chromosome split	1	0.5435	0.5458	3
+hg38	SIX1	ATAC	held-out cell lines	3	0.6917	0.6826	2
+hg38	SIX1	ATAC+H3K27ac	chromosome split	1	0.6844	0.6827	2
+hg38	SIX2	ATAC	chromosome split	1	0.6802	0.6917	2
+hg38	SIX2	ATAC+H3K27ac	chromosome split	1	0.6532	0.6646	2
+hg38	SIX2	H3K27ac	chromosome split	1	0.5906	0.5911	2
+hg38	SIX4	ATAC	held-out cell lines	3	0.5755	0.5834	2
+hg38	SIX4	ATAC+H3K27ac	held-out cell lines	2	0.5914	0.626	
+hg38	SIX4	DNase	chromosome split	3	0.5953	0.6289	2
+hg38	SIX5	ATAC	held-out cell lines	4	0.7316	0.7842	2
+hg38	SKI	ATAC	held-out cell lines	3	0.525	0.5199	3
+hg38	SKIL	ATAC	held-out cell lines	4	0.526	0.5218	3
+hg38	SKIL	H3K27ac	chromosome split	1	0.5506	0.5652	2
+hg38	SLC2A4RG	ATAC	chromosome split	1	0.6726	0.6586	2
+hg38	SMAD1	ATAC	held-out cell lines	18	0.5725	0.5573	2
+hg38	SMAD1	H3K27ac	chromosome split	1	0.516	0.5185	3
+hg38	SMAD2	ATAC	held-out cell lines	12	0.6523	0.6426	2
+hg38	SMAD2	ATAC+H3K27ac	held-out cell lines	2	0.6396	0.6214	
+hg38	SMAD2	H3K27ac	held-out cell lines	3	0.5156	0.5091	3
+hg38	SMAD3	ATAC	held-out cell lines	15	0.6575	0.6598	1
+hg38	SMAD3	ATAC+H3K27ac	held-out cell lines	5	0.5967	0.5629	2
+hg38	SMAD3	DNase	chromosome split	3	0.5008	0.5027	3
+hg38	SMAD3	H3K27ac	held-out cell lines	7	0.5751	0.5395	3
+hg38	SMAD4	ATAC	held-out cell lines	8	0.7104	0.6779	2
+hg38	SMAD4	ATAC+H3K27ac	held-out cell lines	3	0.7104	0.6835	2
+hg38	SMAD4	DNase	held-out cell lines	3	0.5342	0.5322	3
+hg38	SMAD4	H3K27ac	held-out cell lines	5	0.5441	0.5451	3
+hg38	SMAD5	ATAC	held-out cell lines	2	0.6467	0.6692	
+hg38	SMAD5	ATAC+H3K27ac	held-out cell lines	2	0.7202	0.736	
+hg38	SMAD5	DNase	held-out cell lines	2	0.5009	0.5016	
+hg38	SMAD9	ATAC	held-out cell lines	2	0.5092	0.5124	
+hg38	SMAD9	H3K27ac	chromosome split	1	0.5952	0.5751	2
+hg38	SMYD3	ATAC	held-out cell lines	3	0.566	0.5833	2
+hg38	SMYD3	H3K27ac	chromosome split	1	0.5934	0.61	2
+hg38	SNAI1	ATAC	chromosome split	1	0.5795	0.6095	2
+hg38	SNAI1	ATAC+H3K27ac	chromosome split	1	0.6439	0.6745	2
+hg38	SNAI1	H3K27ac	chromosome split	1	0.5561	0.563	2
+hg38	SNAPC2	ATAC	held-out cell lines	3	0.5111	0.5119	3
+hg38	SNAPC2	H3K27ac	chromosome split	1	0.6314	0.6365	2
+hg38	SNAPC4	ATAC	held-out cell lines	4	0.6228	0.6284	2
+hg38	SNAPC4	H3K27ac	chromosome split	1	0.6047	0.6097	2
+hg38	SNAPC5	ATAC	held-out cell lines	3	0.5454	0.5739	2
+hg38	SNAPC5	H3K27ac	chromosome split	2	0.489	0.4934	
+hg38	SOHLH1	ATAC	chromosome split	1	0.5706	0.603	2
+hg38	SON	ATAC	chromosome split	1	0.6852	0.6363	2
+hg38	SOX1	ATAC	chromosome split	1	0.6571	0.6103	2
+hg38	SOX10	ATAC	chromosome split	3	0.8093	0.8148	2
+hg38	SOX10	ATAC+H3K27ac	chromosome split	3	0.7436	0.73	2
+hg38	SOX10	H3K27ac	chromosome split	1	0.6629	0.634	
+hg38	SOX11	ATAC	chromosome split	1	0.6135	0.6421	2
+hg38	SOX13	ATAC	chromosome split	1	0.5015	0.5005	3
+hg38	SOX13	ATAC+H3K27ac	chromosome split	1	0.5622	0.5712	2
+hg38	SOX13	H3K27ac	chromosome split	1	0.5022	0.5075	3
+hg38	SOX15	ATAC	chromosome split	1	0.654	0.6339	2
+hg38	SOX17	ATAC	held-out cell lines	8	0.7456	0.7301	1
+hg38	SOX17	ATAC+H3K27ac	held-out cell lines	2	0.6629	0.6344	
+hg38	SOX17	H3K27ac	held-out cell lines	3	0.6466	0.632	2
+hg38	SOX18	ATAC	chromosome split	1	0.5363	0.5568	2
+hg38	SOX18	ATAC+H3K27ac	chromosome split	1	0.5964	0.6168	2
+hg38	SOX18	H3K27ac	chromosome split	1	0.5359	0.5442	3
+hg38	SOX2	ATAC	held-out cell lines	20	0.7935	0.7864	1
+hg38	SOX2	ATAC+H3K27ac	held-out cell lines	4	0.7698	0.7562	2
+hg38	SOX2	H3K27ac	held-out cell lines	9	0.6879	0.6771	1
+hg38	SOX21	ATAC	held-out cell lines	2	0.5714	0.5803	
+hg38	SOX3	ATAC	chromosome split	1	0.7471	0.6989	2
+hg38	SOX4	ATAC	held-out cell lines	3	0.6352	0.6493	2
+hg38	SOX5	ATAC	chromosome split	1	0.6196	0.6292	2
+hg38	SOX5	ATAC+H3K27ac	chromosome split	1	0.7113	0.744	2
+hg38	SOX5	H3K27ac	chromosome split	1	0.8075	0.797	2
+hg38	SOX6	ATAC	held-out cell lines	2	0.63	0.639	
+hg38	SOX6	ATAC+H3K27ac	held-out cell lines	2	0.6974	0.7264	
+hg38	SOX6	DNase	held-out cell lines	2	0.6118	0.6295	
+hg38	SOX7	ATAC	chromosome split	1	0.64	0.6412	2
+hg38	SOX8	ATAC	chromosome split	1	0.5264	0.5285	3
+hg38	SOX9	ATAC	held-out cell lines	3	0.5376	0.5347	3
+hg38	SOX9	ATAC+H3K27ac	chromosome split	1	0.6808	0.6336	2
+hg38	SOX9	H3K27ac	chromosome split	1	0.5119	0.5157	3
+hg38	SP1	ATAC	held-out cell lines	18	0.8495	0.8443	1
+hg38	SP1	ATAC+H3K27ac	held-out cell lines	5	0.7023	0.7063	2
+hg38	SP1	DNase	held-out cell lines	7	0.745	0.7621	1
+hg38	SP1	H3K27ac	held-out cell lines	5	0.687	0.6784	2
+hg38	SP100	ATAC	chromosome split	1	0.7682	0.703	2
+hg38	SP110	ATAC	held-out cell lines	2	0.5673	0.5472	
+hg38	SP110	H3K27ac	chromosome split	1	0.6113	0.5726	2
+hg38	SP140L	ATAC	held-out cell lines	2	0.5466	0.5512	
+hg38	SP2	ATAC	held-out cell lines	4	0.7721	0.7484	2
+hg38	SP2	ATAC+H3K27ac	chromosome split	1	0.6465	0.67	2
+hg38	SP2	DNase	chromosome split	3	0.5162	0.5115	3
+hg38	SP2	H3K27ac	chromosome split	1	0.6486	0.6387	2
+hg38	SP3	ATAC	chromosome split	1	0.7831	0.7699	2
+hg38	SP4	ATAC	held-out cell lines	2	0.6061	0.622	
+hg38	SP4	ATAC+H3K27ac	chromosome split	1	0.7243	0.7744	2
+hg38	SP4	DNase	held-out cell lines	2	0.5057	0.5167	
+hg38	SP4	H3K27ac	chromosome split	1	0.7364	0.7387	2
+hg38	SP5	ATAC	chromosome split	1	0.6663	0.7117	2
+hg38	SP5	ATAC+H3K27ac	chromosome split	1	0.7264	0.7645	2
+hg38	SP5	H3K27ac	chromosome split	1	0.7397	0.7351	2
+hg38	SP7	ATAC	chromosome split	1	0.6162	0.6144	2
+hg38	SPDEF	ATAC	chromosome split	1	0.5835	0.6171	2
+hg38	SPDEF	ATAC+H3K27ac	chromosome split	1	0.657	0.6815	2
+hg38	SPDEF	H3K27ac	chromosome split	1	0.6366	0.6615	2
+hg38	SPI1	ATAC	held-out cell lines	25	0.8878	0.8843	1
+hg38	SPI1	ATAC+H3K27ac	held-out cell lines	13	0.8531	0.8606	1
+hg38	SPI1	DNase	held-out cell lines	4	0.8855	0.8994	2
+hg38	SPI1	H3K27ac	held-out cell lines	13	0.7504	0.769	1
+hg38	SPIB	ATAC	chromosome split	1	0.8667	0.8601	2
+hg38	SREBF1	ATAC	held-out cell lines	7	0.6003	0.5902	2
+hg38	SREBF1	ATAC+H3K27ac	chromosome split	1	0.564	0.5769	
+hg38	SREBF1	DNase	chromosome split	2	0.5	0.5002	
+hg38	SREBF1	H3K27ac	chromosome split	1	0.571	0.5824	
+hg38	SREBF2	ATAC	held-out cell lines	7	0.6057	0.5797	2
+hg38	SREBF2	ATAC+H3K27ac	held-out cell lines	3	0.5752	0.588	2
+hg38	SREBF2	H3K27ac	held-out cell lines	3	0.5661	0.5928	2
+hg38	SRF	ATAC	held-out cell lines	10	0.6463	0.6462	2
+hg38	SRF	ATAC+H3K27ac	held-out cell lines	6	0.5939	0.6067	2
+hg38	SRF	DNase	held-out cell lines	5	0.7053	0.7491	2
+hg38	SRF	H3K27ac	held-out cell lines	6	0.5371	0.5548	2
+hg38	SRY	ATAC	chromosome split	1	0.6345	0.6189	2
+hg38	STAT1	ATAC	held-out cell lines	3	0.6135	0.6228	2
+hg38	STAT1	ATAC+H3K27ac	held-out cell lines	2	0.5726	0.5926	
+hg38	STAT1	H3K27ac	held-out cell lines	3	0.6269	0.6286	2
+hg38	STAT2	ATAC	held-out cell lines	3	0.6289	0.603	2
+hg38	STAT3	ATAC	held-out cell lines	27	0.6553	0.644	2
+hg38	STAT3	ATAC+H3K27ac	held-out cell lines	2	0.4868	0.4874	
+hg38	STAT3	DNase	held-out cell lines	2	0.5443	0.5539	
+hg38	STAT3	H3K27ac	held-out cell lines	5	0.6493	0.6303	2
+hg38	STAT4	ATAC	chromosome split	1	0.7398	0.7353	2
+hg38	STAT5A	ATAC	held-out cell lines	4	0.5571	0.5548	2
+hg38	STAT5A	ATAC+H3K27ac	held-out cell lines	2	0.5602	0.5547	
+hg38	STAT5A	DNase	held-out cell lines	2	0.5234	0.5217	
+hg38	STAT5B	ATAC	held-out cell lines	5	0.6745	0.6901	2
+hg38	STAT5B	ATAC+H3K27ac	held-out cell lines	4	0.5787	0.5799	2
+hg38	STAT5B	H3K27ac	held-out cell lines	5	0.5461	0.5565	2
+hg38	STAT6	ATAC	held-out cell lines	5	0.5242	0.5386	3
+hg38	STAT6	ATAC+H3K27ac	held-out cell lines	2	0.551	0.5676	
+hg38	STAT6	DNase	held-out cell lines	3	0.5106	0.5072	3
+hg38	TAL1	ATAC	held-out cell lines	10	0.7706	0.7791	2
+hg38	TAL1	ATAC+H3K27ac	held-out cell lines	9	0.7112	0.7181	2
+hg38	TAL1	H3K27ac	held-out cell lines	10	0.6813	0.6924	2
+hg38	TBPL1	ATAC	held-out cell lines	2	0.4985	0.5036	
+hg38	TBPL1	H3K27ac	chromosome split	1	0.5806	0.5852	2
+hg38	TBX18	ATAC	chromosome split	1	0.5089	0.5251	3
+hg38	TBX18	ATAC+H3K27ac	chromosome split	1	0.5572	0.5643	2
+hg38	TBX18	H3K27ac	chromosome split	1	0.5073	0.5147	3
+hg38	TBX2	ATAC	chromosome split	1	0.5782	0.6171	
+hg38	TBX2	ATAC+H3K27ac	chromosome split	1	0.3576	0.4583	
+hg38	TBX2	H3K27ac	chromosome split	1	0.8026	0.7725	
+hg38	TBX21	ATAC	chromosome split	1	0.5872	0.5943	2
+hg38	TBX21	ATAC+H3K27ac	chromosome split	1	0.6183	0.6514	2
+hg38	TBX21	H3K27ac	chromosome split	1	0.6643	0.686	2
+hg38	TBX3	ATAC	chromosome split	1	0.511	0.5173	3
+hg38	TBX3	ATAC+H3K27ac	chromosome split	1	0.6302	0.6404	2
+hg38	TBX3	H3K27ac	chromosome split	1	0.5278	0.5435	3
+hg38	TBX5	ATAC	chromosome split	1	0.6128	0.5871	2
+hg38	TBXT	ATAC	held-out cell lines	2	0.6168	0.6066	
+hg38	TCF12	ATAC	held-out cell lines	10	0.5319	0.5382	3
+hg38	TCF12	ATAC+H3K27ac	held-out cell lines	8	0.5512	0.5518	2
+hg38	TCF12	DNase	held-out cell lines	6	0.5304	0.5397	3
+hg38	TCF12	H3K27ac	held-out cell lines	8	0.5523	0.5421	3
+hg38	TCF15	ATAC	chromosome split	1	0.6129	0.6926	2
+hg38	TCF15	H3K27ac	chromosome split	1	0.5265	0.5416	3
+hg38	TCF20	ATAC	chromosome split	1	0.5324	0.5153	3
+hg38	TCF21	ATAC	chromosome split	1	0.6818	0.6656	2
+hg38	TCF21	ATAC+H3K27ac	chromosome split	1	0.7942	0.7823	2
+hg38	TCF21	H3K27ac	chromosome split	1	0.5943	0.5954	2
+hg38	TCF3	ATAC	held-out cell lines	8	0.6121	0.5749	2
+hg38	TCF3	ATAC+H3K27ac	held-out cell lines	7	0.5584	0.5593	2
+hg38	TCF3	DNase	chromosome split	3	0.5245	0.5272	3
+hg38	TCF3	H3K27ac	held-out cell lines	7	0.5915	0.5665	2
+hg38	TCF4	ATAC	held-out cell lines	5	0.5908	0.5885	2
+hg38	TCF7	ATAC	held-out cell lines	9	0.5969	0.6017	2
+hg38	TCF7	ATAC+H3K27ac	held-out cell lines	7	0.6298	0.6224	2
+hg38	TCF7	DNase	held-out cell lines	3	0.6198	0.6528	2
+hg38	TCF7	H3K27ac	held-out cell lines	7	0.5529	0.545	3
+hg38	TCF7L2	ATAC	held-out cell lines	18	0.7155	0.7268	1
+hg38	TCF7L2	ATAC+H3K27ac	held-out cell lines	10	0.6792	0.6852	1
+hg38	TCF7L2	DNase	held-out cell lines	3	0.6343	0.6398	2
+hg38	TCF7L2	H3K27ac	held-out cell lines	10	0.6968	0.71	1
+hg38	TCFL5	ATAC	chromosome split	1	0.5571	0.5576	2
+hg38	TCFL5	ATAC+H3K27ac	chromosome split	1	0.6061	0.5912	2
+hg38	TCFL5	H3K27ac	chromosome split	1	0.5087	0.5091	3
+hg38	TEAD1	ATAC	held-out cell lines	17	0.7282	0.7356	1
+hg38	TEAD1	ATAC+H3K27ac	held-out cell lines	10	0.6918	0.6687	1
+hg38	TEAD1	DNase	held-out cell lines	3	0.5535	0.5696	2
+hg38	TEAD1	H3K27ac	held-out cell lines	12	0.6932	0.6913	1
+hg38	TEAD2	ATAC	chromosome split	2	0.4944	0.4971	
+hg38	TEAD2	ATAC+H3K27ac	chromosome split	2	0.5224	0.519	
+hg38	TEAD3	ATAC	chromosome split	1	0.7674	0.7731	2
+hg38	TEAD4	ATAC	held-out cell lines	19	0.7673	0.7745	1
+hg38	TEAD4	ATAC+H3K27ac	held-out cell lines	13	0.6863	0.6958	1
+hg38	TEAD4	DNase	held-out cell lines	7	0.6683	0.7069	1
+hg38	TEAD4	H3K27ac	held-out cell lines	14	0.6921	0.6875	1
+hg38	TEF	ATAC	chromosome split	1	0.6036	0.6148	2
+hg38	TEF	ATAC+H3K27ac	chromosome split	1	0.6655	0.6584	2
+hg38	TEF	H3K27ac	chromosome split	1	0.5427	0.5532	2
+hg38	TERB1	ATAC	chromosome split	1	0.6616	0.696	2
+hg38	TERF1	ATAC	held-out cell lines	4	0.5286	0.5364	3
+hg38	TERF1	H3K27ac	chromosome split	1	0.5005	0.502	
+hg38	TERF2	ATAC	held-out cell lines	2	0.756	0.772	
+hg38	TET1	ATAC	held-out cell lines	2	0.563	0.5464	
+hg38	TET2	ATAC	held-out cell lines	2	0.4822	0.4798	
+hg38	TET3	ATAC	chromosome split	1	0.7606	0.7893	2
+hg38	TFAP2A	ATAC	held-out cell lines	9	0.8239	0.8189	1
+hg38	TFAP2A	ATAC+H3K27ac	held-out cell lines	5	0.6739	0.6687	2
+hg38	TFAP2A	H3K27ac	held-out cell lines	5	0.676	0.6799	2
+hg38	TFAP2B	ATAC	chromosome split	1	0.7215	0.686	2
+hg38	TFAP2C	ATAC	held-out cell lines	13	0.8546	0.8375	1
+hg38	TFAP2C	ATAC+H3K27ac	held-out cell lines	5	0.7636	0.7479	2
+hg38	TFAP2C	H3K27ac	held-out cell lines	5	0.6875	0.6744	2
+hg38	TFAP4	ATAC	held-out cell lines	9	0.7206	0.7067	2
+hg38	TFAP4	ATAC+H3K27ac	held-out cell lines	3	0.7032	0.7449	2
+hg38	TFAP4	DNase	held-out cell lines	2	0.6558	0.6808	
+hg38	TFAP4	H3K27ac	held-out cell lines	3	0.6906	0.6987	2
+hg38	TFCP2	ATAC	chromosome split	1	0.6028	0.6259	2
+hg38	TFCP2	ATAC+H3K27ac	chromosome split	1	0.6152	0.6414	2
+hg38	TFCP2	H3K27ac	chromosome split	1	0.5253	0.5407	3
+hg38	TFCP2L1	ATAC	chromosome split	1	0.5466	0.5537	2
+hg38	TFCP2L1	H3K27ac	chromosome split	1	0.6482	0.6451	2
+hg38	TFDP1	ATAC	held-out cell lines	4	0.7089	0.7227	2
+hg38	TFDP1	ATAC+H3K27ac	held-out cell lines	4	0.7215	0.7409	2
+hg38	TFDP1	DNase	held-out cell lines	2	0.5887	0.5819	
+hg38	TFDP1	H3K27ac	held-out cell lines	4	0.7438	0.7435	2
+hg38	TFDP2	ATAC	chromosome split	1	0.711	0.6948	2
+hg38	TFE3	ATAC	held-out cell lines	9	0.64	0.6492	2
+hg38	TFE3	ATAC+H3K27ac	held-out cell lines	2	0.6636	0.6627	
+hg38	TFE3	DNase	held-out cell lines	2	0.6337	0.679	
+hg38	TFEB	ATAC	held-out cell lines	5	0.7784	0.7805	2
+hg38	TFEB	ATAC+H3K27ac	held-out cell lines	2	0.6229	0.5888	
+hg38	TGIF2	ATAC	held-out cell lines	3	0.656	0.7022	2
+hg38	TGIF2	ATAC+H3K27ac	held-out cell lines	2	0.5829	0.6062	
+hg38	TGIF2	DNase	chromosome split	2	0.5009	0.5023	
+hg38	THAP1	ATAC	chromosome split	1	0.5364	0.5558	2
+hg38	THAP1	ATAC+H3K27ac	chromosome split	1	0.5398	0.5585	2
+hg38	THAP1	H3K27ac	chromosome split	1	0.5217	0.5131	3
+hg38	THAP10	ATAC	chromosome split	1	0.7158	0.7212	2
+hg38	THAP11	ATAC	chromosome split	3	0.7098	0.7665	2
+hg38	THAP11	ATAC+H3K27ac	chromosome split	1	0.7407	0.7969	2
+hg38	THAP11	H3K27ac	chromosome split	1	0.8894	0.8697	2
+hg38	THAP12	ATAC	chromosome split	1	0.6288	0.6655	2
+hg38	THAP2	ATAC	chromosome split	1	0.8282	0.8273	2
+hg38	THAP4	ATAC	held-out cell lines	2	0.5642	0.5753	
+hg38	THAP4	H3K27ac	chromosome split	1	0.6782	0.6379	2
+hg38	THAP5	ATAC	chromosome split	1	0.7822	0.7566	2
+hg38	THAP6	ATAC	chromosome split	1	0.8346	0.8314	2
+hg38	THAP7	ATAC	held-out cell lines	3	0.5378	0.5324	3
+hg38	THAP7	H3K27ac	held-out cell lines	2	0.5709	0.5542	
+hg38	THAP8	ATAC	held-out cell lines	2	0.6842	0.6493	
+hg38	THAP8	H3K27ac	chromosome split	1	0.6776	0.6427	2
+hg38	THAP9	ATAC	chromosome split	1	0.7204	0.7343	2
+hg38	THRA	ATAC	held-out cell lines	2	0.6395	0.634	
+hg38	THRA	ATAC+H3K27ac	held-out cell lines	2	0.6612	0.6711	
+hg38	THRB	ATAC	held-out cell lines	2	0.5028	0.5099	
+hg38	THRB	ATAC+H3K27ac	chromosome split	2	0.5562	0.5731	
+hg38	THRB	DNase	chromosome split	2	0.503	0.5067	
+hg38	THYN1	ATAC	chromosome split	2	0.4528	0.4744	
+hg38	THYN1	H3K27ac	chromosome split	1	0.52	0.5159	3
+hg38	TIGD3	ATAC	chromosome split	1	0.6112	0.6237	2
+hg38	TIGD4	ATAC	chromosome split	1	0.5199	0.5289	3
+hg38	TIGD5	ATAC	chromosome split	1	0.6043	0.6198	2
+hg38	TIGD6	ATAC	chromosome split	1	0.5969	0.5815	2
+hg38	TIGD7	ATAC	chromosome split	1	0.6369	0.6064	2
+hg38	TLX1	ATAC	chromosome split	1	0.5207	0.5237	3
+hg38	TLX1	ATAC+H3K27ac	chromosome split	1	0.5633	0.5646	2
+hg38	TLX1	H3K27ac	chromosome split	1	0.5053	0.509	3
+hg38	TLX3	ATAC	chromosome split	1	0.7159	0.7131	2
+hg38	TMF1	ATAC	chromosome split	1	0.5023	0.5438	
+hg38	TMF1	H3K27ac	chromosome split	1	0.6694	0.6507	2
+hg38	TOPORS	ATAC	chromosome split	1	0.627	0.6563	2
+hg38	TOPORS	H3K27ac	chromosome split	1	0.6515	0.6503	2
+hg38	TP53	ATAC	held-out cell lines	24	0.7178	0.7498	1
+hg38	TP53	ATAC+H3K27ac	held-out cell lines	8	0.7078	0.7356	1
+hg38	TP53	DNase	held-out cell lines	3	0.5436	0.5554	2
+hg38	TP53	H3K27ac	held-out cell lines	9	0.6666	0.7198	1
+hg38	TP63	ATAC	held-out cell lines	13	0.8934	0.9107	1
+hg38	TP63	ATAC+H3K27ac	held-out cell lines	4	0.8226	0.8308	2
+hg38	TP63	H3K27ac	held-out cell lines	11	0.7995	0.817	1
+hg38	TP73	ATAC	held-out cell lines	3	0.6558	0.6826	2
+hg38	TPRX1	ATAC	chromosome split	1	0.6411	0.646	2
+hg38	TRAFD1	ATAC	held-out cell lines	2	0.548	0.5308	
+hg38	TRAFD1	H3K27ac	chromosome split	1	0.5571	0.5479	3
+hg38	TRERF1	ATAC	held-out cell lines	2	0.5288	0.5365	
+hg38	TRPS1	ATAC	held-out cell lines	4	0.6349	0.6107	2
+hg38	TSC22D1	ATAC	held-out cell lines	3	0.5016	0.5194	3
+hg38	TSC22D1	H3K27ac	held-out cell lines	2	0.5386	0.5265	
+hg38	TSHZ1	ATAC	held-out cell lines	2	0.6448	0.6828	
+hg38	TSHZ2	ATAC	held-out cell lines	2	0.5289	0.5222	
+hg38	TTF1	ATAC	chromosome split	1	0.5028	0.496	3
+hg38	TWIST1	ATAC	held-out cell lines	5	0.721	0.6961	2
+hg38	TWIST1	ATAC+H3K27ac	chromosome split	1	0.7632	0.7817	2
+hg38	TWIST1	H3K27ac	chromosome split	1	0.6311	0.6429	2
+hg38	UBP1	ATAC	chromosome split	2	0.4716	0.4773	
+hg38	USF1	ATAC	held-out cell lines	9	0.7817	0.8005	1
+hg38	USF1	ATAC+H3K27ac	held-out cell lines	3	0.7599	0.7606	2
+hg38	USF1	DNase	held-out cell lines	8	0.7873	0.8283	1
+hg38	USF1	H3K27ac	held-out cell lines	3	0.6548	0.6728	2
+hg38	USF2	ATAC	held-out cell lines	11	0.8374	0.8506	1
+hg38	USF2	ATAC+H3K27ac	held-out cell lines	6	0.7447	0.7656	1
+hg38	USF2	DNase	held-out cell lines	8	0.9101	0.9298	1
+hg38	USF2	H3K27ac	held-out cell lines	6	0.7084	0.7373	1
+hg38	USF3	ATAC	chromosome split	1	0.7084	0.7524	2
+hg38	VDR	ATAC	held-out cell lines	4	0.7652	0.7738	2
+hg38	VEZF1	ATAC	chromosome split	1	0.7095	0.7654	2
+hg38	VEZF1	ATAC+H3K27ac	chromosome split	1	0.7268	0.7812	2
+hg38	VEZF1	H3K27ac	chromosome split	1	0.7953	0.7972	2
+hg38	VSX2	ATAC	chromosome split	1	0.5622	0.5534	2
+hg38	WIZ	ATAC	chromosome split	1	0.5444	0.558	2
+hg38	WT1	ATAC	held-out cell lines	3	0.6293	0.6106	2
+hg38	WT1	H3K27ac	chromosome split	1	0.515	0.5089	3
+hg38	XBP1	ATAC	held-out cell lines	6	0.7702	0.789	1
+hg38	XBP1	ATAC+H3K27ac	chromosome split	1	0.5765	0.5777	2
+hg38	XBP1	H3K27ac	chromosome split	1	0.5196	0.5241	3
+hg38	YBX1	ATAC	held-out cell lines	8	0.5922	0.5733	2
+hg38	YBX3	ATAC	chromosome split	1	0.6281	0.6985	2
+hg38	YY1	ATAC	held-out cell lines	26	0.8628	0.8738	1
+hg38	YY1	ATAC+H3K27ac	held-out cell lines	11	0.7679	0.7988	1
+hg38	YY1	DNase	held-out cell lines	10	0.8233	0.8439	1
+hg38	YY1	H3K27ac	held-out cell lines	12	0.7431	0.7719	1
+hg38	YY2	ATAC	held-out cell lines	2	0.8284	0.8455	
+hg38	YY2	ATAC+H3K27ac	chromosome split	1	0.889	0.8968	2
+hg38	YY2	H3K27ac	chromosome split	1	0.7098	0.7099	2
+hg38	ZBED1	ATAC	held-out cell lines	2	0.5117	0.5132	
+hg38	ZBED1	ATAC+H3K27ac	held-out cell lines	2	0.5642	0.5748	
+hg38	ZBED2	ATAC	held-out cell lines	2	0.8228	0.7948	
+hg38	ZBED4	ATAC	chromosome split	2	0.4936	0.4877	
+hg38	ZBED4	ATAC+H3K27ac	chromosome split	1	0.6849	0.7261	2
+hg38	ZBED4	H3K27ac	chromosome split	1	0.7194	0.7139	2
+hg38	ZBED5	ATAC	chromosome split	1	0.6573	0.6909	2
+hg38	ZBTB1	ATAC	held-out cell lines	4	0.5822	0.6042	2
+hg38	ZBTB1	H3K27ac	held-out cell lines	2	0.6089	0.5797	
+hg38	ZBTB10	ATAC	held-out cell lines	3	0.5968	0.5689	2
+hg38	ZBTB10	H3K27ac	chromosome split	1	0.593	0.5861	2
+hg38	ZBTB11	ATAC	held-out cell lines	5	0.7281	0.7813	2
+hg38	ZBTB11	ATAC+H3K27ac	held-out cell lines	4	0.7144	0.7399	2
+hg38	ZBTB11	H3K27ac	held-out cell lines	4	0.6969	0.7399	2
+hg38	ZBTB12	ATAC	held-out cell lines	2	0.4764	0.4837	
+hg38	ZBTB12	ATAC+H3K27ac	chromosome split	1	0.582	0.5872	2
+hg38	ZBTB12	H3K27ac	chromosome split	1	0.5212	0.5424	3
+hg38	ZBTB14	ATAC	held-out cell lines	2	0.7746	0.7745	
+hg38	ZBTB14	ATAC+H3K27ac	chromosome split	1	0.6825	0.7004	2
+hg38	ZBTB14	H3K27ac	chromosome split	1	0.7136	0.6965	2
+hg38	ZBTB16	ATAC	chromosome split	2	0.4754	0.4806	
+hg38	ZBTB17	ATAC	held-out cell lines	6	0.6849	0.6898	2
+hg38	ZBTB17	ATAC+H3K27ac	held-out cell lines	3	0.6961	0.6648	2
+hg38	ZBTB17	H3K27ac	held-out cell lines	3	0.5658	0.5466	3
+hg38	ZBTB18	ATAC	chromosome split	1	0.744	0.7656	2
+hg38	ZBTB2	ATAC	held-out cell lines	3	0.5584	0.5788	2
+hg38	ZBTB2	ATAC+H3K27ac	held-out cell lines	2	0.6333	0.6449	
+hg38	ZBTB2	DNase	chromosome split	2	0.5	0.5	
+hg38	ZBTB20	ATAC	chromosome split	1	0.5634	0.5796	2
+hg38	ZBTB21	ATAC	held-out cell lines	3	0.6191	0.6349	2
+hg38	ZBTB24	ATAC	held-out cell lines	2	0.5689	0.5906	
+hg38	ZBTB24	ATAC+H3K27ac	chromosome split	1	0.5521	0.5627	2
+hg38	ZBTB24	H3K27ac	chromosome split	1	0.5549	0.5406	3
+hg38	ZBTB25	ATAC	chromosome split	1	0.5981	0.5916	2
+hg38	ZBTB26	ATAC	held-out cell lines	3	0.5273	0.5202	3
+hg38	ZBTB26	ATAC+H3K27ac	held-out cell lines	2	0.5805	0.6049	
+hg38	ZBTB26	DNase	held-out cell lines	2	0.5019	0.5024	
+hg38	ZBTB3	ATAC	chromosome split	1	0.529	0.5335	3
+hg38	ZBTB33	ATAC	held-out cell lines	8	0.662	0.6571	2
+hg38	ZBTB33	ATAC+H3K27ac	held-out cell lines	4	0.5956	0.5873	2
+hg38	ZBTB33	DNase	held-out cell lines	6	0.5884	0.6013	2
+hg38	ZBTB33	H3K27ac	chromosome split	4	0.5631	0.5656	2
+hg38	ZBTB34	ATAC	held-out cell lines	2	0.535	0.5395	
+hg38	ZBTB34	H3K27ac	chromosome split	2	0.5342	0.5385	
+hg38	ZBTB37	ATAC	chromosome split	1	0.5294	0.5444	3
+hg38	ZBTB37	H3K27ac	chromosome split	1	0.618	0.6384	2
+hg38	ZBTB38	ATAC	chromosome split	1	0.7456	0.7574	2
+hg38	ZBTB39	H3K27ac	chromosome split	1	0.5353	0.5489	3
+hg38	ZBTB4	ATAC	chromosome split	1	0.5896	0.5981	2
+hg38	ZBTB40	ATAC	held-out cell lines	2	0.5611	0.5793	
+hg38	ZBTB40	DNase	held-out cell lines	3	0.6379	0.6516	2
+hg38	ZBTB41	ATAC	chromosome split	1	0.7165	0.7157	2
+hg38	ZBTB42	ATAC	chromosome split	1	0.7111	0.7033	2
+hg38	ZBTB43	ATAC	held-out cell lines	3	0.5803	0.6171	2
+hg38	ZBTB43	DNase	held-out cell lines	3	0.5456	0.532	3
+hg38	ZBTB43	H3K27ac	chromosome split	2	0.6626	0.6799	
+hg38	ZBTB44	ATAC	chromosome split	1	0.5883	0.5829	2
+hg38	ZBTB46	ATAC	held-out cell lines	2	0.4992	0.5024	
+hg38	ZBTB46	H3K27ac	chromosome split	1	0.5536	0.5395	3
+hg38	ZBTB47	ATAC	chromosome split	1	0.6978	0.7536	2
+hg38	ZBTB48	ATAC	held-out cell lines	3	0.6625	0.6518	2
+hg38	ZBTB49	ATAC	held-out cell lines	3	0.5281	0.5426	3
+hg38	ZBTB49	DNase	chromosome split	2	0.5	0.5	
+hg38	ZBTB49	H3K27ac	chromosome split	2	0.5818	0.5936	
+hg38	ZBTB5	ATAC	chromosome split	2	0.4986	0.4984	
+hg38	ZBTB6	ATAC	chromosome split	1	0.6638	0.6702	2
+hg38	ZBTB7A	ATAC	held-out cell lines	5	0.7793	0.7896	2
+hg38	ZBTB7A	ATAC+H3K27ac	held-out cell lines	3	0.6928	0.7062	2
+hg38	ZBTB7A	DNase	held-out cell lines	2	0.6017	0.5844	
+hg38	ZBTB7A	H3K27ac	held-out cell lines	3	0.6713	0.6648	2
+hg38	ZBTB7B	ATAC	held-out cell lines	3	0.5537	0.5266	3
+hg38	ZBTB7B	ATAC+H3K27ac	held-out cell lines	2	0.6135	0.639	
+hg38	ZBTB8A	ATAC	chromosome split	1	0.6619	0.6449	2
+hg38	ZBTB8B	ATAC	chromosome split	1	0.6618	0.6508	2
+hg38	ZBTB9	ATAC	chromosome split	1	0.5563	0.5833	2
+hg38	ZC3H8	ATAC	held-out cell lines	3	0.5175	0.5208	3
+hg38	ZC3H8	H3K27ac	chromosome split	2	0.5293	0.541	
+hg38	ZEB1	ATAC	held-out cell lines	8	0.6266	0.6184	2
+hg38	ZEB1	ATAC+H3K27ac	held-out cell lines	2	0.5416	0.5314	
+hg38	ZEB1	DNase	held-out cell lines	2	0.5884	0.5943	
+hg38	ZEB2	ATAC	held-out cell lines	4	0.6645	0.6792	2
+hg38	ZFAT	ATAC	chromosome split	1	0.6433	0.6823	2
+hg38	ZFHX2	ATAC	chromosome split	1	0.7081	0.6925	2
+hg38	ZFHX3	ATAC	held-out cell lines	3	0.5206	0.5156	3
+hg38	ZFHX3	H3K27ac	chromosome split	1	0.5351	0.5532	2
+hg38	ZFHX4	ATAC	chromosome split	1	0.6723	0.7194	2
+hg38	ZFP1	ATAC	chromosome split	2	0.4564	0.4764	
+hg38	ZFP1	H3K27ac	chromosome split	1	0.5342	0.5527	2
+hg38	ZFP14	ATAC	chromosome split	1	0.5071	0.5071	3
+hg38	ZFP14	ATAC+H3K27ac	chromosome split	1	0.524	0.5277	3
+hg38	ZFP14	H3K27ac	chromosome split	1	0.5173	0.5147	3
+hg38	ZFP2	ATAC	chromosome split	1	0.6601	0.6427	2
+hg38	ZFP28	ATAC	chromosome split	1	0.7205	0.7107	2
+hg38	ZFP3	ATAC	held-out cell lines	2	0.5642	0.5814	
+hg38	ZFP30	ATAC	held-out cell lines	3	0.6974	0.7472	2
+hg38	ZFP30	H3K27ac	chromosome split	1	0.5286	0.556	2
+hg38	ZFP37	ATAC	held-out cell lines	2	0.4874	0.5033	
+hg38	ZFP41	ATAC	held-out cell lines	2	0.5035	0.5062	
+hg38	ZFP41	H3K27ac	chromosome split	1	0.6014	0.6045	2
+hg38	ZFP42	ATAC	held-out cell lines	3	0.5032	0.5131	3
+hg38	ZFP57	ATAC	held-out cell lines	2	0.6364	0.6124	
+hg38	ZFP62	ATAC	chromosome split	1	0.5448	0.541	3
+hg38	ZFP62	H3K27ac	chromosome split	1	0.5562	0.5382	3
+hg38	ZFP64	ATAC	chromosome split	1	0.6099	0.6156	2
+hg38	ZFP69	ATAC	chromosome split	1	0.652	0.7047	2
+hg38	ZFP69B	ATAC	chromosome split	1	0.5097	0.5066	3
+hg38	ZFP82	ATAC	held-out cell lines	2	0.4968	0.5158	
+hg38	ZFP82	H3K27ac	chromosome split	1	0.646	0.6537	2
+hg38	ZFP90	ATAC	chromosome split	1	0.5901	0.6064	
+hg38	ZFP90	H3K27ac	chromosome split	1	0.7292	0.7304	2
+hg38	ZFP91	DNase	held-out cell lines	2	0.5212	0.5239	
+hg38	ZFPM1	ATAC	chromosome split	1	0.5898	0.5704	2
+hg38	ZFPM2	ATAC	chromosome split	2	0.4764	0.4856	
+hg38	ZFPM2	H3K27ac	chromosome split	1	0.5246	0.5211	3
+hg38	ZFX	ATAC	held-out cell lines	8	0.8427	0.8557	1
+hg38	ZFX	ATAC+H3K27ac	held-out cell lines	8	0.8039	0.8239	1
+hg38	ZFX	DNase	held-out cell lines	4	0.745	0.7573	2
+hg38	ZFX	H3K27ac	held-out cell lines	8	0.8446	0.8512	1
+hg38	ZFY	ATAC	held-out cell lines	2	0.5268	0.5491	
+hg38	ZGLP1	ATAC	chromosome split	1	0.6567	0.6203	2
+hg38	ZGPAT	ATAC	held-out cell lines	2	0.5868	0.5557	
+hg38	ZHX1	ATAC	chromosome split	1	0.5107	0.5145	3
+hg38	ZHX2	ATAC	held-out cell lines	2	0.5746	0.5845	
+hg38	ZHX3	ATAC	held-out cell lines	3	0.6175	0.631	2
+hg38	ZHX3	H3K27ac	chromosome split	1	0.5542	0.5573	2
+hg38	ZIC2	ATAC	held-out cell lines	3	0.7826	0.7554	2
+hg38	ZIC2	ATAC+H3K27ac	held-out cell lines	2	0.6972	0.6706	
+hg38	ZIC5	ATAC	chromosome split	1	0.7584	0.7493	2
+hg38	ZIC5	ATAC+H3K27ac	chromosome split	1	0.8377	0.8441	2
+hg38	ZIC5	H3K27ac	chromosome split	1	0.7486	0.772	2
+hg38	ZIK1	ATAC	held-out cell lines	3	0.4694	0.4885	3
+hg38	ZIK1	H3K27ac	chromosome split	1	0.7117	0.7062	2
+hg38	ZIM3	ATAC	chromosome split	2	0.712	0.7692	2
+hg38	ZKSCAN1	ATAC	chromosome split	4	0.5678	0.6068	2
+hg38	ZKSCAN2	ATAC	chromosome split	1	0.523	0.5217	3
+hg38	ZKSCAN3	ATAC	chromosome split	1	0.5641	0.6008	2
+hg38	ZKSCAN3	ATAC+H3K27ac	chromosome split	1	0.6077	0.6218	2
+hg38	ZKSCAN3	H3K27ac	chromosome split	1	0.5579	0.584	2
+hg38	ZKSCAN4	ATAC	chromosome split	1	0.606	0.5827	2
+hg38	ZKSCAN5	ATAC	held-out cell lines	2	0.61	0.6158	
+hg38	ZKSCAN5	ATAC+H3K27ac	chromosome split	1	0.5791	0.5831	2
+hg38	ZKSCAN5	H3K27ac	chromosome split	1	0.5767	0.5838	2
+hg38	ZKSCAN8	ATAC	held-out cell lines	4	0.5166	0.5176	3
+hg38	ZKSCAN8	DNase	held-out cell lines	3	0.5166	0.5223	3
+hg38	ZKSCAN8	H3K27ac	chromosome split	1	0.523	0.5366	3
+hg38	ZMAT1	ATAC	chromosome split	1	0.6033	0.6406	2
+hg38	ZMAT4	ATAC	held-out cell lines	2	0.5454	0.5334	
+hg38	ZNF10	ATAC	chromosome split	1	0.5119	0.5098	3
+hg38	ZNF101	ATAC	held-out cell lines	3	0.5406	0.5399	3
+hg38	ZNF101	H3K27ac	chromosome split	1	0.5883	0.6085	2
+hg38	ZNF107	ATAC	chromosome split	1	0.5656	0.5805	2
+hg38	ZNF112	ATAC	chromosome split	1	0.6144	0.6257	2
+hg38	ZNF114	ATAC	held-out cell lines	3	0.5988	0.6707	2
+hg38	ZNF12	ATAC	chromosome split	1	0.6164	0.633	2
+hg38	ZNF121	ATAC	held-out cell lines	4	0.6378	0.6551	2
+hg38	ZNF121	DNase	held-out cell lines	3	0.5982	0.6291	2
+hg38	ZNF121	H3K27ac	chromosome split	1	0.6301	0.6776	2
+hg38	ZNF124	ATAC	held-out cell lines	3	0.5139	0.5119	3
+hg38	ZNF124	H3K27ac	chromosome split	2	0.6227	0.6238	
+hg38	ZNF131	ATAC	chromosome split	1	0.8527	0.8688	2
+hg38	ZNF132	ATAC	chromosome split	2	0.5929	0.5914	2
+hg38	ZNF133	ATAC	held-out cell lines	3	0.4574	0.4746	3
+hg38	ZNF134	ATAC	held-out cell lines	2	0.6164	0.6352	
+hg38	ZNF135	ATAC	chromosome split	1	0.479	0.501	3
+hg38	ZNF136	ATAC	chromosome split	1	0.5583	0.5795	2
+hg38	ZNF136	ATAC+H3K27ac	chromosome split	1	0.6263	0.6461	2
+hg38	ZNF136	H3K27ac	chromosome split	1	0.5559	0.5673	2
+hg38	ZNF138	ATAC	held-out cell lines	3	0.5014	0.4988	3
+hg38	ZNF138	H3K27ac	chromosome split	1	0.6729	0.6414	2
+hg38	ZNF14	ATAC	chromosome split	1	0.581	0.5539	2
+hg38	ZNF140	ATAC	chromosome split	1	0.5089	0.507	3
+hg38	ZNF140	ATAC+H3K27ac	chromosome split	1	0.5887	0.5768	2
+hg38	ZNF140	H3K27ac	chromosome split	1	0.5175	0.5192	3
+hg38	ZNF141	ATAC	chromosome split	1	0.7246	0.7558	2
+hg38	ZNF142	ATAC	chromosome split	1	0.7368	0.7584	2
+hg38	ZNF143	ATAC	held-out cell lines	12	0.784	0.8149	1
+hg38	ZNF143	ATAC+H3K27ac	held-out cell lines	7	0.7094	0.732	1
+hg38	ZNF143	DNase	held-out cell lines	5	0.635	0.7202	2
+hg38	ZNF143	H3K27ac	held-out cell lines	8	0.7759	0.8077	1
+hg38	ZNF146	ATAC	held-out cell lines	3	0.5497	0.5531	2
+hg38	ZNF146	H3K27ac	chromosome split	1	0.5219	0.5344	3
+hg38	ZNF148	ATAC	chromosome split	1	0.7461	0.7578	2
+hg38	ZNF148	ATAC+H3K27ac	chromosome split	1	0.681	0.7129	2
+hg38	ZNF148	H3K27ac	chromosome split	1	0.6321	0.6613	2
+hg38	ZNF155	ATAC	chromosome split	1	0.6838	0.7638	2
+hg38	ZNF157	ATAC	chromosome split	2	0.575	0.6082	2
+hg38	ZNF16	ATAC	chromosome split	1	0.5804	0.5972	2
+hg38	ZNF160	ATAC	chromosome split	2	0.4594	0.4951	
+hg38	ZNF160	H3K27ac	chromosome split	1	0.7276	0.7254	2
+hg38	ZNF165	ATAC	chromosome split	1	0.6125	0.64	2
+hg38	ZNF169	ATAC	chromosome split	1	0.6341	0.6829	2
+hg38	ZNF17	ATAC	chromosome split	2	0.4868	0.498	
+hg38	ZNF17	H3K27ac	chromosome split	1	0.5595	0.5558	2
+hg38	ZNF174	ATAC	held-out cell lines	2	0.5425	0.5425	
+hg38	ZNF175	ATAC	held-out cell lines	2	0.5529	0.5463	
+hg38	ZNF175	ATAC+H3K27ac	chromosome split	1	0.6132	0.6231	2
+hg38	ZNF175	DNase	chromosome split	2	0.6272	0.6396	
+hg38	ZNF175	H3K27ac	chromosome split	1	0.5575	0.579	2
+hg38	ZNF177	ATAC	chromosome split	1	0.6081	0.6203	2
+hg38	ZNF18	ATAC	held-out cell lines	3	0.6729	0.6584	2
+hg38	ZNF180	ATAC	chromosome split	2	0.5322	0.5288	
+hg38	ZNF180	H3K27ac	chromosome split	1	0.6135	0.6151	2
+hg38	ZNF181	ATAC	chromosome split	1	0.5868	0.6153	2
+hg38	ZNF181	H3K27ac	chromosome split	1	0.6319	0.6238	2
+hg38	ZNF182	ATAC	chromosome split	1	0.5929	0.6114	2
+hg38	ZNF184	ATAC	held-out cell lines	3	0.5065	0.5061	3
+hg38	ZNF184	ATAC+H3K27ac	chromosome split	1	0.5473	0.5489	3
+hg38	ZNF184	H3K27ac	chromosome split	1	0.5318	0.5835	2
+hg38	ZNF189	ATAC	held-out cell lines	2	0.6082	0.612	
+hg38	ZNF189	ATAC+H3K27ac	chromosome split	1	0.6792	0.7019	2
+hg38	ZNF189	H3K27ac	chromosome split	1	0.6118	0.6294	2
+hg38	ZNF19	ATAC	chromosome split	2	0.5802	0.612	2
+hg38	ZNF195	ATAC	chromosome split	1	0.7441	0.8132	2
+hg38	ZNF197	ATAC	held-out cell lines	2	0.5118	0.507	
+hg38	ZNF2	ATAC	chromosome split	1	0.5455	0.5419	3
+hg38	ZNF20	ATAC	held-out cell lines	2	0.5422	0.5684	
+hg38	ZNF20	H3K27ac	chromosome split	1	0.5597	0.573	2
+hg38	ZNF200	ATAC	chromosome split	1	0.8304	0.8026	2
+hg38	ZNF202	ATAC	chromosome split	2	0.6554	0.6475	2
+hg38	ZNF205	ATAC	chromosome split	2	0.493	0.4924	
+hg38	ZNF207	ATAC	held-out cell lines	5	0.6708	0.7149	2
+hg38	ZNF211	ATAC	chromosome split	1	0.5751	0.5748	2
+hg38	ZNF212	ATAC	chromosome split	1	0.6134	0.6853	2
+hg38	ZNF212	H3K27ac	chromosome split	1	0.5119	0.5186	3
+hg38	ZNF213	ATAC	chromosome split	1	0.5915	0.6095	2
+hg38	ZNF214	ATAC	chromosome split	1	0.6489	0.687	2
+hg38	ZNF215	ATAC	chromosome split	2	0.4067	0.44	
+hg38	ZNF217	ATAC	held-out cell lines	6	0.504	0.5074	3
+hg38	ZNF217	H3K27ac	chromosome split	1	0.5383	0.537	3
+hg38	ZNF219	ATAC	chromosome split	1	0.8274	0.7997	2
+hg38	ZNF22	ATAC	chromosome split	1	0.7787	0.8066	2
+hg38	ZNF221	ATAC	held-out cell lines	2	0.4784	0.5022	
+hg38	ZNF221	H3K27ac	chromosome split	1	0.7441	0.7472	2
+hg38	ZNF222	ATAC	chromosome split	1	0.6049	0.6262	2
+hg38	ZNF223	ATAC	chromosome split	1	0.7364	0.7462	2
+hg38	ZNF224	ATAC	held-out cell lines	4	0.5218	0.5268	3
+hg38	ZNF224	H3K27ac	chromosome split	1	0.5203	0.5378	3
+hg38	ZNF225	ATAC	chromosome split	1	0.7545	0.732	2
+hg38	ZNF226	ATAC	chromosome split	1	0.5941	0.5849	2
+hg38	ZNF227	ATAC	held-out cell lines	2	0.6832	0.7301	
+hg38	ZNF227	H3K27ac	chromosome split	1	0.6116	0.583	2
+hg38	ZNF23	ATAC	held-out cell lines	2	0.5765	0.574	
+hg38	ZNF230	ATAC	held-out cell lines	2	0.509	0.509	
+hg38	ZNF230	H3K27ac	chromosome split	1	0.6749	0.6728	2
+hg38	ZNF232	ATAC	chromosome split	1	0.5885	0.596	2
+hg38	ZNF233	ATAC	chromosome split	1	0.6014	0.5744	2
+hg38	ZNF234	ATAC	held-out cell lines	2	0.4928	0.5069	
+hg38	ZNF234	H3K27ac	chromosome split	1	0.5527	0.5586	2
+hg38	ZNF235	ATAC	chromosome split	1	0.6033	0.6255	2
+hg38	ZNF235	H3K27ac	chromosome split	1	0.6956	0.6575	2
+hg38	ZNF236	ATAC	chromosome split	1	0.497	0.4979	3
+hg38	ZNF239	ATAC	held-out cell lines	2	0.5677	0.5636	
+hg38	ZNF24	DNase	held-out cell lines	4	0.6721	0.7215	2
+hg38	ZNF248	ATAC	chromosome split	2	0.6023	0.6103	2
+hg38	ZNF25	ATAC	held-out cell lines	2	0.5292	0.5404	
+hg38	ZNF25	H3K27ac	chromosome split	1	0.5862	0.575	2
+hg38	ZNF250	ATAC	chromosome split	1	0.5376	0.5442	3
+hg38	ZNF251	ATAC	chromosome split	1	0.6903	0.7116	2
+hg38	ZNF253	ATAC	held-out cell lines	3	0.5483	0.5808	2
+hg38	ZNF253	H3K27ac	chromosome split	1	0.652	0.6206	2
+hg38	ZNF256	ATAC	held-out cell lines	2	0.4954	0.5414	
+hg38	ZNF257	ATAC	held-out cell lines	2	0.5308	0.5414	
+hg38	ZNF257	ATAC+H3K27ac	chromosome split	1	0.5817	0.5775	2
+hg38	ZNF257	H3K27ac	chromosome split	1	0.5217	0.5258	3
+hg38	ZNF26	ATAC	chromosome split	2	0.5953	0.6191	2
+hg38	ZNF260	ATAC	chromosome split	2	0.5262	0.5206	
+hg38	ZNF260	H3K27ac	chromosome split	1	0.5244	0.5232	3
+hg38	ZNF263	ATAC	held-out cell lines	4	0.6708	0.6664	2
+hg38	ZNF263	ATAC+H3K27ac	held-out cell lines	2	0.6368	0.6419	
+hg38	ZNF263	DNase	held-out cell lines	3	0.6678	0.6694	2
+hg38	ZNF264	ATAC	held-out cell lines	2	0.551	0.5353	
+hg38	ZNF266	ATAC	held-out cell lines	3	0.5445	0.5818	2
+hg38	ZNF267	ATAC	chromosome split	1	0.5712	0.5598	2
+hg38	ZNF273	ATAC	chromosome split	2	0.5896	0.594	2
+hg38	ZNF275	ATAC	chromosome split	1	0.5257	0.5317	3
+hg38	ZNF276	ATAC	chromosome split	1	0.5326	0.5198	3
+hg38	ZNF277	ATAC	held-out cell lines	2	0.5298	0.6389	
+hg38	ZNF277	H3K27ac	chromosome split	1	0.4897	0.495	3
+hg38	ZNF28	ATAC	chromosome split	1	0.6576	0.6775	2
+hg38	ZNF280A	ATAC	held-out cell lines	2	0.5036	0.5268	
+hg38	ZNF280B	ATAC	chromosome split	1	0.7528	0.7579	2
+hg38	ZNF280C	ATAC	held-out cell lines	2	0.5506	0.5769	
+hg38	ZNF280D	ATAC	held-out cell lines	3	0.5289	0.5182	3
+hg38	ZNF280D	H3K27ac	chromosome split	1	0.6755	0.69	2
+hg38	ZNF281	ATAC	held-out cell lines	3	0.6646	0.675	2
+hg38	ZNF281	ATAC+H3K27ac	held-out cell lines	2	0.6692	0.6937	
+hg38	ZNF281	DNase	held-out cell lines	3	0.6039	0.6193	2
+hg38	ZNF282	ATAC	held-out cell lines	2	0.5044	0.5116	
+hg38	ZNF282	ATAC+H3K27ac	chromosome split	2	0.5039	0.5039	
+hg38	ZNF283	ATAC	chromosome split	1	0.5585	0.5573	2
+hg38	ZNF284	ATAC	chromosome split	1	0.5906	0.6031	2
+hg38	ZNF285	ATAC	chromosome split	1	0.518	0.5486	3
+hg38	ZNF286B	ATAC	chromosome split	1	0.714	0.7629	2
+hg38	ZNF292	ATAC	chromosome split	2	0.5132	0.5262	
+hg38	ZNF292	H3K27ac	chromosome split	1	0.7683	0.7554	2
+hg38	ZNF296	ATAC	held-out cell lines	2	0.5586	0.5416	
+hg38	ZNF296	H3K27ac	chromosome split	1	0.5439	0.5457	3
+hg38	ZNF3	ATAC	held-out cell lines	2	0.6178	0.5843	
+hg38	ZNF3	H3K27ac	chromosome split	1	0.5406	0.5353	3
+hg38	ZNF30	ATAC	held-out cell lines	2	0.5206	0.5154	
+hg38	ZNF30	H3K27ac	chromosome split	1	0.5515	0.561	2
+hg38	ZNF300	ATAC	chromosome split	2	0.5449	0.5662	2
+hg38	ZNF302	ATAC	held-out cell lines	3	0.4998	0.5056	3
+hg38	ZNF302	H3K27ac	chromosome split	1	0.5659	0.5774	2
+hg38	ZNF304	ATAC	chromosome split	1	0.5908	0.6183	2
+hg38	ZNF311	ATAC	chromosome split	1	0.6713	0.7194	2
+hg38	ZNF316	ATAC	held-out cell lines	2	0.5	0.5114	
+hg38	ZNF317	ATAC	held-out cell lines	3	0.511	0.5232	3
+hg38	ZNF317	ATAC+H3K27ac	held-out cell lines	2	0.6088	0.6285	
+hg38	ZNF317	DNase	held-out cell lines	3	0.5551	0.5418	3
+hg38	ZNF318	ATAC	chromosome split	1	0.5721	0.5993	2
+hg38	ZNF319	ATAC	chromosome split	1	0.6461	0.6963	2
+hg38	ZNF320	ATAC	chromosome split	2	0.6914	0.7353	2
+hg38	ZNF322	ATAC	chromosome split	1	0.6304	0.6441	2
+hg38	ZNF324	ATAC	held-out cell lines	2	0.521	0.527	
+hg38	ZNF324	ATAC+H3K27ac	chromosome split	1	0.5471	0.5398	3
+hg38	ZNF324	H3K27ac	chromosome split	1	0.516	0.5155	3
+hg38	ZNF326	ATAC	held-out cell lines	1	0.5803	0.6252	
+hg38	ZNF326	H3K27ac	chromosome split	1	0.5751	0.5537	2
+hg38	ZNF329	ATAC	held-out cell lines	2	0.5556	0.5436	
+hg38	ZNF329	H3K27ac	chromosome split	1	0.6443	0.6435	2
+hg38	ZNF331	ATAC	held-out cell lines	3	0.51	0.5056	3
+hg38	ZNF331	ATAC+H3K27ac	held-out cell lines	3	0.5681	0.5764	2
+hg38	ZNF331	H3K27ac	held-out cell lines	3	0.5189	0.5254	3
+hg38	ZNF333	ATAC	held-out cell lines	2	0.5661	0.5512	
+hg38	ZNF333	H3K27ac	chromosome split	1	0.6434	0.6424	2
+hg38	ZNF334	ATAC	chromosome split	1	0.6279	0.6281	2
+hg38	ZNF335	ATAC	held-out cell lines	2	0.6124	0.5915	
+hg38	ZNF337	ATAC	chromosome split	2	0.4707	0.4769	
+hg38	ZNF33A	ATAC	held-out cell lines	2	0.5373	0.5444	
+hg38	ZNF33A	H3K27ac	chromosome split	1	0.5507	0.5413	3
+hg38	ZNF33B	ATAC	chromosome split	1	0.4653	0.4798	
+hg38	ZNF33B	H3K27ac	chromosome split	1	0.6841	0.6908	2
+hg38	ZNF34	ATAC	held-out cell lines	2	0.5154	0.537	
+hg38	ZNF34	H3K27ac	chromosome split	1	0.6895	0.6957	2
+hg38	ZNF341	ATAC	chromosome split	1	0.6256	0.6287	2
+hg38	ZNF343	ATAC	held-out cell lines	2	0.5415	0.5378	
+hg38	ZNF343	ATAC+H3K27ac	chromosome split	1	0.6582	0.6939	2
+hg38	ZNF343	H3K27ac	chromosome split	1	0.6075	0.6184	2
+hg38	ZNF346	ATAC	chromosome split	1	0.5843	0.5763	2
+hg38	ZNF347	ATAC	chromosome split	1	0.6792	0.7093	2
+hg38	ZNF35	ATAC	chromosome split	1	0.5779	0.5732	2
+hg38	ZNF350	ATAC	chromosome split	2	0.5173	0.512	
+hg38	ZNF350	H3K27ac	chromosome split	1	0.7577	0.7571	2
+hg38	ZNF354A	ATAC	held-out cell lines	3	0.6352	0.6526	2
+hg38	ZNF354B	ATAC	held-out cell lines	2	0.5226	0.5167	
+hg38	ZNF354B	H3K27ac	chromosome split	1	0.5574	0.5488	3
+hg38	ZNF354C	ATAC	held-out cell lines	2	0.548	0.5614	
+hg38	ZNF354C	H3K27ac	chromosome split	1	0.5035	0.5025	3
+hg38	ZNF358	ATAC	chromosome split	1	0.6087	0.5924	2
+hg38	ZNF362	ATAC	chromosome split	1	0.7443	0.7748	2
+hg38	ZNF366	ATAC	chromosome split	1	0.6766	0.6414	2
+hg38	ZNF367	ATAC	chromosome split	1	0.791	0.8181	2
+hg38	ZNF37A	ATAC	chromosome split	1	0.5487	0.5565	2
+hg38	ZNF382	ATAC	held-out cell lines	2	0.5272	0.5312	
+hg38	ZNF382	ATAC+H3K27ac	chromosome split	1	0.5881	0.5836	2
+hg38	ZNF382	H3K27ac	chromosome split	1	0.5849	0.6097	2
+hg38	ZNF383	ATAC	chromosome split	2	0.515	0.5238	
+hg38	ZNF383	H3K27ac	chromosome split	1	0.6277	0.6318	2
+hg38	ZNF384	ATAC	held-out cell lines	4	0.7722	0.7607	2
+hg38	ZNF384	ATAC+H3K27ac	chromosome split	3	0.7619	0.7416	2
+hg38	ZNF384	DNase	held-out cell lines	3	0.7597	0.8042	2
+hg38	ZNF384	H3K27ac	chromosome split	3	0.6288	0.6141	2
+hg38	ZNF385A	ATAC	chromosome split	1	0.844	0.8067	2
+hg38	ZNF391	ATAC	chromosome split	1	0.5763	0.5629	2
+hg38	ZNF394	ATAC	chromosome split	1	0.5989	0.6132	2
+hg38	ZNF395	ATAC	held-out cell lines	3	0.59	0.5743	2
+hg38	ZNF396	ATAC	held-out cell lines	2	0.4882	0.5071	
+hg38	ZNF397	ATAC	held-out cell lines	2	0.6082	0.6549	
+hg38	ZNF398	ATAC	held-out cell lines	4	0.4793	0.4892	3
+hg38	ZNF398	H3K27ac	chromosome split	2	0.4858	0.4906	
+hg38	ZNF404	ATAC	chromosome split	1	0.7052	0.7893	2
+hg38	ZNF407	ATAC	held-out cell lines	2	0.6549	0.6595	
+hg38	ZNF408	ATAC	chromosome split	1	0.8344	0.8818	2
+hg38	ZNF41	ATAC	held-out cell lines	2	0.5332	0.5403	
+hg38	ZNF410	ATAC	chromosome split	1	0.51	0.5103	3
+hg38	ZNF414	ATAC	held-out cell lines	2	0.5254	0.5211	
+hg38	ZNF414	H3K27ac	chromosome split	1	0.707	0.7095	2
+hg38	ZNF415	ATAC	chromosome split	1	0.6986	0.7026	2
+hg38	ZNF416	ATAC	chromosome split	1	0.5051	0.5095	3
+hg38	ZNF417	ATAC	held-out cell lines	2	0.6222	0.6684	
+hg38	ZNF418	ATAC	chromosome split	1	0.5332	0.5475	3
+hg38	ZNF419	ATAC	chromosome split	1	0.8294	0.8798	2
+hg38	ZNF423	ATAC	held-out cell lines	2	0.5659	0.5568	
+hg38	ZNF425	ATAC	held-out cell lines	3	0.4883	0.4951	3
+hg38	ZNF426	ATAC	chromosome split	1	0.7555	0.8181	2
+hg38	ZNF428	ATAC	chromosome split	1	0.754	0.7526	2
+hg38	ZNF429	ATAC	chromosome split	1	0.59	0.6019	2
+hg38	ZNF43	ATAC	chromosome split	1	0.5607	0.5482	3
+hg38	ZNF430	ATAC	held-out cell lines	2	0.5226	0.5408	
+hg38	ZNF430	H3K27ac	chromosome split	1	0.7554	0.7519	2
+hg38	ZNF431	ATAC	held-out cell lines	3	0.5765	0.6022	2
+hg38	ZNF431	DNase	held-out cell lines	2	0.4992	0.5014	
+hg38	ZNF431	H3K27ac	held-out cell lines	2	0.632	0.6404	
+hg38	ZNF432	ATAC	chromosome split	2	0.4956	0.497	
+hg38	ZNF432	H3K27ac	chromosome split	1	0.5048	0.5033	3
+hg38	ZNF433	ATAC	chromosome split	2	0.5592	0.6085	2
+hg38	ZNF436	ATAC	held-out cell lines	2	0.5938	0.6457	
+hg38	ZNF438	ATAC	chromosome split	1	0.609	0.6544	2
+hg38	ZNF44	ATAC	held-out cell lines	2	0.5381	0.532	
+hg38	ZNF440	ATAC	chromosome split	1	0.6605	0.6874	2
+hg38	ZNF441	ATAC	held-out cell lines	2	0.6006	0.5979	
+hg38	ZNF441	H3K27ac	chromosome split	1	0.7839	0.7861	2
+hg38	ZNF444	ATAC	chromosome split	2	0.4699	0.4857	
+hg38	ZNF445	ATAC	held-out cell lines	3	0.6942	0.7375	2
+hg38	ZNF446	ATAC	held-out cell lines	4	0.6316	0.6038	2
+hg38	ZNF446	H3K27ac	chromosome split	1	0.6753	0.6442	2
+hg38	ZNF449	ATAC	chromosome split	2	0.4585	0.4746	
+hg38	ZNF449	ATAC+H3K27ac	chromosome split	1	0.5816	0.5639	2
+hg38	ZNF449	H3K27ac	chromosome split	1	0.5109	0.516	3
+hg38	ZNF45	ATAC	chromosome split	1	0.55	0.5542	2
+hg38	ZNF451	ATAC	chromosome split	1	0.651	0.626	2
+hg38	ZNF451	H3K27ac	chromosome split	1	0.6947	0.6782	2
+hg38	ZNF454	ATAC	chromosome split	1	0.6658	0.6973	2
+hg38	ZNF460	ATAC	chromosome split	1	0.5506	0.5537	2
+hg38	ZNF460	ATAC+H3K27ac	chromosome split	1	0.6418	0.6557	2
+hg38	ZNF460	H3K27ac	chromosome split	1	0.6784	0.6695	2
+hg38	ZNF462	ATAC	chromosome split	1	0.5324	0.5338	3
+hg38	ZNF467	ATAC	chromosome split	1	0.6965	0.7007	2
+hg38	ZNF468	ATAC	held-out cell lines	2	0.5399	0.5405	
+hg38	ZNF468	H3K27ac	chromosome split	1	0.6158	0.617	2
+hg38	ZNF470	ATAC	chromosome split	1	0.6172	0.6205	2
+hg38	ZNF471	ATAC	chromosome split	1	0.5842	0.5899	2
+hg38	ZNF473	ATAC	chromosome split	1	0.7602	0.8255	2
+hg38	ZNF474	ATAC	chromosome split	1	0.6582	0.6658	2
+hg38	ZNF479	ATAC	chromosome split	1	0.6353	0.6495	2
+hg38	ZNF48	ATAC	held-out cell lines	2	0.6592	0.6286	
+hg38	ZNF480	ATAC	chromosome split	1	0.6143	0.686	2
+hg38	ZNF483	ATAC	chromosome split	2	0.5405	0.5342	
+hg38	ZNF483	H3K27ac	chromosome split	1	0.7775	0.7717	2
+hg38	ZNF484	ATAC	held-out cell lines	2	0.5077	0.5196	
+hg38	ZNF484	H3K27ac	chromosome split	1	0.5124	0.5151	3
+hg38	ZNF485	ATAC	held-out cell lines	2	0.5492	0.5409	
+hg38	ZNF485	H3K27ac	chromosome split	1	0.5631	0.5619	2
+hg38	ZNF486	ATAC	chromosome split	1	0.6961	0.7549	2
+hg38	ZNF488	ATAC	chromosome split	1	0.6598	0.6592	2
+hg38	ZNF490	ATAC	held-out cell lines	2	0.5579	0.5556	
+hg38	ZNF490	H3K27ac	chromosome split	1	0.5954	0.6163	2
+hg38	ZNF491	ATAC	chromosome split	1	0.752	0.8174	2
+hg38	ZNF493	ATAC	chromosome split	1	0.6713	0.71	2
+hg38	ZNF496	ATAC	chromosome split	1	0.4772	0.4728	
+hg38	ZNF496	H3K27ac	chromosome split	1	0.5463	0.5646	2
+hg38	ZNF497	ATAC	chromosome split	1	0.5615	0.5591	2
+hg38	ZNF500	ATAC	chromosome split	1	0.5566	0.5734	2
+hg38	ZNF501	ATAC	chromosome split	1	0.7568	0.7763	2
+hg38	ZNF502	ATAC	chromosome split	1	0.5576	0.5622	2
+hg38	ZNF503	ATAC	held-out cell lines	2	0.5142	0.5073	
+hg38	ZNF506	ATAC	chromosome split	1	0.6979	0.746	2
+hg38	ZNF507	ATAC	chromosome split	1	0.6046	0.6198	2
+hg38	ZNF510	ATAC	held-out cell lines	2	0.5442	0.5254	
+hg38	ZNF510	H3K27ac	chromosome split	1	0.7123	0.7178	2
+hg38	ZNF511	ATAC	held-out cell lines	2	0.5562	0.5527	
+hg38	ZNF511	H3K27ac	chromosome split	1	0.6861	0.6667	2
+hg38	ZNF512	ATAC	held-out cell lines	3	0.5188	0.528	3
+hg38	ZNF512	H3K27ac	held-out cell lines	2	0.5387	0.5476	
+hg38	ZNF512B	ATAC	held-out cell lines	2	0.529	0.5548	
+hg38	ZNF512B	H3K27ac	chromosome split	1	0.523	0.5284	3
+hg38	ZNF513	ATAC	held-out cell lines	2	0.6056	0.6284	
+hg38	ZNF513	H3K27ac	chromosome split	1	0.6023	0.5743	2
+hg38	ZNF514	ATAC	chromosome split	1	0.7376	0.8132	2
+hg38	ZNF516	ATAC	held-out cell lines	2	0.5212	0.543	
+hg38	ZNF518A	ATAC	chromosome split	1	0.7636	0.7781	2
+hg38	ZNF518B	ATAC	chromosome split	1	0.6326	0.6671	2
+hg38	ZNF519	ATAC	chromosome split	2	0.7621	0.7494	2
+hg38	ZNF521	ATAC	chromosome split	1	0.6567	0.7123	2
+hg38	ZNF524	ATAC	held-out cell lines	2	0.4593	0.4996	
+hg38	ZNF526	ATAC	chromosome split	1	0.5815	0.581	2
+hg38	ZNF527	ATAC	chromosome split	2	0.5123	0.5266	
+hg38	ZNF527	H3K27ac	chromosome split	1	0.6014	0.6054	2
+hg38	ZNF528	ATAC	chromosome split	2	0.6572	0.6526	2
+hg38	ZNF529	ATAC	chromosome split	2	0.5218	0.528	3
+hg38	ZNF530	ATAC	held-out cell lines	3	0.5302	0.5319	3
+hg38	ZNF530	H3K27ac	chromosome split	1	0.5597	0.5562	2
+hg38	ZNF532	ATAC	chromosome split	1	0.7005	0.7468	2
+hg38	ZNF534	ATAC	chromosome split	1	0.69	0.702	2
+hg38	ZNF536	ATAC	chromosome split	1	0.5722	0.5577	2
+hg38	ZNF543	ATAC	held-out cell lines	2	0.6042	0.5906	
+hg38	ZNF543	H3K27ac	chromosome split	1	0.7894	0.7868	2
+hg38	ZNF544	ATAC	chromosome split	1	0.6025	0.6056	2
+hg38	ZNF546	ATAC	chromosome split	1	0.6346	0.6659	2
+hg38	ZNF546	H3K27ac	chromosome split	1	0.7076	0.6835	2
+hg38	ZNF547	ATAC	chromosome split	1	0.6683	0.7059	2
+hg38	ZNF547	ATAC+H3K27ac	chromosome split	1	0.6872	0.729	2
+hg38	ZNF547	H3K27ac	chromosome split	1	0.6205	0.6255	2
+hg38	ZNF548	ATAC	held-out cell lines	3	0.5623	0.5458	3
+hg38	ZNF548	H3K27ac	chromosome split	1	0.743	0.7403	2
+hg38	ZNF549	ATAC	held-out cell lines	2	0.518	0.5243	
+hg38	ZNF549	ATAC+H3K27ac	chromosome split	1	0.5349	0.5263	3
+hg38	ZNF549	H3K27ac	chromosome split	1	0.5275	0.5191	3
+hg38	ZNF550	ATAC	chromosome split	1	0.5191	0.5213	3
+hg38	ZNF551	ATAC	chromosome split	1	0.5155	0.516	3
+hg38	ZNF552	ATAC	chromosome split	1	0.5608	0.5647	2
+hg38	ZNF552	H3K27ac	chromosome split	1	0.6142	0.5872	2
+hg38	ZNF554	ATAC	chromosome split	1	0.6027	0.604	2
+hg38	ZNF555	ATAC	chromosome split	2	0.5431	0.5905	2
+hg38	ZNF556	ATAC	held-out cell lines	2	0.5502	0.5639	
+hg38	ZNF556	H3K27ac	chromosome split	1	0.6672	0.6627	2
+hg38	ZNF557	ATAC	held-out cell lines	2	0.5376	0.5365	
+hg38	ZNF557	H3K27ac	chromosome split	1	0.7212	0.7301	2
+hg38	ZNF558	ATAC	chromosome split	1	0.5335	0.5514	2
+hg38	ZNF558	ATAC+H3K27ac	chromosome split	1	0.5708	0.5839	2
+hg38	ZNF558	H3K27ac	chromosome split	1	0.5318	0.527	3
+hg38	ZNF560	ATAC	chromosome split	1	0.4968	0.5069	3
+hg38	ZNF561	ATAC	held-out cell lines	3	0.4833	0.4909	3
+hg38	ZNF561	H3K27ac	chromosome split	1	0.5284	0.5372	3
+hg38	ZNF562	ATAC	chromosome split	1	0.5011	0.5023	3
+hg38	ZNF562	H3K27ac	chromosome split	1	0.5023	0.5029	3
+hg38	ZNF563	ATAC	chromosome split	2	0.5247	0.5268	
+hg38	ZNF563	H3K27ac	chromosome split	1	0.6935	0.6832	2
+hg38	ZNF564	ATAC	chromosome split	1	0.6778	0.7253	2
+hg38	ZNF564	H3K27ac	chromosome split	1	0.7228	0.7239	2
+hg38	ZNF565	ATAC	held-out cell lines	2	0.521	0.5066	
+hg38	ZNF566	ATAC	chromosome split	1	0.5879	0.5863	2
+hg38	ZNF567	ATAC	chromosome split	2	0.507	0.5195	
+hg38	ZNF567	H3K27ac	chromosome split	1	0.6821	0.6813	2
+hg38	ZNF568	ATAC	chromosome split	1	0.5794	0.5877	2
+hg38	ZNF569	ATAC	held-out cell lines	2	0.5304	0.546	
+hg38	ZNF569	H3K27ac	chromosome split	1	0.5946	0.6079	2
+hg38	ZNF57	ATAC	chromosome split	2	0.4776	0.485	
+hg38	ZNF57	H3K27ac	chromosome split	1	0.5605	0.5816	2
+hg38	ZNF570	ATAC	held-out cell lines	1	0.538	0.5328	
+hg38	ZNF570	H3K27ac	chromosome split	1	0.5861	0.596	2
+hg38	ZNF571	ATAC	held-out cell lines	3	0.5304	0.521	3
+hg38	ZNF571	H3K27ac	chromosome split	1	0.6566	0.6168	2
+hg38	ZNF572	ATAC	chromosome split	1	0.6405	0.6229	2
+hg38	ZNF573	ATAC	chromosome split	1	0.5403	0.5791	2
+hg38	ZNF574	ATAC	held-out cell lines	3	0.6007	0.5571	2
+hg38	ZNF574	ATAC+H3K27ac	held-out cell lines	2	0.628	0.6478	
+hg38	ZNF575	ATAC	chromosome split	1	0.8197	0.8235	2
+hg38	ZNF576	ATAC	chromosome split	1	0.5268	0.5235	3
+hg38	ZNF576	H3K27ac	chromosome split	1	0.6391	0.6025	2
+hg38	ZNF577	ATAC	chromosome split	1	0.6281	0.6638	2
+hg38	ZNF578	ATAC	chromosome split	1	0.5589	0.5481	3
+hg38	ZNF579	ATAC	chromosome split	2	0.4953	0.4904	
+hg38	ZNF580	ATAC	chromosome split	1	0.5324	0.5274	3
+hg38	ZNF582	ATAC	chromosome split	1	0.7073	0.7006	2
+hg38	ZNF583	ATAC	chromosome split	1	0.6608	0.7041	2
+hg38	ZNF584	ATAC	held-out cell lines	1	0.4939	0.5051	
+hg38	ZNF585A	ATAC	chromosome split	1	0.6338	0.6563	2
+hg38	ZNF585B	ATAC	chromosome split	1	0.5085	0.5217	3
+hg38	ZNF586	ATAC	held-out cell lines	2	0.5017	0.512	
+hg38	ZNF586	H3K27ac	chromosome split	1	0.5287	0.5514	2
+hg38	ZNF587	ATAC	held-out cell lines	2	0.5103	0.5671	
+hg38	ZNF587B	ATAC	chromosome split	1	0.6567	0.6553	2
+hg38	ZNF589	ATAC	chromosome split	1	0.5423	0.5537	2
+hg38	ZNF592	ATAC	chromosome split	1	0.5235	0.5277	3
+hg38	ZNF595	ATAC	chromosome split	1	0.8955	0.9259	2
+hg38	ZNF596	ATAC	chromosome split	1	0.6502	0.6867	2
+hg38	ZNF597	ATAC	chromosome split	1	0.6736	0.6749	2
+hg38	ZNF600	ATAC	chromosome split	1	0.6045	0.6141	2
+hg38	ZNF605	ATAC	chromosome split	2	0.5214	0.5265	
+hg38	ZNF605	H3K27ac	chromosome split	1	0.7404	0.7399	2
+hg38	ZNF606	ATAC	chromosome split	1	0.5735	0.5981	2
+hg38	ZNF607	ATAC	chromosome split	1	0.5884	0.5752	2
+hg38	ZNF608	ATAC	held-out cell lines	3	0.5031	0.504	3
+hg38	ZNF608	H3K27ac	chromosome split	1	0.6718	0.6551	2
+hg38	ZNF609	ATAC	chromosome split	1	0.6451	0.6499	2
+hg38	ZNF610	ATAC	chromosome split	2	0.6708	0.6727	2
+hg38	ZNF611	ATAC	held-out cell lines	2	0.6057	0.6386	
+hg38	ZNF613	ATAC	chromosome split	1	0.6479	0.6413	2
+hg38	ZNF614	ATAC	held-out cell lines	2	0.5442	0.5613	
+hg38	ZNF615	ATAC	chromosome split	1	0.5499	0.5862	2
+hg38	ZNF615	H3K27ac	chromosome split	1	0.603	0.6233	2
+hg38	ZNF616	ATAC	held-out cell lines	2	0.5549	0.5458	
+hg38	ZNF616	H3K27ac	chromosome split	1	0.6723	0.6685	2
+hg38	ZNF618	ATAC	chromosome split	1	0.5574	0.5448	3
+hg38	ZNF619	ATAC	chromosome split	1	0.6374	0.6269	2
+hg38	ZNF619	H3K27ac	chromosome split	1	0.6585	0.6415	2
+hg38	ZNF621	ATAC	chromosome split	1	0.5503	0.5492	3
+hg38	ZNF623	ATAC	chromosome split	1	0.5796	0.5972	2
+hg38	ZNF624	ATAC	held-out cell lines	2	0.6634	0.7208	
+hg38	ZNF626	ATAC	chromosome split	1	0.4883	0.4986	3
+hg38	ZNF629	ATAC	chromosome split	1	0.6435	0.6664	2
+hg38	ZNF630	ATAC	chromosome split	1	0.5835	0.5732	2
+hg38	ZNF639	ATAC	held-out cell lines	4	0.5948	0.5834	2
+hg38	ZNF639	H3K27ac	chromosome split	1	0.7394	0.6933	2
+hg38	ZNF641	ATAC	chromosome split	2	0.6077	0.6426	2
+hg38	ZNF644	ATAC	held-out cell lines	3	0.5275	0.5201	3
+hg38	ZNF646	ATAC	chromosome split	1	0.6041	0.6689	2
+hg38	ZNF648	ATAC	chromosome split	1	0.6874	0.7082	2
+hg38	ZNF649	ATAC	chromosome split	1	0.6104	0.5985	2
+hg38	ZNF652	ATAC	chromosome split	1	0.6585	0.6861	2
+hg38	ZNF652	ATAC+H3K27ac	chromosome split	1	0.7173	0.7282	2
+hg38	ZNF652	H3K27ac	chromosome split	1	0.5963	0.6258	2
+hg38	ZNF653	ATAC	chromosome split	1	0.5	0.5	3
+hg38	ZNF654	ATAC	chromosome split	1	0.8283	0.8332	2
+hg38	ZNF655	ATAC	chromosome split	1	0.6702	0.7529	2
+hg38	ZNF655	H3K27ac	chromosome split	1	0.5126	0.5322	3
+hg38	ZNF658	ATAC	chromosome split	1	0.6801	0.7457	2
+hg38	ZNF66	ATAC	chromosome split	1	0.5366	0.5283	3
+hg38	ZNF660	ATAC	chromosome split	1	0.5229	0.5312	3
+hg38	ZNF662	ATAC	chromosome split	2	0.5764	0.5911	2
+hg38	ZNF664	ATAC	chromosome split	1	0.714	0.7297	2
+hg38	ZNF665	ATAC	chromosome split	1	0.5658	0.5604	2
+hg38	ZNF668	ATAC	held-out cell lines	2	0.4984	0.5122	
+hg38	ZNF668	H3K27ac	chromosome split	1	0.5216	0.5357	3
+hg38	ZNF669	ATAC	chromosome split	1	0.5679	0.5609	2
+hg38	ZNF670	ATAC	held-out cell lines	2	0.5471	0.5406	
+hg38	ZNF670	H3K27ac	chromosome split	1	0.6368	0.6473	2
+hg38	ZNF671	ATAC	held-out cell lines	3	0.4982	0.4991	3
+hg38	ZNF672	ATAC	held-out cell lines	2	0.51	0.5127	
+hg38	ZNF672	H3K27ac	chromosome split	1	0.5133	0.5124	3
+hg38	ZNF674	ATAC	held-out cell lines	2	0.5352	0.5377	
+hg38	ZNF674	H3K27ac	chromosome split	1	0.625	0.631	2
+hg38	ZNF675	ATAC	chromosome split	2	0.5332	0.5324	3
+hg38	ZNF676	ATAC	chromosome split	1	0.5066	0.5023	3
+hg38	ZNF677	ATAC	chromosome split	1	0.5492	0.563	2
+hg38	ZNF678	ATAC	held-out cell lines	2	0.5152	0.5141	
+hg38	ZNF678	H3K27ac	chromosome split	1	0.6434	0.6505	2
+hg38	ZNF680	ATAC	chromosome split	1	0.5669	0.6241	2
+hg38	ZNF681	ATAC	chromosome split	1	0.5589	0.5833	2
+hg38	ZNF683	ATAC	chromosome split	1	0.8006	0.8165	2
+hg38	ZNF684	ATAC	chromosome split	1	0.6992	0.7519	2
+hg38	ZNF687	ATAC	held-out cell lines	4	0.6418	0.6169	2
+hg38	ZNF687	H3K27ac	chromosome split	1	0.8271	0.8221	2
+hg38	ZNF688	ATAC	chromosome split	1	0.8057	0.7834	2
+hg38	ZNF689	ATAC	chromosome split	1	0.5296	0.5276	3
+hg38	ZNF691	ATAC	chromosome split	1	0.5597	0.547	3
+hg38	ZNF691	H3K27ac	chromosome split	1	0.6734	0.6725	2
+hg38	ZNF692	ATAC	held-out cell lines	2	0.6871	0.6831	
+hg38	ZNF695	ATAC	chromosome split	1	0.4988	0.4951	
+hg38	ZNF695	H3K27ac	chromosome split	1	0.5094	0.5081	3
+hg38	ZNF696	ATAC	held-out cell lines	2	0.5357	0.5476	
+hg38	ZNF697	ATAC	chromosome split	1	0.5677	0.5671	2
+hg38	ZNF699	ATAC	held-out cell lines	2	0.532	0.5424	
+hg38	ZNF699	H3K27ac	chromosome split	1	0.4996	0.5037	3
+hg38	ZNF7	ATAC	held-out cell lines	3	0.5623	0.5575	2
+hg38	ZNF7	H3K27ac	chromosome split	1	0.6644	0.6917	2
+hg38	ZNF70	ATAC	held-out cell lines	2	0.5977	0.5886	
+hg38	ZNF700	ATAC	chromosome split	1	0.5745	0.582	2
+hg38	ZNF701	ATAC	chromosome split	1	0.5938	0.5744	2
+hg38	ZNF703	ATAC	chromosome split	2	0.4906	0.4914	
+hg38	ZNF703	H3K27ac	chromosome split	1	0.5943	0.6051	2
+hg38	ZNF704	ATAC	chromosome split	2	0.5112	0.5077	
+hg38	ZNF704	H3K27ac	chromosome split	1	0.6561	0.6257	2
+hg38	ZNF707	ATAC	held-out cell lines	3	0.5143	0.5206	3
+hg38	ZNF707	ATAC+H3K27ac	held-out cell lines	2	0.5484	0.5407	
+hg38	ZNF708	ATAC	chromosome split	2	0.6726	0.7123	2
+hg38	ZNF709	ATAC	chromosome split	2	0.5034	0.4956	
+hg38	ZNF709	H3K27ac	chromosome split	1	0.7012	0.6986	2
+hg38	ZNF71	ATAC	chromosome split	1	0.5943	0.5788	2
+hg38	ZNF710	ATAC	chromosome split	1	0.5699	0.5853	2
+hg38	ZNF710	H3K27ac	chromosome split	1	0.68	0.6875	2
+hg38	ZNF711	ATAC	held-out cell lines	2	0.7296	0.6942	
+hg38	ZNF713	ATAC	chromosome split	2	0.516	0.5324	
+hg38	ZNF713	H3K27ac	chromosome split	1	0.6506	0.6525	2
+hg38	ZNF714	ATAC	chromosome split	1	0.6939	0.7411	2
+hg38	ZNF716	ATAC	chromosome split	1	0.6184	0.6318	2
+hg38	ZNF717	ATAC	held-out cell lines	2	0.619	0.6225	
+hg38	ZNF717	H3K27ac	chromosome split	1	0.5227	0.5243	3
+hg38	ZNF721	ATAC	chromosome split	1	0.6451	0.685	2
+hg38	ZNF724	ATAC	chromosome split	2	0.4937	0.5052	
+hg38	ZNF724	H3K27ac	chromosome split	1	0.5364	0.5429	3
+hg38	ZNF726	ATAC	chromosome split	1	0.6168	0.6439	2
+hg38	ZNF728	ATAC	chromosome split	1	0.6258	0.6056	2
+hg38	ZNF729	ATAC	chromosome split	1	0.746	0.7822	2
+hg38	ZNF730	ATAC	chromosome split	1	0.5717	0.64	2
+hg38	ZNF732	ATAC	chromosome split	1	0.6941	0.7508	2
+hg38	ZNF736	ATAC	chromosome split	1	0.5288	0.5444	3
+hg38	ZNF737	ATAC	chromosome split	1	0.5656	0.5535	2
+hg38	ZNF740	ATAC	held-out cell lines	2	0.6305	0.6488	
+hg38	ZNF740	ATAC+H3K27ac	held-out cell lines	2	0.6274	0.645	
+hg38	ZNF740	DNase	held-out cell lines	2	0.5881	0.5808	
+hg38	ZNF746	ATAC	chromosome split	1	0.7091	0.7201	2
+hg38	ZNF747	ATAC	held-out cell lines	2	0.5251	0.5364	
+hg38	ZNF747	H3K27ac	chromosome split	1	0.6611	0.6633	2
+hg38	ZNF749	ATAC	chromosome split	1	0.5571	0.56	
+hg38	ZNF749	H3K27ac	chromosome split	1	0.6942	0.6929	2
+hg38	ZNF750	ATAC	held-out cell lines	2	0.538	0.5316	
+hg38	ZNF75A	ATAC	held-out cell lines	2	0.5605	0.5444	
+hg38	ZNF75A	ATAC+H3K27ac	chromosome split	1	0.574	0.5705	2
+hg38	ZNF75A	H3K27ac	chromosome split	1	0.5351	0.5481	3
+hg38	ZNF75D	ATAC	chromosome split	1	0.501	0.5034	3
+hg38	ZNF75D	ATAC+H3K27ac	chromosome split	1	0.5249	0.5237	3
+hg38	ZNF75D	H3K27ac	chromosome split	1	0.4995	0.5023	3
+hg38	ZNF76	ATAC	held-out cell lines	2	0.508	0.5187	
+hg38	ZNF76	ATAC+H3K27ac	chromosome split	1	0.5577	0.5635	2
+hg38	ZNF76	H3K27ac	chromosome split	1	0.5196	0.525	3
+hg38	ZNF761	ATAC	held-out cell lines	2	0.4657	0.5025	
+hg38	ZNF761	H3K27ac	chromosome split	1	0.7041	0.7	2
+hg38	ZNF763	ATAC	chromosome split	1	0.838	0.823	2
+hg38	ZNF764	ATAC	chromosome split	1	0.6802	0.7537	2
+hg38	ZNF765	ATAC	chromosome split	1	0.6262	0.6403	2
+hg38	ZNF766	ATAC	held-out cell lines	2	0.5427	0.5538	
+hg38	ZNF766	ATAC+H3K27ac	held-out cell lines	2	0.6042	0.6089	
+hg38	ZNF768	ATAC	chromosome split	1	0.655	0.6728	2
+hg38	ZNF768	ATAC+H3K27ac	chromosome split	1	0.6572	0.6806	2
+hg38	ZNF768	H3K27ac	chromosome split	1	0.5488	0.5488	3
+hg38	ZNF77	ATAC	chromosome split	2	0.466	0.4794	
+hg38	ZNF770	ATAC	held-out cell lines	2	0.6573	0.6356	
+hg38	ZNF770	ATAC+H3K27ac	chromosome split	1	0.7104	0.72	2
+hg38	ZNF770	H3K27ac	chromosome split	1	0.6885	0.6757	2
+hg38	ZNF772	ATAC	held-out cell lines	2	0.497	0.5012	
+hg38	ZNF772	H3K27ac	chromosome split	1	0.77	0.7685	2
+hg38	ZNF773	ATAC	held-out cell lines	2	0.5465	0.5404	
+hg38	ZNF773	H3K27ac	chromosome split	1	0.5674	0.5755	2
+hg38	ZNF774	ATAC	chromosome split	1	0.8003	0.8589	2
+hg38	ZNF775	ATAC	chromosome split	1	0.6892	0.7141	2
+hg38	ZNF776	ATAC	held-out cell lines	3	0.5539	0.5384	3
+hg38	ZNF776	H3K27ac	chromosome split	1	0.6363	0.626	2
+hg38	ZNF777	ATAC	chromosome split	1	0.7737	0.7237	2
+hg38	ZNF778	ATAC	chromosome split	1	0.565	0.6027	2
+hg38	ZNF780A	ATAC	held-out cell lines	3	0.497	0.5016	3
+hg38	ZNF780A	H3K27ac	held-out cell lines	2	0.5316	0.5335	
+hg38	ZNF780B	ATAC	chromosome split	1	0.7382	0.7734	2
+hg38	ZNF781	ATAC	held-out cell lines	2	0.5429	0.5368	
+hg38	ZNF781	H3K27ac	chromosome split	1	0.6307	0.624	2
+hg38	ZNF782	ATAC	chromosome split	1	0.6557	0.7079	2
+hg38	ZNF782	H3K27ac	chromosome split	1	0.638	0.6401	2
+hg38	ZNF783	ATAC	chromosome split	1	0.8037	0.7545	2
+hg38	ZNF784	ATAC	chromosome split	1	0.6169	0.6428	2
+hg38	ZNF784	ATAC+H3K27ac	chromosome split	1	0.6582	0.6874	2
+hg38	ZNF784	H3K27ac	chromosome split	1	0.614	0.6203	2
+hg38	ZNF785	ATAC	held-out cell lines	2	0.6044	0.6574	
+hg38	ZNF785	H3K27ac	chromosome split	1	0.5721	0.6115	2
+hg38	ZNF786	ATAC	held-out cell lines	2	0.5394	0.5388	
+hg38	ZNF788P	ATAC	chromosome split	1	0.7428	0.7459	2
+hg38	ZNF79	ATAC	held-out cell lines	2	0.5661	0.5685	
+hg38	ZNF790	ATAC	chromosome split	1	0.6041	0.6525	2
+hg38	ZNF790	H3K27ac	chromosome split	1	0.6144	0.6199	2
+hg38	ZNF791	ATAC	chromosome split	1	0.5315	0.5406	3
+hg38	ZNF792	ATAC	chromosome split	1	0.5574	0.5734	2
+hg38	ZNF8	ATAC	chromosome split	1	0.5015	0.5026	3
+hg38	ZNF8	ATAC+H3K27ac	chromosome split	1	0.544	0.5358	3
+hg38	ZNF8	H3K27ac	chromosome split	1	0.5433	0.5628	2
+hg38	ZNF800	ATAC	chromosome split	1	0.6368	0.6431	2
+hg38	ZNF808	ATAC	chromosome split	1	0.5238	0.518	3
+hg38	ZNF813	ATAC	chromosome split	1	0.6577	0.6444	2
+hg38	ZNF814	ATAC	chromosome split	1	0.7722	0.7573	2
+hg38	ZNF816	ATAC	chromosome split	1	0.5374	0.5599	2
+hg38	ZNF816	ATAC+H3K27ac	chromosome split	1	0.6135	0.6311	2
+hg38	ZNF816	H3K27ac	chromosome split	1	0.5492	0.5644	2
+hg38	ZNF823	ATAC	chromosome split	1	0.5809	0.6011	2
+hg38	ZNF827	ATAC	chromosome split	1	0.5784	0.5902	2
+hg38	ZNF83	ATAC	held-out cell lines	4	0.5194	0.5111	3
+hg38	ZNF83	DNase	chromosome split	2	0.5	0.5	
+hg38	ZNF83	H3K27ac	chromosome split	1	0.6071	0.6101	2
+hg38	ZNF830	ATAC	held-out cell lines	2	0.6439	0.715	
+hg38	ZNF830	H3K27ac	chromosome split	1	0.5509	0.5418	3
+hg38	ZNF831	ATAC	chromosome split	1	0.7019	0.7127	2
+hg38	ZNF836	ATAC	chromosome split	1	0.5667	0.5479	3
+hg38	ZNF837	ATAC	chromosome split	1	0.6409	0.6954	2
+hg38	ZNF84	ATAC	held-out cell lines	3	0.5081	0.4993	3
+hg38	ZNF84	H3K27ac	chromosome split	1	0.5348	0.5252	3
+hg38	ZNF841	ATAC	chromosome split	2	0.5016	0.5028	
+hg38	ZNF841	H3K27ac	chromosome split	1	0.503	0.5033	3
+hg38	ZNF843	ATAC	chromosome split	1	0.6215	0.6104	2
+hg38	ZNF845	ATAC	chromosome split	1	0.6532	0.645	2
+hg38	ZNF846	ATAC	chromosome split	1	0.6291	0.5725	2
+hg38	ZNF85	ATAC	chromosome split	1	0.7728	0.7694	2
+hg38	ZNF850	ATAC	chromosome split	1	0.5857	0.6304	2
+hg38	ZNF860	ATAC	chromosome split	1	0.6649	0.7123	2
+hg38	ZNF865	ATAC	chromosome split	1	0.6036	0.6676	2
+hg38	ZNF878	ATAC	held-out cell lines	2	0.521	0.5164	
+hg38	ZNF878	H3K27ac	chromosome split	1	0.7011	0.7195	2
+hg38	ZNF879	ATAC	held-out cell lines	2	0.5362	0.5248	
+hg38	ZNF879	H3K27ac	chromosome split	1	0.6691	0.6696	2
+hg38	ZNF883	ATAC	chromosome split	1	0.7497	0.7591	2
+hg38	ZNF888	ATAC	chromosome split	1	0.6721	0.6479	2
+hg38	ZNF891	ATAC	held-out cell lines	2	0.5558	0.5668	
+hg38	ZNF90	ATAC	chromosome split	1	0.5366	0.5333	3
+hg38	ZNF92	ATAC	held-out cell lines	2	0.5224	0.5284	
+hg38	ZNF93	ATAC	chromosome split	1	0.5549	0.5646	2
+hg38	ZSCAN12	ATAC	chromosome split	1	0.5076	0.5061	3
+hg38	ZSCAN16	ATAC	chromosome split	1	0.5594	0.6173	2
+hg38	ZSCAN18	ATAC	held-out cell lines	3	0.5012	0.5048	3
+hg38	ZSCAN2	ATAC	held-out cell lines	3	0.5862	0.5656	2
+hg38	ZSCAN20	ATAC	chromosome split	1	0.5521	0.5649	2
+hg38	ZSCAN21	ATAC	chromosome split	1	0.6628	0.6964	2
+hg38	ZSCAN21	ATAC+H3K27ac	chromosome split	1	0.6891	0.7305	2
+hg38	ZSCAN21	H3K27ac	chromosome split	1	0.6418	0.6425	2
+hg38	ZSCAN22	ATAC	chromosome split	1	0.5981	0.6038	2
+hg38	ZSCAN23	ATAC	chromosome split	1	0.592	0.554	2
+hg38	ZSCAN25	ATAC	chromosome split	1	0.6649	0.6735	2
+hg38	ZSCAN26	ATAC	chromosome split	1	0.5779	0.6017	2
+hg38	ZSCAN29	ATAC	held-out cell lines	3	0.5208	0.5303	3
+hg38	ZSCAN29	ATAC+H3K27ac	held-out cell lines	3	0.5583	0.5722	2
+hg38	ZSCAN29	DNase	chromosome split	3	0.5395	0.5602	2
+hg38	ZSCAN29	H3K27ac	held-out cell lines	3	0.5345	0.5501	2
+hg38	ZSCAN30	ATAC	chromosome split	1	0.5336	0.5432	3
+hg38	ZSCAN31	ATAC	chromosome split	1	0.7022	0.7435	2
+hg38	ZSCAN31	ATAC+H3K27ac	chromosome split	1	0.7321	0.7776	2
+hg38	ZSCAN31	H3K27ac	chromosome split	1	0.7065	0.7083	2
+hg38	ZSCAN32	ATAC	chromosome split	1	0.6618	0.7199	2
+hg38	ZSCAN4	ATAC	chromosome split	1	0.4997	0.4972	3
+hg38	ZSCAN5A	ATAC	held-out cell lines	3	0.5007	0.5008	3
+hg38	ZSCAN5A	H3K27ac	chromosome split	1	0.6991	0.7111	2
+hg38	ZSCAN5B	ATAC	held-out cell lines	2	0.7678	0.7997	
+hg38	ZSCAN5C	ATAC	chromosome split	1	0.5984	0.6025	2
+hg38	ZSCAN9	ATAC	chromosome split	1	0.5417	0.5495	3
+hg38	ZUP1	ATAC	held-out cell lines	2	0.573	0.6042	
+hg38	ZUP1	H3K27ac	chromosome split	1	0.5346	0.5193	3
+hg38	ZXDA	ATAC	chromosome split	1	0.6334	0.6366	2
+hg38	ZXDB	ATAC	chromosome split	1	0.5874	0.6074	2
+hg38	ZXDC	ATAC	held-out cell lines	2	0.6297	0.6004	
+hg38	ZZZ3	ATAC	chromosome split	1	0.5873	0.5665	2

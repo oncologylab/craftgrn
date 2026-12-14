@@ -123,17 +123,25 @@ training_config <- function(grid = NULL, default_params = list(num_leaves = 15, 
   list(model = .fit(t$params, s$X, s$y, cfg), params = t$params, inner = t$score)
 }
 
-.rows <- function(obj, tf, role, fa, input, features, motif, top) {
+# rand: optional named character vector sample_id -> partner TF (random-TF control of the multi-TF checks).
+.rows <- function(obj, tf, role, fa, input, features, motif, top, rand = NULL) {
   md <- obj$metadata
   chip <- md[md$assay %in% .label_assays & md$role == role & toupper(md$tf) == toupper(tf), , drop = FALSE]
   if (!nrow(chip)) stop("no ", tf, " ChIP / CUT&Tag / CUT&RUN files with role '", role, "'", call. = FALSE)
   lapply(sort(unique(chip$sample_id), method = "radix"), function(sid) {
     sr <- .sample_regions(md, sid, obj$genome, fa, input)
     lab <- .chip_labels(sr, chip[chip$sample_id == sid, , drop = FALSE], obj$genome, top)
-    list(sample_id = sid, cell_type = md$cell_type[md$sample_id == sid][1L],
-         X = .feature_matrix(sr, features, motif, paste0("train:", tf)), label = lab$label, bound = lab$bound,
-         ids = .region_ids(sr$regions), signal = if (!is.null(sr$atac)) sr$atac else sr$k27,
-         chrom = sr$regions$chrom)
+    r <- list(sample_id = sid, cell_type = md$cell_type[md$sample_id == sid][1L],
+              X = .feature_matrix(sr, features, motif, paste0("train:", tf)), label = lab$label, bound = lab$bound,
+              ids = .region_ids(sr$regions), signal = if (!is.null(sr$atac)) sr$atac else sr$k27,
+              chrom = sr$regions$chrom)
+    p <- if (!is.null(rand)) unname(rand[sid])
+    if (length(p) && !is.na(p)) {
+      pf <- md[md$assay %in% .label_assays & md$role == role & md$sample_id == sid & md$tf == p, , drop = FALSE]
+      r$rand_tf <- p
+      r$rand_bound <- .chip_labels(sr, pf, obj$genome, top)$bound
+    }
+    r
   })
 }
 
@@ -153,7 +161,8 @@ training_config <- function(grid = NULL, default_params = list(num_leaves = 15, 
 #' FASTA is given, how well the region matches the TF's DNA motif.
 #'
 #' @param obj Your CraftGRN object, made by [create_craftgrn_object()].
-#' @param tf The TF to train, for example `"CTCF"`.
+#' @param tf The TF to train, for example `"CTCF"`. Give several TFs, for example `c("GATA1", "TAL1")`, to train
+#'   one model per TF in one go; then also give `out_dir`.
 #' @param config Training settings from [training_config()]. The default works for most data.
 #' @param input The data type to train on: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. Leave empty to use
 #'   the data type of your first training sample.
@@ -163,8 +172,28 @@ training_config <- function(grid = NULL, default_params = list(num_leaves = 15, 
 #' @param evaluate Test the model on data it did not train on (`TRUE`, default), and store the results in the model.
 #'   With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out.
 #' @param fasta Path of the genome sequence (FASTA file). Leave empty to use the FASTA in your metadata table.
-#' @return The trained model. Print it to see how it was trained. With `evaluate = TRUE`, the test results are in
-#'   `model$card$held_out`. Save it with [save_model()]; use it with [predict_tfbs()].
+#' @param out_dir Folder to save the models in, one subfolder per TF (for example `my_models/GATA1/`). Leave empty
+#'   to get the model back without saving it (one TF only). See "Several TFs" below.
+#' @return One TF without `out_dir`: the trained model. Print it to see how it was trained. With
+#'   `evaluate = TRUE`, the test results are in `model$card$held_out`. Save it with [save_model()]; use it with
+#'   [predict_tfbs()].
+#'
+#'   With `out_dir`: a table with one row per TF, also saved as `summary.tsv` in `out_dir`.
+#' @section Several TFs:
+#' With `out_dir`, each TF gets its own subfolder with the saved model, `checks.tsv` (the checks below) and
+#' `held_out.tsv` (the test results). `summary.tsv` has one row per TF: `status` (`trained`, `no model` or
+#' `error`), the check results, the test results and `reason`. Use all the models with
+#' `predict_tfbs(obj, models = out_dir)`.
+#'
+#' Each TF is checked:
+#' * Enough data: at least 50 bound and 50 unbound regions over your training samples. Otherwise no model is made.
+#' * Beats a random TF: on the test data, the model should find this TF's peaks better than the peaks of another
+#'   TF from your training samples (TF-specific AUPRC; exact Wilcoxon signed-rank test, needs 6 or more tests).
+#'   With only one TF in your data this check is not possible. A model that fails is still saved, and flagged.
+#' * Same genome and data type: the saved model opens for your genome and data type. [predict_tfbs()] and
+#'   [load_model()] also stop with an error when a model does not fit the data.
+#' * Ready-made model: the test result of the ready-made CraftGRN model for the same TF and data type is shown
+#'   next to yours (`ready_made_*` columns), so you can compare. CraftGRN does not choose for you.
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' # sample A has role training_label, sample B has role evaluation
@@ -173,16 +202,29 @@ training_config <- function(grid = NULL, default_params = list(num_leaves = 15, 
 #' config <- training_config(default_params = params, use_motif = FALSE)
 #' model <- train_tfbs_model(obj, "CTCF", config = config, input = "ATAC")
 #' model
+#'
+#' # several TFs, one folder per TF
+#' summary <- train_tfbs_model(obj, c("GATA1", "TAL1"), config = config, out_dir = tempfile())
+#' summary[, c("tf", "status", "tf_specific_auprc", "beats_random_tf")]
 #' @export
 train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, motif = NULL, evaluate = TRUE,
-                             fasta = NULL) {
+                             fasta = NULL, out_dir = NULL) {
   .check_object(obj)
-  cfg <- config
+  if (length(tf) != 1L || !is.null(out_dir))
+    return(.train_many(obj, tf, config, input, motif, evaluate, fasta, out_dir))
+  .train_one(obj, tf, config, input, motif, evaluate, fasta)$model
+}
+
+# One TF: training rows, then (unless fewer than min_regions bound or unbound regions) the model.
+.train_one <- function(obj, tf, cfg, input, motif, evaluate, fasta, rand = NULL, min_regions = 0L) {
   fa <- if (!is.null(fasta)) fasta else obj$fasta
-  mats <- if (isTRUE(cfg$use_motif)) {
-    if (!is.null(motif)) motif else .motif_library(obj$genome)[[tf]]
-  }
   md <- obj$metadata
+  tf <- .label_name(md, tf, obj$genome)
+  mats <- if (isTRUE(cfg$use_motif)) {
+    lib <- .motif_library(obj$genome)
+    if (!is.null(motif)) motif else if (!is.null(lib[[tf]])) lib[[tf]] else
+      lib[[.check_tf_names(tf, obj$genome, unknown = "keep", verbose = FALSE)]]
+  }
   probe <- md[md$assay %in% .label_assays & md$role == "training_label" & toupper(md$tf) == toupper(tf), ,
               drop = FALSE]
   if (!nrow(probe)) stop("no ", tf, " ChIP / CUT&Tag / CUT&RUN files with role 'training_label'", call. = FALSE)
@@ -190,7 +232,11 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
     .input_key(md$assay[md$sample_id == probe$sample_id[1L] & md$role == "input"])
   feats <- if (length(mats)) .features[[key]] else setdiff(.features[[key]], "f_pwm")
   rows <- .rows(obj, tf, "training_label", if (!is.null(fa)) .fasta_open(fa), key, feats,
-                if (length(mats)) lapply(mats, `[[`, "counts"), cfg$chip_top)
+                if (length(mats)) lapply(mats, `[[`, "counts"), cfg$chip_top, rand)
+  nb <- sum(vapply(rows, function(r) sum(r$bound), 0))
+  nu <- sum(vapply(rows, function(r) sum(!r$bound), 0))
+  res <- list(model = NULL, input = key, rows = rows, n_bound = nb, n_unbound = nu)
+  if (nb < min_regions || nu < min_regions) return(res)
   fit <- .train(rows, cfg)
   card <- list(genome = obj$genome, tf = tf, input = key, features = feats, prior_features = character(),
                prior_experiments = 0L, scoring = "model", source = "local",
@@ -200,7 +246,8 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
                training_cell_types = sort(unique(vapply(rows, `[[`, "", "cell_type")), method = "radix"),
                motif_ids = if (length(mats)) vapply(mats, `[[`, "", "id") else character())
   if (evaluate) card$held_out <- .heldout(rows, cfg)
-  .new_model(card, fit$model$save_model_to_string(), motif = if (length(mats)) mats)
+  res$model <- .new_model(card, fit$model$save_model_to_string(), motif = if (length(mats)) mats)
+  res
 }
 
 .heldout <- function(rows, cfg) {
@@ -212,7 +259,8 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
       for (r in Filter(function(r) r$cell_type == c, rows)) {
         s <- stats::predict(m, r$X, params = list(num_threads = cfg$threads))
         out[[length(out) + 1L]] <- c(list(evaluation = "leave-one-cell-type-out", held_out = c,
-                                          sample_id = r$sample_id), .metrics(r$bound, s, r$signal, r$ids))
+                                          sample_id = r$sample_id), .metrics(r$bound, s, r$signal, r$ids),
+                                     .rand_metrics(r, s, rep(TRUE, length(s))))
       }
     }
   } else {
@@ -222,10 +270,17 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
       s <- stats::predict(m, r$X[t, , drop = FALSE], params = list(num_threads = cfg$threads))
       out[[length(out) + 1L]] <- c(list(evaluation = "chromosome split", held_out = "even chromosomes",
                                         sample_id = r$sample_id),
-                                   .metrics(r$bound[t], s, r$signal[t], r$ids[t]))
+                                   .metrics(r$bound[t], s, r$signal[t], r$ids[t]), .rand_metrics(r, s, t))
     }
   }
   out
+}
+
+.rand_metrics <- function(r, s, t) {
+  if (is.null(r$rand_bound)) return(list())
+  m <- .metrics(r$rand_bound[t], s, r$signal[t], r$ids[t])
+  list(random_tf = r$rand_tf, random_tf_specific_auroc = m$tf_specific_auroc,
+       random_tf_specific_auprc = m$tf_specific_auprc)
 }
 
 .metrics <- function(bound, s, signal, ids) {
@@ -268,6 +323,7 @@ evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_di
   if (!nrow(ev)) stop("no evaluation rows (TF ChIP / CUT&Tag / CUT&RUN with role 'evaluation')", call. = FALSE)
   fa <- if (!is.null(fasta)) fasta else obj$fasta
   fa_obj <- if (!is.null(fa)) .fasta_open(fa)
+  if (is.character(models)) models <- .load_model_dir(models, obj$genome)
   if (!is.null(models)) names(models) <- toupper(names(models))
   want <- if (!is.null(tfs)) toupper(tfs)
   recs <- list()

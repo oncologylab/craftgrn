@@ -1,3 +1,32 @@
+# craftgrn (development version)
+
+* `train_tfbs_model()` trains several TFs in one call: give a vector of TFs and
+  `out_dir`. Each TF gets its own folder (model, `checks.tsv`,
+  `held_out.tsv`); `summary.tsv` has one row per TF. One TF without `out_dir`
+  still returns a model.
+* Checks on each user-trained model, saved in `checks.tsv` and the summary:
+  * enough data: at least 50 bound and 50 unbound regions
+    (otherwise no model);
+  * beats a random TF: held-out TF-specific AUPRC of the own TF vs another TF
+    in the same samples, exact two-sided Wilcoxon signed-rank test
+    ("n too small" below 6 pairs, "not possible" with one TF);
+  * same genome and data type: checked when a folder is loaded and before
+    predicting, with a clear error on a mismatch;
+  * the ready-made model's held-out score is shown next to yours
+    (not compared).
+
+  A model that fails a check is flagged and still saved.
+* `predict_tfbs(obj, models = "my_models")` loads a whole model folder.
+* Command line: `craftgrn tfbs train --tfs GATA1,TAL1 --out my_models`.
+* New `supported_tfs()`: every TF CraftGRN supports, one row per TF, with its
+  other names, the data types with a model or fallback, AlphaGenome 2 use,
+  training and performance tiers, and whether it is on the CraftGRN TF list.
+  `summary()` of the object reports the supported count for its data types.
+* TF names are checked: another name of a TF (for example SCL for TAL1) is
+  turned into its official name with a message; an unknown name gets a
+  message with close matches (an error in `train_tfbs_model()` when the
+  metadata has no such TF).
+
 # craftgrn 0.2.4
 
 * Model files unchanged (same Zenodo bundles as 0.2.3).

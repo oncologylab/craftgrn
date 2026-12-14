@@ -211,6 +211,17 @@ def summarize_object(obj: CraftGRN, print_out: bool = True) -> str:
         f"train_tfbs_model {'yes' if (lab.role == 'training_label').any() and len(inp) else 'no'}; "
         f"evaluate_tfbs {'yes' if (lab.role == 'evaluation').any() else 'no'}",
     ]
+    from craftgrn.tfbs.tf_names import supported_counts
+
+    sc = supported_counts(obj)
+    lines.append(
+        f"  supported TFs: {sc['scored']} of {sc['total']} for {' / '.join(sc['keys']) or 'no input'}; "
+        "see supported_tfs(obj)"
+    )
+    lines.append(
+        f"    {sc['model']} with a ready-made model"
+        + (f"; {sc['ag_more']} more with an AlphaGenome key" if sc["ag_more"] else "")
+    )
     if obj.tfbs is not None:
         lines.append(f"  TFBS predictions: {len(obj.tfbs)} rows, {obj.tfbs.tf.nunique()} TFs")
     s = "\n".join(lines)

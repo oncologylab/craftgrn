@@ -28,7 +28,8 @@ model for your data type (this can take a while).}
 
 \item{models}{Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a
 list with one model per TF, named by the TF, for example \code{list(CTCF = my_model)}. Make models with
-\code{\link[=train_tfbs_model]{train_tfbs_model()}}, or read saved ones with \code{\link[=load_model]{load_model()}}.}
+\code{\link[=train_tfbs_model]{train_tfbs_model()}}, or read saved ones with \code{\link[=load_model]{load_model()}}. Or give the folder written by
+\code{train_tfbs_model(out_dir = ...)} to use every model in it, for example \code{models = "my_models"}.}
 
 \item{fasta}{Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA
 listed in your metadata table.}

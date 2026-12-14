@@ -23,8 +23,8 @@ never a model input. The label is the ranked ChIP signal of each region.
 
 HOCOMOCO v13 primary matrices where a TF has one, otherwise JASPAR 2024 (see `dev/LICENSES_DATA.md` for licences
 and citations); de novo motifs (learned from the TF's training ChIP) for TFs without a database matrix, flagged.
-H3K27ac (K) model parts: 653 hg38 and 254 mm10 registry lines were trained with a JASPAR matrix although HOCOMOCO
-has a matrix for the TF. These models are served with the JASPAR matrix they were trained with (named in the
+H3K27ac (K) model parts were trained with JASPAR 2024 matrices (688 of 703 hg38 and 268 of 285 mm10 K parts outside
+the flagged-row sets); for 653 hg38 and 254 mm10 of them HOCOMOCO has a matrix for the TF. These models are served with the JASPAR matrix they were trained with (named in the
 registry column `motif_K` and in each card's `motif_used`); registry note "K: trained with JASPAR matrix; HOCOMOCO
 retrain planned for a later release".
 

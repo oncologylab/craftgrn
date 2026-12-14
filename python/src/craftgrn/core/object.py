@@ -36,6 +36,15 @@ class CraftGRN:
         Predictions from :func:`predict_tfbs`.
 
     The R package returns the same content as a list of class ``craftgrn``.
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import craftgrn as cg
+    >>> from craftgrn.core.resources import shared_path
+    >>> obj = cg.create_craftgrn_object(shared_path("example", "metadata.tsv"), tempfile.mkdtemp())
+    >>> obj.genome, len(obj.metadata), obj.fasta is None
+    ('hg38', 5, True)
     """
 
     metadata: pd.DataFrame

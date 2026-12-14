@@ -67,7 +67,8 @@ ATAC + H3K27ac merged with bedtools merge -d 0 semantics; PWM log2(((c + 0.2) / 
 max over positions / strands / matrices, -inf when shorter than the motif; prior bin = chrom index x 2e6 + mid // 200.
 Motif matrices per model part: the library (HOCOMOCO v13 primary, else all JASPAR 2024 matrices of the TF) unless
 the model card names `motif_parts` {A: ids, K: ids} with the matrices in the archive's motif.jaspar (the matrices its
-training tables were scored with, found by dev/motif_scan.py; H3K27ac tables mostly JASPAR 2024). Registry columns
+training tables were scored with, found by dev/motif_scan.py; H3K27ac tables: JASPAR 2024 for 688 / 703 hg38 and
+268 / 285 mm10 K parts outside the flagged-row sets). Registry columns
 motif_A / motif_K record the matrix set scored per part ("HOCOMOCO:<id>", "JASPAR:<id>+<id>", "de novo"; fallbacks:
 the library matrix on the input's part), motif_flags the models whose training tables disagree and the H3K27ac (K)
 parts trained with a JASPAR matrix although the library has a HOCOMOCO matrix for the TF (user decision 2026-12-10, option

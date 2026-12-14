@@ -1,0 +1,113 @@
+---
+title: "Predicting TF binding sites with craftgrn"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Predicting TF binding sites with craftgrn}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+craftgrn predicts where a transcription factor (TF) binds, using ATAC-seq, DNase-seq or H3K27ac peaks and the
+DNA sequence. Each TF has its own pre-trained gradient boosting model. This vignette runs on the small hg38
+example that ships with the package and downloads nothing.
+
+## 1. The metadata table
+
+Every analysis starts from one table with one row per file.
+
+```{r}
+library(craftgrn)
+ex <- system.file("shared", "example", package = "craftgrn")
+md <- utils::read.delim(file.path(ex, "metadata.tsv"), colClasses = "character")
+md
+```
+
+Sample A has ATAC peaks. Sample B has ATAC and H3K27ac peaks. Both samples have CTCF ChIP peaks with
+`role = evaluation`. Here we mark sample A's CTCF peaks as `training_label` so that we can train a small local model.
+
+```{r}
+md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
+```
+
+## 2. The craftgrn object
+
+`create_craftgrn_object()` checks the table, resolves the file paths and writes a project folder.
+`summary()` lists the analyses the object supports.
+
+```{r}
+project <- file.path(tempdir(), "craftgrn_vignette")
+obj <- create_craftgrn_object(md, project, base_dir = ex)
+summary(obj)
+```
+
+The example has no genome FASTA, so motif features are not available. A real project adds a row with
+`assay = reference`, `file_type = fasta`.
+
+## 3. Shipped models
+
+`list_models()` shows the model, or the fallback, that serves each TF and input type. It reads the registry
+shipped with the package and does not download anything.
+
+```{r}
+m <- list_models("hg38", "ATAC")
+head(m[, c("tf", "input", "kind", "tier", "features", "cutoff_p60")])
+table(m$kind)
+```
+
+`predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))` scores the requested TFs with these models. The first call downloads
+the hg38 archive (about 354 MB) from Zenodo (doi:10.5281/zenodo.25076872), checks its SHA-256 and caches it. To
+keep this vignette offline, the next steps use a local model.
+
+## 4. Train a local model
+
+`train_tfbs_model()` trains a per-TF model on the `training_label` rows. A small fixed parameter set keeps this
+example fast. The default `training_config()` tunes over the grid the shipped models were tuned on.
+
+```{r}
+cfg <- training_config(
+  default_params = list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20),
+  use_motif = FALSE
+)
+ctcf <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
+ctcf
+```
+
+## 5. Predict
+
+```{r}
+obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = ctcf), verbose = FALSE)
+head(obj$tfbs)
+```
+
+`binding_score` ranks the regions within a sample. `binding_call` (`bound` / `unbound`) uses a model's calibrated
+cutoff for `target_precision` (0.6 by default). A local model has no calibrated cutoff, so its calls are empty.
+The shipped models carry cutoffs for precision 0.5, 0.6 and 0.7.
+
+## 6. Evaluate
+
+`evaluate_tfbs()` scores a model on the `evaluation` rows. Its TF-specific AUROC / AUPRC compare bound regions
+with unbound regions of equal openness: 0.5 means the model ranks no better than openness alone. The
+all-region values include open versus closed regions.
+
+```{r}
+evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = ctcf))
+```
+
+This tiny model uses ATAC alone, so it has no TF-specific skill (0.5). The shipped models add the TF's motif
+and, where it helps, a TF prior from public ChIP.
+
+## 7. Save, reload and export
+
+```{r}
+path <- save_model(ctcf, file.path(tempdir(), "CTCF_model"))
+load_model(path, genome = "hg38", input = "ATAC")
+files <- export_tfbs(obj, file.path(project, "bed"))
+basename(files)
+```
+
+`combine_with_pretrained(ctcf)` blends a local model with the shipped model of the same TF and input.
+`load_craftgrn_object(project)` reopens a saved project.

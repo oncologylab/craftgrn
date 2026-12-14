@@ -1,0 +1,42 @@
+url: https://oncologylab.github.io/craftgrn/
+template:
+  bootstrap: 5
+
+home:
+  title: craftgrn - TF binding sites from chromatin data
+
+navbar:
+  structure:
+    left: [intro, reference, news]
+    right: [search, github]
+  components:
+    github:
+      icon: fab fa-github fa-lg
+      href: https://github.com/oncologylab/craftgrn
+
+reference:
+- title: Project object
+  desc: One metadata table (one row per file) becomes a craftgrn object.
+  contents:
+  - create_craftgrn_object
+  - load_craftgrn_object
+  - summary.craftgrn
+- title: Predict binding sites
+  contents:
+  - predict_tfbs
+  - export_tfbs
+- title: Shipped models
+  desc: Per-TF models hosted on Zenodo (doi:10.5281/zenodo.25076872).
+  contents:
+  - list_models
+  - download_models
+  - load_model
+- title: Local models and evaluation
+  contents:
+  - training_config
+  - train_tfbs_model
+  - combine_with_pretrained
+  - evaluate_tfbs
+- title: Package
+  contents:
+  - craftgrn-package

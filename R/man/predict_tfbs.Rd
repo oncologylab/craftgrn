@@ -14,6 +14,7 @@ predict_tfbs(
   model_dir = NULL,
   threads = 1L,
   target_precision = 0.6,
+  alphagenome_key = Sys.getenv("ALPHAGENOME_API_KEY", ""),
   verbose = TRUE
 )
 }
@@ -42,12 +43,19 @@ them automatically.}
 \item{target_precision}{How strict \code{binding_call} is: \code{0.5}, \code{0.6} (default) or \code{0.7}. With \code{0.7}, about 7 in 10
 of the regions called bound were truly bound in testing; fewer regions are called bound.}
 
+\item{alphagenome_key}{Your AlphaGenome API key (free for non-commercial use from
+\url{https://deepmind.google.com/science/alphagenome}). Leave it as is to read the environment variable
+\code{ALPHAGENOME_API_KEY}; with no key, AlphaGenome 2 is not used. Fetched AlphaGenome 2 results are kept in the
+folder \code{alphagenome_cache} of the project, so a second run does not fetch them again. The key itself is never
+printed or saved.}
+
 \item{verbose}{Show progress messages (\code{TRUE}, default) or work quietly (\code{FALSE}).}
 }
 \value{
 The same object with the predictions added as a table in \code{obj$tfbs}, one row per sample, TF and region.
 Columns: \code{sample_id}, \code{tf}, \code{chrom}, \code{start}, \code{end}, \code{binding_score}, \code{binding_call}, \code{model} (which model
-made the prediction) and \code{input} (the data type used). The table is also saved in the project folder as
+made the prediction), \code{input} (the data type used) and \code{source} (\code{"model"}, \code{"fallback"} for the simpler motif
+score, or \code{"alphagenome"}). The table is also saved in the project folder as
 \code{tfbs_predictions.tsv.gz}.
 }
 \description{
@@ -68,6 +76,13 @@ cutoff; \code{\link[=list_models]{list_models()}} says which models have one.
 }
 
 If a sample has more than one peak file, their regions are combined.
+
+\strong{AlphaGenome 2.} With an AlphaGenome API key, some TFs are scored by Google DeepMind's AlphaGenome 2 model
+instead: the TFs for which AlphaGenome 2 predicted binding better than the CraftGRN model in testing (it is then
+the default), and TFs that have no CraftGRN model for your data type. Without a key nothing changes, and a
+message says how many TFs would use AlphaGenome 2. AlphaGenome 2 reads only the DNA sequence, not your data
+files. Privacy: with a key, the DNA coordinates of your regions (not your data files) are sent to Google's
+AlphaGenome service. Using it needs the Python package \code{alphagenome}, run through the R package reticulate.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")
@@ -78,5 +93,7 @@ head(obj$tfbs)
 \dontrun{
 # shipped models (downloads the hg38 model bundle, about 352 MB, on first use)
 obj <- predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))
+# with an AlphaGenome API key in your shell (export ALPHAGENOME_API_KEY=...),
+# the same call also uses AlphaGenome 2
 }
 }

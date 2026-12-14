@@ -32,12 +32,15 @@ export_tfbs <- function(obj, path, format = c("narrowPeak", "bed"), bound_only =
     if (bound_only) d <- d[!is.na(d$binding_call) & d$binding_call == "bound", , drop = FALSE]
     d <- d[order(d$chrom, d$start, d$end, method = "radix"), , drop = FALSE]
     s <- d$binding_score
-    score <- if (length(s)) pmin(pmax(round(1000 * rank(s, ties.method = "average") / length(s)), 0), 1000) else
-      integer()
+    # percentile among the regions with a score; regions without one (NA, e.g. no AlphaGenome value) get 0
+    score <- if (length(s)) {
+      r <- round(1000 * rank(s, ties.method = "average", na.last = "keep") / sum(!is.na(s)))
+      pmin(pmax(ifelse(is.na(r), 0, r), 0), 1000)
+    } else integer()
     name <- ifelse(is.na(d$binding_call), ".", d$binding_call)
     o <- data.frame(d$chrom, format(d$start, scientific = FALSE, trim = TRUE),
                     format(d$end, scientific = FALSE, trim = TRUE), name, as.integer(score), rep(".", nrow(d)))
-    if (format == "narrowPeak") o <- cbind(o, sprintf("%.6g", s), -1L, -1L, -1L)
+    if (format == "narrowPeak") o <- cbind(o, ifelse(is.finite(s), sprintf("%.6g", s), "-1"), -1L, -1L, -1L)
     f <- file.path(path, paste0(keys$sample_id[i], ".", keys$tf[i], ".", format))
     utils::write.table(o, f, sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
     files <- c(files, f)

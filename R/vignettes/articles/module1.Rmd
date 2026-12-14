@@ -40,6 +40,7 @@ cell types it had not seen.
 | --------------- | -------------------------------------------------------------------------------------------- |
 | `binding_score` | higher = more likely bound; use it to rank the regions of a sample (it is not a probability) |
 | `binding_call`  | `bound` or `unbound`, from a cutoff on the score                                             |
+| `source`        | what scored the region: `model`, `fallback` (no trained model) or `alphagenome`              |
 
 `target_precision` sets how strict `binding_call` is: 0.5, 0.6 (default) or 0.7.
 At 0.6, about 6 in 10 regions called bound were truly bound in testing.
@@ -83,6 +84,38 @@ The models are downloaded from Zenodo
 first time you need them, and kept on your computer.
 `list_models()` shows, for each TF and data type, the kind of model,
 how much training data it had (tier) and its cutoffs.
+
+## AlphaGenome 2 (optional)
+
+[AlphaGenome](https://deepmind.google/science/alphagenome/) is a model from
+Google DeepMind that predicts TF ChIP-seq signal from the DNA sequence alone.
+CraftGRN can use its second version (AlphaGenome 2) when you give an
+AlphaGenome API key:
+
+- **Default** for 108 human and 13 mouse TFs (150 and 23 TF and data-type
+  pairs), where AlphaGenome 2 found binding sites better than our model on
+  held-out cell lines.
+- **Fallback** for 544 human and 30 mouse TFs (1,052 and 60 pairs) that have no
+  trained model for that data type.
+
+Without a key, nothing changes: the ready-made models are used, and one message
+says how many TFs AlphaGenome 2 would score.
+
+Give the key as `alphagenome_key = "..."` or, better, in the environment
+variable `ALPHAGENOME_API_KEY`, so it stays out of your scripts.
+R needs the `reticulate` package and a Python with the `alphagenome` package;
+in Python, install `pip install 'craftgrn[alphagenome]'`.
+
+The score of a region is the highest AlphaGenome 2 signal of the TF in the
+region, over the TF's ChIP-seq tracks in up to three reference cell types.
+Results are kept in the project folder (`alphagenome_cache/`), so a second run
+does not call the API again.
+
+Privacy: craftgrn sends only genome coordinates (1 Mb windows around your
+regions) and public cell-type IDs to the AlphaGenome API, which runs on Google
+servers. No signal values or other data from your files are sent.
+The windows show roughly where your regions are.
+The key is never printed, logged or saved.
 
 ## Tutorials and reference
 

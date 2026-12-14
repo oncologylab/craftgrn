@@ -112,7 +112,7 @@ ready-made models and keeps the best.
 ```python
 >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": ctcf}, verbose=False)
 >>> list(obj.tfbs.columns)
-['sample_id', 'tf', 'chrom', 'start', 'end', 'binding_score', 'binding_call', 'model', 'input']
+['sample_id', 'tf', 'chrom', 'start', 'end', 'binding_score', 'binding_call', 'model', 'input', 'source']
 >>> obj.tfbs.groupby("sample_id").size().to_dict()
 {'A': 369, 'B': 529}
 

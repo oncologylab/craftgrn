@@ -42,6 +42,13 @@ If you have your own TF ChIP, CUT&Tag or CUT&RUN peaks:
   Its TF-specific AUROC / AUPRC compares bound and unbound regions that are
   equally open: 0.5 = no better than openness alone, higher is better.
 
+With an AlphaGenome API key (`ALPHAGENOME_API_KEY`), `predict_tfbs()` also
+uses AlphaGenome 2 (Google DeepMind): by default for 108 human and 13 mouse TFs
+where it did better in testing, and for TFs without a trained model.
+This needs the `reticulate` package and a Python with `alphagenome`.
+Only genome coordinates and public cell-type IDs are sent to the API.
+The `source` column says what scored each region.
+
 `vignette("craftgrn")` walks through every step on the bundled example.
 It downloads nothing.
 

@@ -25,6 +25,7 @@ Imports:
 LinkingTo: Rcpp
 Suggests:
     knitr,
+    reticulate,
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr

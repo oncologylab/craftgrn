@@ -1,3 +1,16 @@
+# craftgrn (development version)
+
+* `predict_tfbs()` can use AlphaGenome 2 with an AlphaGenome API key
+  (argument `alphagenome_key` or environment variable `ALPHAGENOME_API_KEY`):
+  by default for 150 human / 23 mouse TF and data-type pairs where it did better
+  than the trained model on held-out cell lines, and as the fallback for
+  1,052 / 60 pairs without a trained model. Without a key the results are
+  unchanged; one message says how many TFs AlphaGenome 2 would score.
+  The R package runs the same Python scorer through `reticulate` (Suggests).
+* New output column `source` (`model`, `fallback` or `alphagenome`).
+* `export_tfbs()` writes regions without a score (NA) with rank 0 and
+  `signalValue` -1.
+
 # craftgrn 0.2.3
 
 * New model release (Zenodo version 0.2.3, new bundles `craftgrn-models-0.2.3-<genome>.tar`). The registry is rebuilt from the current per-TF model

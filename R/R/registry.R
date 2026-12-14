@@ -40,6 +40,19 @@
   .reg_env[[genome]]
 }
 
+# (TF, input) pairs that use AlphaGenome 2 when an API key is given (use = "default" or "fallback").
+.alphagenome_lines <- function(genome) {
+  .check_genome(genome)
+  key <- paste0("ag2_", genome)
+  if (is.null(.reg_env[[key]])) {
+    r <- utils::read.delim(.shared("models", paste0("alphagenome_", genome, ".tsv")), colClasses = "character",
+                           na.strings = character(), quote = "", comment.char = "")
+    for (c in .cutoff_cols) r[[c]] <- suppressWarnings(as.numeric(r[[c]]))
+    .reg_env[[key]] <- r
+  }
+  .reg_env[[key]]
+}
+
 #' List the ready-made models
 #'
 #' Shows, for each transcription factor (TF) and data type, which ready-made CraftGRN model will be used and how

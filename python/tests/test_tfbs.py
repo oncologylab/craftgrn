@@ -29,7 +29,9 @@ def test_train_predict_evaluate_export(training_metadata: Path, tmp_path: Path) 
         "binding_call",
         "model",
         "input",
+        "source",
     ]
+    assert set(t.source) == {"model"}
     assert set(t.sample_id) == {"A", "B"} and set(t.input) == {"ATAC", "ATAC+H3K27ac"}
     assert t.binding_call.isna().all() and np.isfinite(t.binding_score).all()
     again = cg.load_craftgrn_object(tmp_path / "proj")

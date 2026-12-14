@@ -18,7 +18,22 @@ CLI (Python): craftgrn init / models list|download / tfbs predict.
 Metadata columns: sample_id, condition, cell_type, replicate, genome (hg38 | mm10), assay (ATAC, DNase, H3K27ac,
 TF_ChIP, CUT&Tag, CUT&RUN, RNA, reference), tf, file_type (narrowPeak, bed, fasta), path, role (input,
 training_label, evaluation). Output obj$tfbs / obj.tfbs: sample_id, tf, chrom, start, end, binding_score,
-binding_call, model, input.
+binding_call, model, input, source (model | fallback | alphagenome).
+
+## AlphaGenome 2 (shared/models/alphagenome_<genome>.tsv; dev/build_bundle.py --ag2, cutoffs dev/apply_cutoffs.py --ag2)
+One line per (tf, input): use = default (picks.csv ag2_selected: AG2 beat the shipped model on held-out cell lines not in
+AG training) or fallback (tier G / optional_fallback 'G:' rows: no trained model); factors + conditions = the TF's
+CHIP_TF tracks in the AG2 panel (as the eval, episcope_test/tfbs_ag2_all_tfs_2026-11-30 frozen_7). Supersedes
+models/ag2_fallback.csv (2026-11-27) and ag2_fallback_all_tfs.csv for the package. Used only with alphagenome_key /
+ALPHAGENOME_API_KEY: a local model passed by the user wins; default lines replace the shipped model; fallback lines
+replace only fallback / no-model kinds. Without a key: unchanged output + one message (count of TFs AG2 would score).
+Score (alphagenome.py, one file for R via reticulate and Python): 1 Mb windows tiled every 512 kb (central halves),
+per 128 bp bin log1p(max(CHIP_TF, 0)) max over the TF's tracks as float16, per region max over its bins, then max over
+the panel conditions; regions off chr1-22/19 + X -> NA. Cache <project>/alphagenome_cache/<genome>/<condition>/<chrom>/
+w<start>.npz. Cutoffs: calibration/DECISION_RULE_ag2_20261214_171014.txt (same rule as the model cutoffs on the stored
+AG2 eval scores of training rows not in AG training); run_ag2_20261214/ag2_cutoffs.csv: hg38 105 / mm10 22 lines with a
+0.6 cutoff. Parity 2026-12-14: live API vs stored eval values (ATF2 ATAC, BMAL1 H3K27ac, CTCF H3K27ac; 900 regions)
+r 0.99999, max |d| 0.027 (float16 steps; live vs live with another key: 0); R = Python max |d| 0.
 binding_call = bound where binding_score >= the line's cutoff for target_precision (0.5 / 0.6 default / 0.7; registry
 columns cutoff_p50 / cutoff_p60 / cutoff_p70 + cutoff_note). Cutoff = lowest score with precision >= t (and >= 50
 called peaks) on the pooled held-out LOCO scores of the line's training rows (shipped recipe refit per fold; lines

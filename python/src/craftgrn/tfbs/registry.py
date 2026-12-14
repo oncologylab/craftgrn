@@ -66,6 +66,15 @@ def registry(genome: str) -> pd.DataFrame:
     return r
 
 
+def alphagenome_lines(genome: str) -> pd.DataFrame:
+    """(TF, input) pairs that use AlphaGenome 2 when an API key is given (use = 'default' or 'fallback')."""
+    check_genome(genome)
+    r = pd.read_csv(shared_path("models", f"alphagenome_{genome}.tsv"), sep="\t", dtype=str, keep_default_na=False)
+    for c in CUTOFF_COLUMNS.values():
+        r[c] = pd.to_numeric(r[c], errors="coerce")
+    return r
+
+
 def list_models(genome: str, input: str | None = None) -> pd.DataFrame:
     """List the ready-made models.
 

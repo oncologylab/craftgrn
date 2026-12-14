@@ -10,6 +10,7 @@ python/build/
 .ruff_cache/
 # R
 R/inst/shared/
+R/inst/python/
 .Rproj.user/
 .Rhistory
 .RData

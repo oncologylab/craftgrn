@@ -11,7 +11,9 @@ test_that("train, save, predict, reload and export work end to end", {
   expect_identical(m2$start_model, m$start_model)
   obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = m2), verbose = FALSE)
   t <- obj$tfbs
-  expect_named(t, c("sample_id", "tf", "chrom", "start", "end", "binding_score", "binding_call", "model", "input"))
+  expect_named(t, c("sample_id", "tf", "chrom", "start", "end", "binding_score", "binding_call", "model", "input",
+                   "source"))
+  expect_setequal(t$source, "model")
   expect_setequal(t$input, c("ATAC", "ATAC+H3K27ac"))
   expect_true(all(is.na(t$binding_call)))
   expect_true(all(is.finite(t$binding_score)))

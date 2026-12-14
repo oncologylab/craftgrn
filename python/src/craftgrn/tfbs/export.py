@@ -64,14 +64,16 @@ def export_tfbs(
         d = d.sort_values(["chrom", "start", "end"], kind="stable")
         s = d.binding_score.to_numpy(np.float64)
         score: np.ndarray | list[int] = (
-            np.clip(np.round(1000 * pd.Series(s).rank(pct=True).to_numpy()), 0, 1000).astype(int) if len(s) else []
+            np.clip(np.round(1000 * pd.Series(s).rank(pct=True).fillna(0).to_numpy()), 0, 1000).astype(int)
+            if len(s)
+            else []
         )
         name = d.binding_call.astype("string").fillna(".").to_numpy()
         t = pd.DataFrame(
             {"chrom": d.chrom, "start": d.start, "end": d.end, "name": name, "score": score, "strand": "."}
         )
         if format == "narrowPeak":
-            t["signalValue"], t["pValue"], t["qValue"], t["peak"] = s, -1, -1, -1
+            t["signalValue"], t["pValue"], t["qValue"], t["peak"] = np.where(np.isfinite(s), s, -1), -1, -1, -1
         f = out / f"{sid}.{tf}.{format}"
         t.to_csv(f, sep="\t", header=False, index=False, float_format="%.6g")
         files.append(f)

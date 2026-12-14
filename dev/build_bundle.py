@@ -10,6 +10,9 @@ Usage: python dev/build_bundle.py --out DIR [--genomes hg38,mm10] [--tfs CTCF,FO
        python dev/build_bundle.py --serve-only ARCHIVE_DIR --out REPORT_DIR
 --serve-only refreshes only the serve_given_<input> columns of the existing registry from picks.csv and keeps every
 model archive (and the archive-derived columns) unchanged; see serve_only().
+       python dev/build_bundle.py --ag2 --out REPORT_DIR
+--ag2 writes shared/models/alphagenome_<genome>.tsv (AlphaGenome 2 lines, used only with an API key) from picks.csv
+and the AG2 track table; the model registry is not touched; see ag2_table().
 Needs the episcope benchmark scripts (motif resolution: motif_maps in 01_tfbs_step1p_pool.py) and pysam on PYTHONPATH.
 """
 from __future__ import annotations
@@ -367,6 +370,83 @@ def serve_only(archives: Path, genomes: list[str], report: Path) -> None:
                                 "reason"]).to_csv(report / "serve_only_left_out.csv", index=False)
 
 
+# ---------------------------------------------------------------------------------------------- AlphaGenome 2 lines
+# Recipe of the AG2 evaluation (episcope_test/tfbs_ag2_all_tfs_2026-11-30, frozen_7 01_tfbs_ag2_all_tfs.py row_panel /
+# names_of): per peak max over the TF's CHIP_TF tracks (TF name + aliases) in a panel of conditions; panel = the Step 2b
+# default panel (no held-out cell at prediction time) restricted to conditions with a track of the TF, else up to 3
+# other track conditions ordered by number of track TFs.
+AG2_TRACKS = Path("/data/homes/yl814/episcope_test/tfbs_step1_model_selection_2026-11-12/ag_api/"
+                  "ag2_chip_tf_observed_tracks.csv")
+AG2_ORG = {"hg38": "HOMO_SAPIENS", "mm10": "MUS_MUSCULUS"}
+AG2_PANEL = {"hg38": ["EFO:0002067", "EFO:0001187", "EFO:0002784"], "mm10": ["EFO:0003971", "EFO:0005233", "CL:0000187"]}
+AG2_ALIAS = {"hg38": {"BMAL1": "ARNTL", "TBXT": "T", "PRDM5": "PFM2", "ZNF788P": "ZNF788"},
+             "mm10": {"BMAL1": "ARNTL", "ZFP384": "ZNF384", "TBXT": "T"}}
+AG2_COLUMNS = ["genome", "tf", "input", "use", "factors", "conditions", "n_tracks", *CUTOFF_COLUMNS, "cutoff_note", "note"]
+
+
+def _ag2_names(g: str, tf: str, have: set[str]) -> list[str]:
+    u, s = tf.upper(), {tf.upper()}
+    for k, v in AG2_ALIAS[g].items():
+        if u == k:
+            s.add(v)
+        if u == v:
+            s.add(k)
+    return sorted(s & have)
+
+
+def _ag2_note(text: str) -> str:
+    """Short note from picks.csv ag2_selected (addendum 15 comparison)."""
+    m = re.search(r"median combined score ([0-9.]+) vs the (?:grid )?pick.*? ([0-9.]+) on the same (\d+) cell lines?", text)
+    if not m:
+        return "AG2 beat the model in testing"
+    n = int(m.group(3))
+    return (f"AG2 median {m.group(1)} vs model {m.group(2)} on {n} cell line{'s' if n != 1 else ''} not in AG2 training"
+            + ("; low power (< 5)" if "low power" in text else ""))
+
+
+def ag2_table(genomes: list[str], report: Path) -> None:
+    """shared/models/alphagenome_<genome>.tsv: one line per (TF, input) that uses AlphaGenome 2 when the user gives a key.
+
+    use = 'default': picks.csv ag2_selected (AG2 beat the TF's model on cell lines not in AG2 training, addendum 15);
+    use = 'fallback': picks tier G rows (no model) and tier F rows whose optional_fallback starts 'G:' (AG2 preferred
+    over the motif fallback with a key, Step 4). Cutoff columns stay empty here (dev/apply_cutoffs.py --ag2)."""
+    picks = pd.read_csv(STORE / "picks.csv", keep_default_na=False, dtype=str)
+    obs = pd.read_csv(AG2_TRACKS)
+    report.mkdir(parents=True, exist_ok=True)
+    for g in genomes:
+        o = obs[obs.organism == AG2_ORG[g]].copy()
+        o["TF"] = o.transcription_factor.astype(str).str.upper()
+        have = set(o.TF)
+        ci = o.groupby("biosample_curie").agg(n_tf=("TF", "nunique")).reset_index()
+        order = ci.sort_values(["n_tf", "biosample_curie"], ascending=[False, True]).biosample_curie.tolist()
+        p = picks[(picks.genome == g) & picks.input.isin(list(INPUTS))]
+        rows, skipped = [], []
+        for r in p.itertuples(index=False):
+            if r.ag2_selected:
+                use, note = "default", _ag2_note(r.ag2_selected)
+            elif r.tier == "G" or (r.tier == "F" and r.optional_fallback.startswith("G:")):
+                use = "fallback"
+                note = "AG2 not tested for this TF" if "not validated" in (r.tier_note + r.optional_fallback) else \
+                    "AG2 tested for this TF"
+            else:
+                continue
+            nm = _ag2_names(g, r.tf, have)
+            if not nm:
+                skipped.append(dict(genome=g, tf=r.tf, input=r.input, use=use, reason="no AG2 track of the TF"))
+                continue
+            tc = set(o[o.TF.isin(nm)].biosample_curie)
+            panel = [c for c in AG2_PANEL[g] if c in tc] or [c for c in order if c in tc][:3]
+            rows.append(dict(genome=g, tf=r.tf, input=INPUTS[r.input], use=use, factors=";".join(nm),
+                             conditions=";".join(panel), n_tracks=int((o.TF.isin(nm) & o.biosample_curie.isin(panel)).sum()),
+                             **{c: np.nan for c in CUTOFF_COLUMNS}, cutoff_note="not yet calibrated", note=note))
+        t = pd.DataFrame(rows, columns=AG2_COLUMNS).sort_values(["tf", "input"], kind="stable")
+        assert not t.duplicated(["tf", "input"]).any(), "duplicate AG2 line"
+        t.to_csv(REPO / "shared" / "models" / f"alphagenome_{g}.tsv", sep="\t", index=False)
+        pd.DataFrame(skipped).to_csv(report / f"ag2_skipped_{g}.csv", index=False)
+        print(g, "AG2 lines", len(t), t.groupby(["use", "input"]).size().to_dict(), "TFs", t.tf.nunique(),
+              "skipped", len(skipped))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -374,7 +454,11 @@ def main() -> None:
     ap.add_argument("--tfs", default="")
     ap.add_argument("--motif-scan", default="", help="motif_scan_tables.csv from dev/motif_scan.py")
     ap.add_argument("--serve-only", default="", help="released archive dir: refresh only the serve_given_* columns")
+    ap.add_argument("--ag2", action="store_true", help="write only the AlphaGenome 2 tables (alphagenome_<genome>.tsv)")
     a = ap.parse_args()
+    if a.ag2:
+        ag2_table(a.genomes.split(","), Path(a.out))
+        return
     if a.serve_only:
         serve_only(Path(a.serve_only), a.genomes.split(","), Path(a.out))
         return

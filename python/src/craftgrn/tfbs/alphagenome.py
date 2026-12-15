@@ -203,7 +203,7 @@ def score_peaks(
             idx[0::2], idx[1::2] = b0[i][o], b1[i][o]
             for k in cols:
                 fset = [factors.index(f.upper()) for f in lines[k][1]]
-                v = np.fmax.reduce(dense[fset], axis=0) if len(fset) > 1 else dense[fset[0]]
+                v = np.fmax.reduce(dense[fset], axis=0) if len(fset) > 1 else dense[fset[0]]  # type: ignore[call-overload]
                 ext = np.append(v, np.float32(np.nan))
                 peak = np.full(len(i), np.nan)
                 peak[o] = np.fmax.reduceat(ext, idx)[0::2]

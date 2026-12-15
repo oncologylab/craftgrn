@@ -1,3 +1,16 @@
+# craftgrn 0.3.1
+
+* AlphaGenome lines now carry a stored held-out TF-specific AUPRC (the median
+  over held-out cell lines that are not in AlphaGenome training), so
+  `list_tfbs_models()` and the pick message show a number for them and your
+  own models can be ranked against it. The choice between AlphaGenome and the
+  ready-made model is unchanged.
+* Metadata rows with `assay = model` may name one data type and then apply to
+  that type only. Two rows that choose different models for the same TF and
+  data type stop with an error.
+* Shorter text about the model download in the README and tutorials (the
+  Install page keeps the full description). Model files unchanged.
+
 # craftgrn 0.3.0
 
 Breaking changes (renamed or removed functions; the old names are gone):

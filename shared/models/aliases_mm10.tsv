@@ -937,6 +937,7 @@ mm10	Lmx1.1	Lmx1a
 mm10	Icst	Lmx1b
 mm10	LMX1.1	Lmx1b
 mm10	LMX1.2	Lmx1b
+mm10	Fliiap1	LRRFIP1
 mm10	bHLHa18	Lyl1
 mm10	Lyl-1	Lyl1
 mm10	2810401A20Rik	MAF
@@ -1827,6 +1828,11 @@ mm10	Madr1	Smad1
 mm10	Mlp1	Smad1
 mm10	mMad1	Smad1
 mm10	MusMLP	Smad1
+mm10	7120426M23Rik	SMAD2
+mm10	Madh2	SMAD2
+mm10	Madr2	SMAD2
+mm10	mMad2	SMAD2
+mm10	Smad-2	SMAD2
 mm10	Madh3	Smad3
 mm10	D18Wsu70e	SMAD4
 mm10	DPC4	SMAD4

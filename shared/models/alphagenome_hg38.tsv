@@ -299,6 +299,7 @@ hg38	SKI	ATAC+H3K27ac	fallback	SKI	EFO:0001187	1	NA	NA	NA	no AG2 score on traini
 hg38	SKI	H3K27ac	fallback	SKI	EFO:0001187	1	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SKIL	ATAC+H3K27ac	fallback	SKIL	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
 hg38	SMAD1	ATAC+H3K27ac	fallback	SMAD1	EFO:0002067;EFO:0001187;EFO:0002784	3	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF
+hg38	SMAD2	H3K27ac	default	SMAD2	EFO:0002067	1	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.572 vs model 0.512 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	SMAD3	H3K27ac	default	SMAD3	EFO:0001187	1	6.80078125	NA	NA	no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.631 vs model 0.557 on 5 cell lines not in AG2 training
 hg38	SMAD4	H3K27ac	default	SMAD4	EFO:0002067;EFO:0001187	3	NA	NA	NA	no AG2 score reaches precision 0.5; no AG2 score reaches precision 0.6; no AG2 score reaches precision 0.7	AG2 median 0.593 vs model 0.545 on 3 cell lines not in AG2 training; low power (< 5)
 hg38	SMAD5	H3K27ac	fallback	SMAD5	EFO:0002067;EFO:0002784	2	NA	NA	NA	no AG2 score on training rows outside AG2 training	AG2 not tested for this TF

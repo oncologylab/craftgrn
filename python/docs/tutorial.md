@@ -62,8 +62,8 @@ CraftGRN object (hg38), project ...
   TF ChIP / CUT&Tag / CUT&RUN files: 2 (1 TFs; training 1, evaluation 1)
   genome FASTA: not given (needed for motif scores)
   can run: predict_tfbs yes; train_tfbs_model yes; evaluate_tfbs yes
-  supported TFs: 1470 of 1470 for ATAC / ATAC+H3K27ac; see supported_tfs(obj)
-    1303 with a ready-made model
+  supported TFs: 1471 of 1471 for ATAC / ATAC+H3K27ac; see supported_tfs(obj)
+    1304 with a ready-made model
 
 ```
 

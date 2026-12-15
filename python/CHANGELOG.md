@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- SMAD2 (human and mouse) and mouse LRRFIP1 are supported TFs again: they are
+  on the supported TF list, can be named in `predict_tfbs()` and
+  `train_tfbs_model()`, and human SMAD2 with H3K27ac uses AlphaGenome 2 by
+  default when a key is given (as in 0.2.4). Supported TFs: 1,471 human, 989
+  mouse.
+
 ## 0.2.5
 
 - Only TFs on the CraftGRN TF list (TFs with a DNA-binding domain; mouse =

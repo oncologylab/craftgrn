@@ -487,6 +487,7 @@ Lin28b
 Lin54
 Lmx1a
 Lmx1b
+LRRFIP1
 Ltf
 Lyl1
 Maf
@@ -811,6 +812,7 @@ Skil
 Skor1
 Skor2
 Smad1
+SMAD2
 Smad3
 Smad4
 Smad5

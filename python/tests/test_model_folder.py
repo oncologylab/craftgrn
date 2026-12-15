@@ -75,4 +75,4 @@ def test_tf_names(example: Path, tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert "EP300" not in set(cg.supported_tfs("hg38").tf)
     with pytest.raises(ValueError, match="EP300 is not in the CraftGRN TF list"):
         check_tf_names(["EP300"], "hg38")
-    assert "supported TFs: 1470 of 1470 for ATAC / ATAC+H3K27ac" in cg.summarize_object(obj, print_out=False)
+    assert "supported TFs: 1471 of 1471 for ATAC / ATAC+H3K27ac" in cg.summarize_object(obj, print_out=False)

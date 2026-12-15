@@ -100,7 +100,7 @@ you can use them in two ways:
 
 ## Supported TFs
 
-`supported_tfs()` lists every TF CraftGRN can score: 1,470 human and 987
+`supported_tfs()` lists every TF CraftGRN can score: 1,471 human and 989
 mouse TFs on the CraftGRN TF list (TFs with a DNA-binding domain).
 Other factors, such as EP300 or POLR2A, are not scored.
 One row per TF shows its other names, the data types with a ready-made model

@@ -26,6 +26,8 @@ M1 = Path("/data/homes/yl814/craftgrn-test/module1")
 HGNC = M1 / "figure1_coverage/motif_recount_20261214/downloads_20261214/hgnc_complete_set.txt"
 MGI = M1 / "step1f_more_chip/inventory/alias_org.Mm.eg.db.tsv"
 TF_LIST = M1 / "chip_library_and_raw_reads/master/tf_list_resolved.csv"
+# user 2026-12-14: keep SMAD2 / LRRFIP1 (model TFs off the TF list, kept as supported TFs)
+USER_KEEP = {"hg38": ["SMAD2"], "mm10": ["SMAD2", "LRRFIP1"]}
 NON_TF = Path("/data/homes/yl814/episcope_test/tfbs_chip_catalogue/non_tf_removal_2026-12-09/non_tf_exclusions.csv")
 
 
@@ -89,6 +91,7 @@ def main() -> None:
             hu = {x.upper() for x in _tf_list("hg38")}
             tu = {x.upper() for x in tl}
             tl = sorted(set(tl) | {t for t in off.values() if t.upper() in hu and t.upper() not in tu}, key=str.upper)
+        tl = sorted(set(tl) | {off[k.upper()] for k in USER_KEEP[g] if k.upper() in off}, key=str.upper)
         tu = {x.upper() for x in tl}
         agp = ROOT / "shared/models" / f"alphagenome_{g}.tsv"
         ag = pd.read_csv(agp, sep="\t", dtype=str, keep_default_na=False)

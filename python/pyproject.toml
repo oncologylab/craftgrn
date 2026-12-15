@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "craftgrn"
-version = "0.2.5"
+version = "0.2.6"
 description = "Per-TF binding-site prediction from ATAC / DNase / H3K27ac peaks and DNA sequence (CraftGRN Module 1)"
 readme = "README.md"
 license = "GPL-3.0-or-later"

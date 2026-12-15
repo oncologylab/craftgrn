@@ -1,6 +1,6 @@
 # CraftGRN defaults (generated)
 
-Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.5 and Python craftgrn 0.2.5. Do not edit by hand. R-Python mismatches / undocumented arguments: 0.
+Built by `dev/defaults_table.py` from the code of R craftgrn 0.2.6 and Python craftgrn 0.2.6. Do not edit by hand. R-Python mismatches / undocumented arguments: 0.
 
 ## Public functions
 

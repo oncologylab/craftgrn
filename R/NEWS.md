@@ -1,4 +1,4 @@
-# craftgrn (development version)
+# craftgrn 0.2.6
 
 * SMAD2 (human and mouse) and mouse LRRFIP1 are supported TFs again: they are
   on the supported TF list, can be named in `predict_tfbs()` and

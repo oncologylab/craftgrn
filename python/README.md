@@ -44,7 +44,7 @@ It is empty when a model has no tested cutoff, for example a model you trained
 yourself.
 
 With an AlphaGenome API key (`ALPHAGENOME_API_KEY`), `predict_tfbs()` also
-uses AlphaGenome 2 (Google DeepMind): by default for 107 human and 13 mouse TFs
+uses AlphaGenome 2 (Google DeepMind): by default for 108 human and 13 mouse TFs
 where it did better in testing, and for TFs without a trained model.
 Install `pip install 'craftgrn[alphagenome]'`.
 Only genome coordinates and public cell-type IDs are sent to the API.

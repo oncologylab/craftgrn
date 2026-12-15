@@ -1,6 +1,6 @@
 ## Submission
 
-Update of craftgrn to 0.2.5. 0.2.0 (submitted 2026-12-11) rewrote the
+Update of craftgrn to 0.2.6. 0.2.0 (submitted 2026-12-11) rewrote the
 package: it predicts transcription factor binding sites with pre-trained
 per-transcription-factor gradient boosting models (module 1 of CraftGRN);
 the former topic-modelling functions were removed and no CRAN package depends
@@ -9,7 +9,8 @@ Zenodo version), serve DNase input by the cross-input rule and align the
 default local tuning grid with the shipped models. 0.2.4 adds optional
 AlphaGenome 2 scores (only with a user API key; Python via reticulate,
 Suggests) and a 'source' output column; 0.2.5 trains several TFs in one call,
-adds supported_tfs() and TF-name checks. Model files are unchanged.
+adds supported_tfs() and TF-name checks; 0.2.6 keeps SMAD2 and LRRFIP1 as
+supported TFs. Model files are unchanged.
 
 Pre-trained model files (CC BY 4.0) are not shipped in the tarball. They are
 downloaded on first use from Zenodo (doi:10.5281/zenodo.25209877), checked

@@ -29,9 +29,8 @@ Command line:
     craftgrn init --metadata metadata.tsv --output my_project
     craftgrn tfbs predict --project my_project --tfs CTCF,FOXA1
 
-The ready-made models are downloaded the first time you use them,
-checked and kept in a cache folder (`CRAFTGRN_CACHE` sets another folder;
-`CRAFTGRN_MODEL_DIR` reads a copy you downloaded yourself).
+After the install, CraftGRN asks once whether to download the ready-made
+models, and keeps them on your computer.
 With your own TF ChIP peaks (`role = training_label`),
 `train_local_tfbs_model()` trains your own model for a TF and keeps it under a
 name, for example `GATA1_nutrient`.

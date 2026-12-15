@@ -125,13 +125,6 @@ craftgrn tfbs evaluate --project my_project --tfs CTCF
 Outputs, local training and evaluation: [Module 1 -
 CraftTFBS](articles/module1.html).
 
-## Pre-trained models
-
-Models download from Zenodo
-([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)) on
-first use, are checked by SHA-256 and cached (`CRAFTGRN_CACHE`).
-Set `CRAFTGRN_MODEL_DIR` to use a local copy.
-
 ## Citation
 
 Manuscript in preparation.

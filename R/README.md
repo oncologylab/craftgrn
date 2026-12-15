@@ -56,13 +56,8 @@ It downloads nothing.
 
 ## Models
 
-The ready-made models are on Zenodo
-([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)).
-
-- They are downloaded on first use, checked by SHA-256 and cached in
-  `tools::R_user_dir("craftgrn", "cache")`.
-- `CRAFTGRN_CACHE` sets another cache folder; `CRAFTGRN_MODEL_DIR` reads the
-  models from a local copy.
+After the install, CraftGRN asks once whether to download the ready-made
+models, and keeps them on your computer.
 
 ## Citation
 

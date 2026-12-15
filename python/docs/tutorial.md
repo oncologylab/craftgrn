@@ -84,11 +84,8 @@ Within each TF and data type the best model comes first;
 
 `cg.predict_tfbs(obj, tfs=["CTCF", "FOXA1"])` would predict CTCF and FOXA1 with
 these models.
-The first time, it downloads the human models (about 352 MB) from Zenodo
-([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)),
-checks the download and keeps it on your computer.
-To keep the models elsewhere, set `CRAFTGRN_CACHE`;
-to use a copy you downloaded yourself, set `CRAFTGRN_MODEL_DIR`.
+The human models (about 352 MB) are downloaded the first time they are
+needed, if you did not download them after the install.
 To stay offline, this tutorial trains small models of its own instead.
 
 `supported_tfs()` lists every TF CraftGRN supports, with its other names,

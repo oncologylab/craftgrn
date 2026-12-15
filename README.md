@@ -132,20 +132,10 @@ Both run on the bundled example and download nothing.
 
 ## Pre-trained models
 
-The ready-made models are downloaded from Zenodo:
-[doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877).
-There is one archive per genome (hg38 about 352 MB, mm10 about 92 MB).
-
-- An archive is downloaded the first time one of its models is used,
-  checked against its SHA-256 and kept in a cache.
-- The cache is `tools::R_user_dir("craftgrn", "cache")` in R and the user cache
-  folder in Python.
-  Set `CRAFTGRN_CACHE` to use another folder.
-- `CRAFTGRN_MODEL_DIR` reads the models from a local copy instead.
-- `list_tfbs_models()` shows the models for each TF and input, best first.
-- In an interactive session, the first `library(craftgrn)` /
-  `import craftgrn` asks once whether to download the human and the mouse
-  models now; the answer is remembered.
+In an interactive session, the first `library(craftgrn)` / `import craftgrn`
+asks once whether to download the ready-made models (hg38 about 352 MB, mm10
+about 92 MB); they are then kept on your computer.
+`list_tfbs_models()` shows the models for each TF and input, best first.
 
 ## Citation
 

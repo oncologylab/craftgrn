@@ -186,7 +186,9 @@ def predict_tfbs(
         the name of one of your models (see :func:`list_tfbs_models`) or the folder of a model. TFs you do not name
         are picked automatically. You can also give a folder that holds one model folder per TF. Rows of your
         metadata table with assay ``model`` (tf = the TF, path = the model name) choose models too; this argument
-        wins over them.
+        wins over them. A model row holds for every data type, or only for the one its file_type names (``"ATAC"``,
+        ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``). A model is chosen per TF and data type, not per sample:
+        the sample_id of a model row is ignored.
     fasta : str or None, default None
         Path of the genome sequence (FASTA file), needed to score DNA motifs. None uses the FASTA listed in your
         metadata table.
@@ -247,7 +249,7 @@ def predict_tfbs(
         raise ValueError("no input samples (ATAC / DNase / H3K27ac peak files with role 'input')")
     specs = choose.user_specs(md, models, g)
     mine = {str(c["tf"]).upper(): str(c["tf"]) for c in store.stored_cards(g).values()}
-    for k, v in specs.items():
+    for (k, _), v in specs.items():
         mine.setdefault(k, str(v.card["tf"]) if isinstance(v, TFBSModel) else k)
     if tfs is not None:
         tfs = check_tf_names(list(tfs), g, extra=list(mine), unknown="keep", verbose=verbose)
@@ -333,7 +335,7 @@ class _Context:
 
     def __init__(
         self, obj: CraftGRN, fa: Fasta | None, cache: Any, model_dir: Any, with_key: bool, key: str,
-        specs: dict[str, Any], verbose: bool,
+        specs: dict[tuple[str, str], Any], verbose: bool,
     ) -> None:  # fmt: skip
         self.obj, self.g, self.fa, self.cache, self.model_dir = obj, obj.genome, fa, cache, model_dir
         self.with_key, self.key, self.specs, self.verbose = with_key, key, specs, verbose
@@ -348,7 +350,7 @@ class _Context:
         return self.loaded[e.archive]
 
     def pick(self, tf: str, sr: SampleRegions) -> tuple[choose.Candidate | None, str]:
-        spec = self.specs.get(tf.upper())
+        spec = choose.spec_for(self.specs, tf, sr.input)
         if spec is not None:  # your choice: checked against every sample
             c = self._user(tf, sr, spec)
             return c, "user"
@@ -410,8 +412,14 @@ class _Context:
         ranked = choose.order(models)
         if self.verbose:
             rest = ", ".join(f"{c.name} {_fmt(c.auprc)}" for c in ranked[1:])
+            # AlphaGenome over the ready-made model is the paired result, not these scores (choose.paired_place)
+            why = (
+                "picked: it beat the ready-made model on the same held-out cell lines; TF-specific AUPRC"
+                if ranked[0].kind == "alphagenome" and any(c.kind == "craftgrn" for c in ranked)
+                else "picked by held-out TF-specific AUPRC"
+            )
             print(
-                f"[craftgrn] {tf} ({sr.input}): {ranked[0].name} picked by held-out TF-specific AUPRC "
+                f"[craftgrn] {tf} ({sr.input}): {ranked[0].name} {why} "
                 f"{_fmt(ranked[0].auprc)} ({rest}; different tests)"
             )
         return ranked[0]

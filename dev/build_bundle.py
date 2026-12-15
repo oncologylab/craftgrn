@@ -409,7 +409,8 @@ def ag2_table(genomes: list[str], report: Path) -> None:
 
     use = 'default': picks.csv ag2_selected (AG2 beat the TF's model on cell lines not in AG2 training, addendum 15);
     use = 'fallback': picks tier G rows (no model) and tier F rows whose optional_fallback starts 'G:' (AG2 preferred
-    over the motif fallback with a key, Step 4). Cutoff columns stay empty here (dev/apply_cutoffs.py --ag2)."""
+    over the motif fallback with a key, Step 4). Cutoff columns stay empty here (dev/apply_cutoffs.py --ag2), and the
+    held-out score columns are not written here: run dev/alphagenome_heldout.py after rebuilding this table."""
     picks = pd.read_csv(STORE / "picks.csv", keep_default_na=False, dtype=str)
     obs = pd.read_csv(AG2_TRACKS)
     report.mkdir(parents=True, exist_ok=True)

@@ -3,9 +3,12 @@
 Candidates per TF and input: the ready-made model ("craftgrn"), AlphaGenome 2 ("alphagenome", only with a key) and
 the models in your model store. The auto pick scores every candidate on your evaluation rows when you have them
 (highest TF-specific AUPRC wins); otherwise each candidate's stored held-out TF-specific AUPRC decides ("different
-tests"). AlphaGenome has no stored score: a "default" AlphaGenome line beat the ready-made model in testing, so it
-counts as just above it; a "fallback" line counts below every model with a score. The motif fallback is used only
-when there is no candidate.
+tests"). AlphaGenome's stored score is the median TF-specific AUPRC over the cell lines of our test data that are not
+in AlphaGenome's own training (shared/models/alphagenome_<genome>.tsv, written by dev/alphagenome_heldout.py); it is
+shown and it orders AlphaGenome against your own models. It never decides AlphaGenome against the ready-made model:
+that was decided on the SAME held-out cell lines (a "default" line beat the model there and stays just above it, a
+"fallback" line stays below it), and the two stored medians come from different cell lines, so they are not a
+like-for-like comparison. The motif fallback is used only when there is no candidate.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from craftgrn.core import metadata
 from craftgrn.core.genome import check_genome
 from craftgrn.core.resources import shared_path
 from craftgrn.tfbs import store
@@ -33,6 +37,8 @@ from craftgrn.tfbs.registry import (
 )
 
 TIER_NUM = {"A": 1, "B": 2, "C": 3, "F": 4}
+AG_TEST = "held-out cell lines (not in AlphaGenome training)"
+AG_NOT_PAIRED = "not the cell lines the ready-made model was tested on"
 PRIORITY = {"alphagenome default": 0, "craftgrn": 1, "user": 2, "alphagenome fallback": 3, "fallback": 4}
 
 
@@ -67,12 +73,52 @@ def _nan(x: Any) -> float:
         return float("nan")
 
 
+def ag_score(al: pd.Series, cg_auprc: float, has_model: bool) -> tuple[float, str]:
+    """AlphaGenome's held-out TF-specific AUPRC and the test it comes from.
+
+    Its stored score (heldout_auprc, median over the held-out cell lines that are not in AlphaGenome's training)
+    when the line has one; otherwise its place by kind, as before any score was stored. Those cell lines are not the
+    ones the ready-made model was tested on, so the two scores are not a like-for-like comparison (paired_place()).
+    """
+    a = _nan(al.get("heldout_auprc"))
+    if not np.isnan(a):
+        n = str(al.get("heldout_n") or "")
+        return a, f"{AG_TEST} (n = {n}; {AG_NOT_PAIRED})" if n.isdigit() else AG_TEST
+    if al.use == "default" and has_model:
+        return cg_auprc, "beat the ready-made model (no stored score)"
+    return float("nan"), "no stored score"
+
+
+def paired_place(cands: list[Candidate]) -> list[Candidate]:
+    """Keep AlphaGenome's place against the ready-made model: a 'default' line above it, a 'fallback' line below it.
+
+    That place was decided on the SAME held-out cell lines (AlphaGenome scored on the model's own test folds). The
+    stored scores are medians over different cell lines, often very few of them, so they order AlphaGenome against
+    your own models, where there is no such paired test, but never move this pair.
+    """
+    ag = next((c for c in cands if c.kind == "alphagenome"), None)
+    cg = next((c for c in cands if c.kind == "craftgrn"), None)
+    if ag is None or cg is None:
+        return cands
+    default = ag.priority == PRIORITY["alphagenome default"]
+    if default == (cands.index(ag) < cands.index(cg)):
+        return cands
+    out = [c for c in cands if c is not ag]
+    i = out.index(cg)
+    out.insert(i if default else i + 1, ag)
+    return out
+
+
 def order(cands: list[Candidate]) -> list[Candidate]:
-    """Best first: candidates with a score by score (high first), then the rest; ties by priority, then name."""
-    return sorted(
+    """Best first: candidates with a score by score (high first), then the rest; ties by priority, then name.
+
+    AlphaGenome keeps its paired place against the ready-made model (paired_place()).
+    """
+    out = sorted(
         cands,
         key=lambda c: (np.isnan(c.auprc), 0.0 if np.isnan(c.auprc) else -c.auprc, c.priority, c.name.encode()),
     )
+    return paired_place(out)
 
 
 def ready_made(genome: str, tf: str, input: str, with_key: bool, resolve: Any) -> list[Candidate]:
@@ -93,13 +139,9 @@ def ready_made(genome: str, tf: str, input: str, with_key: bool, resolve: Any) -
         al = a.iloc[0]
         has_model = bool(out) and out[0].kind == "craftgrn"
         if al.use == "default" or not has_model:
-            if al.use == "default" and has_model:
-                c = Candidate("alphagenome", "alphagenome", PRIORITY["alphagenome default"], cg_auprc,
-                              "beat the ready-made model (no stored score)", al)  # fmt: skip
-            else:
-                c = Candidate("alphagenome", "alphagenome", PRIORITY["alphagenome fallback"],
-                              test="no stored score", line=al)  # fmt: skip
-            out.append(c)
+            auprc, test = ag_score(al, cg_auprc, has_model)
+            prio = PRIORITY["alphagenome default" if al.use == "default" and has_model else "alphagenome fallback"]
+            out.append(Candidate("alphagenome", "alphagenome", prio, auprc, test, al))
     return out
 
 
@@ -145,6 +187,22 @@ def load(c: Candidate, genome: str) -> TFBSModel:
     return c.model
 
 
+def _paired_place_rows(g: pd.DataFrame) -> list[Any]:
+    """Row order of one TF and data type, with AlphaGenome kept in its paired place (paired_place())."""
+    idx = list(g.index)
+    ag = [i for i in idx if g._kind[i] == "AlphaGenome 2"]
+    cg = [i for i in idx if g.model[i] == "craftgrn"]
+    if not ag or not cg:
+        return idx
+    default = g._prio[ag[0]] == PRIORITY["alphagenome default"]
+    if default == (idx.index(ag[0]) < idx.index(cg[0])):
+        return idx
+    idx.remove(ag[0])
+    i = idx.index(cg[0])
+    idx.insert(i if default else i + 1, ag[0])
+    return idx
+
+
 def list_tfbs_models(genome: str, input: str | None = None, tfs: list[str] | None = None) -> pd.DataFrame:
     """List the models that can score each TF.
 
@@ -175,7 +233,9 @@ def list_tfbs_models(genome: str, input: str | None = None, tfs: list[str] | Non
         * held_out_auprc: the TF-specific AUPRC on data the model was not trained on (0.5 = no better than how open
           the regions are; higher is better). Empty when there is none;
         * held_out_test: how that score was measured (for example ``"held-out cell lines (n = 5)"``). Scores from
-          different tests are not strictly comparable;
+          different tests are not strictly comparable: AlphaGenome's score comes from other cell lines than the
+          ready-made model's, and whether AlphaGenome or the ready-made model is used was decided on the same
+          cell lines for both, not by these two numbers;
         * auto_pick: True for the model :func:`predict_tfbs` uses when you do not choose one and give no
           AlphaGenome key. With a key, an ``"alphagenome"`` row ranked above it is used instead. When your metadata
           has evaluation rows for the TF, :func:`predict_tfbs` tests the models on them and may pick another one;
@@ -223,12 +283,10 @@ def list_tfbs_models(genome: str, input: str | None = None, tfs: list[str] | Non
         if (want is not None and a.tf.upper() not in want) or (input is not None and a.input != input):
             continue
         k = (a.tf.upper(), a.input)
-        if a.use == "default" and k in has_model:
-            r = base(a.tf, a.input, "alphagenome", "AlphaGenome 2", pd.NA, has_model[k],
-                     "beat the ready-made model (no stored score)", PRIORITY["alphagenome default"])  # fmt: skip
-        else:
-            r = base(a.tf, a.input, "alphagenome", "AlphaGenome 2", pd.NA, float("nan"), "no stored score",
-                     PRIORITY["alphagenome fallback"])  # fmt: skip
+        default = a.use == "default" and k in has_model
+        auprc, test = ag_score(a, has_model.get(k, float("nan")), k in has_model)
+        r = base(a.tf, a.input, "alphagenome", "AlphaGenome 2", pd.NA, auprc, test,
+                 PRIORITY["alphagenome default" if default else "alphagenome fallback"])  # fmt: skip
         r.update({c: a[c] for c in CUTOFF_COLUMNS.values()}, features="", cutoff_note=a.cutoff_note, bytes=0)
         rows.append(r)
     for name, card in store.stored_cards(g).items():
@@ -253,6 +311,7 @@ def list_tfbs_models(genome: str, input: str | None = None, tfs: list[str] | Non
     d["_neg"] = -d.held_out_auprc.fillna(0.0)
     d["_nm"] = d.model.map(lambda x: x.encode())
     d = d.sort_values(["_tfu", "_ii", "_na", "_neg", "_prio", "_nm"], kind="stable")
+    d = d.loc[[i for _, g in d.groupby(["_tfu", "_ii"], sort=False) for i in _paired_place_rows(g)]]
     keyless = d._kind != "AlphaGenome 2"
     first = d[keyless].groupby(["_tfu", "input"], sort=False).head(1).index
     d["auto_pick"] = d.index.isin(first)
@@ -283,16 +342,27 @@ def resolve_user(spec: Any, genome: str) -> Candidate | str:
     )
 
 
-def user_specs(md: pd.DataFrame, models: Any, genome: str) -> dict[str, Any]:
-    """Your choices per TF (upper): metadata rows with assay 'model', then the `models` argument (wins)."""
-    out: dict[str, Any] = {}
+def user_specs(md: pd.DataFrame, models: Any, genome: str) -> dict[tuple[str, str], Any]:
+    """Your choices, keyed by (TF upper, data type): metadata rows with assay 'model', then `models` (wins).
+
+    A model row's file_type names the data type it holds for; "" (file_type 'model') holds for every data type, and
+    so does every entry of the `models` argument.
+    """
+    out: dict[tuple[str, str], Any] = {}
     mr = md[md.assay == "model"] if "assay" in md else md.iloc[:0]
-    for tf, name in zip(mr.tf, mr.path):
-        out[str(tf).upper()] = name
+    ins = list(metadata.schema()["module1"]["model_inputs"])
+    for tf, ft, name in zip(mr.tf, mr.file_type, mr.path):
+        out[(str(tf).upper(), metadata.model_input(str(ft), ins))] = name
     if isinstance(models, (str, os.PathLike)):
         from craftgrn.tfbs.registry import load_model_dir
 
-        out.update(load_model_dir(models, genome))
+        out.update({(k, ""): v for k, v in load_model_dir(models, genome).items()})
     elif models:
-        out.update({str(k).upper(): v for k, v in dict(models).items()})
+        out.update({(str(k).upper(), ""): v for k, v in dict(models).items()})
     return out
+
+
+def spec_for(specs: dict[tuple[str, str], Any], tf: str, input: str) -> Any:
+    """Your choice for a TF and data type: the row naming that data type, else the one that holds for every type."""
+    k = tf.upper()
+    return specs.get((k, input), specs.get((k, "")))

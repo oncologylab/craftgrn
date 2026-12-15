@@ -35,7 +35,9 @@ table for \code{\link[=train_local_tfbs_model]{train_local_tfbs_model()}}.);
 \item optionally the genome sequence as a FASTA file (\code{assay = reference}, \code{file_type = fasta}). It is needed to
 score the DNA motif of each TF;
 \item optionally, rows that choose the model of a TF: \code{assay = model}, \code{file_type = model}, \code{tf} = the TF and
-\code{path} = the model name, for example \code{GATA1_nutrient} (see \code{\link[=predict_tfbs]{predict_tfbs()}}).
+\code{path} = the model name, for example \code{GATA1_nutrient} (see \code{\link[=predict_tfbs]{predict_tfbs()}}). To choose a model for one data
+type only, put that data type in \code{file_type} (\code{ATAC}, \code{DNase}, \code{H3K27ac} or \code{ATAC+H3K27ac}) instead of \code{model}.
+A model is chosen per TF and data type, not per sample: the \code{sample_id} of a model row is ignored.
 }
 }
 \examples{

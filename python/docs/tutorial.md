@@ -199,6 +199,11 @@ A model you train yourself has no tested cutoff, so its calls are empty.
 You can also choose models in the metadata table:
 a row with `assay = model`, `tf = GATA1`, `file_type = model` and
 `path = GATA1_tutorial`.
+The row holds for every data type; to use it for one data type only, put that
+data type in `file_type` (`ATAC`, `DNase`, `H3K27ac` or `ATAC+H3K27ac`) instead
+of `model`.
+A model is chosen per TF and data type, not per sample: the `sample_id` of a
+model row is ignored.
 If both are given, `models=` wins.
 
 When you do not choose and the table has `evaluation` rows for a TF,
@@ -206,6 +211,9 @@ When you do not choose and the table has `evaluation` rows for a TF,
 highest TF-specific AUPRC (see below).
 Otherwise it uses the model with the best stored test score;
 those scores come from different tests, and the message says so.
+AlphaGenome 2 is the exception: whether it or the ready-made model is used was
+decided on the same cell lines for both, so its stored score never changes that
+choice; it only ranks AlphaGenome 2 against your own models.
 
 ## 6. Evaluate
 

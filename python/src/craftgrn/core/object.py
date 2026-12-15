@@ -91,7 +91,9 @@ def create_craftgrn_object(
     * optionally the genome sequence as a FASTA file (assay ``reference``, file_type ``fasta``). It is needed to score
       the DNA motif of each TF;
     * optionally, rows that choose the model of a TF: assay ``model``, file_type ``model``, tf = the TF and path = the
-      model name, for example ``GATA1_nutrient`` (see :func:`predict_tfbs`).
+      model name, for example ``GATA1_nutrient`` (see :func:`predict_tfbs`). To choose a model for one data type
+      only, put that data type in file_type (``ATAC``, ``DNase``, ``H3K27ac`` or ``ATAC+H3K27ac``) instead of
+      ``model``. A model is chosen per TF and data type, not per sample: the sample_id of a model row is ignored.
 
     Parameters
     ----------

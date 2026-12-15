@@ -583,7 +583,7 @@ def evaluate_tfbs(
 
     specs = choose.user_specs(md.iloc[:0], models, obj.genome)
     named: dict[str, tuple[TFBSModel, str]] = {}
-    for k, v in specs.items():
+    for (k, _), v in specs.items():
         r = choose.resolve_user(v, obj.genome)
         if r == "alphagenome":
             raise ValueError(

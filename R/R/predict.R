@@ -124,7 +124,9 @@
 #'   `"craftgrn"`, `"alphagenome"`, the name of one of your models (see [list_tfbs_models()]) or the folder of a
 #'   model. TFs you do not name are picked automatically. You can also give a folder that holds one model folder per
 #'   TF. Rows of your metadata table with `assay = model` (`tf` = the TF, `path` = the model name) choose models too;
-#'   this argument wins over them.
+#'   this argument wins over them. A model row holds for every data type, or only for the one its `file_type` names
+#'   (`"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`). A model is chosen per TF and data type, not per sample:
+#'   the `sample_id` of a model row is ignored.
 #' @param fasta Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA
 #'   listed in your metadata table.
 #' @param cache Folder where downloaded models are kept. Leave empty to use the standard place on your computer.
@@ -175,8 +177,11 @@ predict_tfbs <- function(obj, tfs = NULL, samples = NULL, models = NULL, fasta =
     k <- toupper(as.character(card$tf))
     if (is.null(mine[[k]])) mine[[k]] <- as.character(card$tf)
   }
-  for (k in names(specs)) if (is.null(mine[[k]]))
-    mine[[k]] <- if (inherits(specs[[k]], "craftgrn_tfbs_model")) as.character(specs[[k]]$card$tf) else k
+  for (k in names(specs)) {
+    tfk <- .spec_tf(k)
+    if (is.null(mine[[tfk]]))
+      mine[[tfk]] <- if (inherits(specs[[k]], "craftgrn_tfbs_model")) as.character(specs[[k]]$card$tf) else tfk
+  }
   if (!is.null(tfs)) tfs <- .check_tf_names(tfs, g, extra = names(mine), unknown = "keep", verbose = verbose)
   ag_key <- if (is.null(alphagenome_key) || is.na(alphagenome_key)) "" else alphagenome_key
   ag <- .alphagenome_lines(g)
@@ -376,7 +381,11 @@ predict_tfbs <- function(obj, tfs = NULL, samples = NULL, models = NULL, fasta =
     ranked <- .order_cands(models)
     if (verbose) {
       rest <- paste(vapply(ranked[-1L], function(c) paste(c$name, .fmt3(c$auprc)), ""), collapse = ", ")
-      message(tf, " (", sr$input, "): ", ranked[[1L]]$name, " picked by held-out TF-specific AUPRC ",
+      # AlphaGenome over the ready-made model is the paired result, not these scores (.paired_place)
+      why <- if (ranked[[1L]]$kind == "alphagenome" && any(vapply(ranked, function(c) c$kind, "") == "craftgrn"))
+        "picked: it beat the ready-made model on the same held-out cell lines; TF-specific AUPRC"
+      else "picked by held-out TF-specific AUPRC"
+      message(tf, " (", sr$input, "): ", ranked[[1L]]$name, " ", why, " ",
               .fmt3(ranked[[1L]]$auprc), " (", rest, "; different tests)")
     }
     ranked[[1L]]
@@ -386,7 +395,7 @@ predict_tfbs <- function(obj, tfs = NULL, samples = NULL, models = NULL, fasta =
     would = function() env$would,
     add_would = function(x) env$would <- union(env$would, x),
     pick = function(tf, sr) {
-      spec <- specs[[toupper(tf)]]
+      spec <- .spec_for(specs, tf, sr$input)
       if (!is.null(spec)) return(list(cand = user(tf, sr, spec), by = "user"))
       k <- paste0(toupper(tf), "|", sr$input)
       if (!k %in% names(env$picks)) env$picks[k] <- list(list(cand = auto(tf, sr), by = "auto"))

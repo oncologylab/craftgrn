@@ -65,3 +65,80 @@ test_that("with a key AlphaGenome scores come from the shared Python scorer", {
   expect_identical(b$binding_call, ifelse(b$binding_score >= 1.5, "bound", "unbound"))
   expect_true(dir.exists(file.path(obj$project, "alphagenome_cache", "hg38", "EFO0002067")))
 })
+
+test_that("AlphaGenome shows its stored held-out score", {
+  fresh_store()
+  m <- list_tfbs_models("hg38", "ATAC", tfs = "AHR")  # AlphaGenome 0.6251 (n = 2) vs the model 0.5173
+  ag <- m[m$model == "alphagenome", , drop = FALSE]
+  expect_equal(round(ag$held_out_auprc[1], 4), 0.6251)
+  expect_equal(ag$held_out_test[1], paste0("held-out cell lines (not in AlphaGenome training) (n = 2; ",
+                                           "not the cell lines the ready-made model was tested on)"))
+  expect_equal(m$model[1], "alphagenome")  # a "default" line: it beat the model on the same cell lines
+  ranked <- craftgrn:::.order_cands(craftgrn:::.ready_made_cands("hg38", "AHR", "ATAC", TRUE))
+  expect_equal(vapply(ranked, function(c) c$name, "")[1:2], c("alphagenome", "craftgrn"))
+})
+
+test_that("a lower stored score does not move AlphaGenome past the ready-made model", {
+  # BCL6 H3K27ac: AlphaGenome 0.5707 (n = 6) is below the model's 0.5714, but the "default" flag was decided on
+  # the same held-out cell lines, so AlphaGenome keeps its place above the model.
+  fresh_store()
+  m <- list_tfbs_models("hg38", "H3K27ac", tfs = "BCL6")
+  expect_equal(round(m$held_out_auprc[m$model == "alphagenome"][1], 4), 0.5707)
+  expect_equal(m$model[1:2], c("alphagenome", "craftgrn"))
+  ranked <- craftgrn:::.order_cands(craftgrn:::.ready_made_cands("hg38", "BCL6", "H3K27ac", TRUE))
+  expect_equal(vapply(ranked, function(c) c$name, "")[1:2], c("alphagenome", "craftgrn"))
+})
+
+# The pick among craftgrn / alphagenome / fallback follows the paired decision only: every TF and data type with an
+# AlphaGenome line (elsewhere AlphaGenome is not a candidate and nothing changed).
+test_that("the ready-made picks are unchanged by the stored scores", {
+  fresh_store()
+  for (g in c("hg38", "mm10")) {
+    ag <- craftgrn:::.alphagenome_lines(g)
+    use <- stats::setNames(ag$use, paste0(toupper(ag$tf), "|", ag$input))
+    changed <- character()
+    for (k in seq_len(nrow(ag))) {
+      tf <- ag$tf[k]
+      inp <- ag$input[k]
+      cands <- craftgrn:::.ready_made_cands(g, tf, inp, TRUE)
+      kinds <- vapply(cands, function(c) c$kind, "")
+      got <- craftgrn:::.order_cands(cands)[[1L]]$name
+      # what the rules said before any AlphaGenome score was stored
+      want <- if ("alphagenome" %in% kinds && use[[paste0(toupper(tf), "|", inp)]] == "default" &&
+                  "craftgrn" %in% kinds) "alphagenome"
+        else if ("craftgrn" %in% kinds) "craftgrn"
+        else if ("alphagenome" %in% kinds) "alphagenome"
+        else "fallback"
+      if (!identical(got, want)) changed <- c(changed, paste(g, tf, inp, got, want))
+    }
+    expect_equal(changed, character())
+    expect_gte(nrow(ag), 38L)
+  }
+})
+
+test_that("AlphaGenome without a stored score keeps its place by kind", {
+  fresh_store()
+  m <- list_tfbs_models("hg38", "ATAC+H3K27ac", tfs = "ADNP")
+  ag <- m[m$model == "alphagenome", , drop = FALSE]
+  expect_true(is.na(ag$held_out_auprc[1]))
+  expect_equal(ag$held_out_test[1], "no stored score")
+  line <- data.frame(use = "default", stringsAsFactors = FALSE)
+  expect_equal(craftgrn:::.ag_score(line, 0.61, TRUE),
+               list(auprc = 0.61, test = "beat the ready-made model (no stored score)"))
+  expect_equal(craftgrn:::.ag_score(data.frame(use = "fallback"), 0.61, FALSE)$test, "no stored score")
+})
+
+test_that("the stored score orders AlphaGenome against your own models", {
+  # Your models have no paired test against AlphaGenome, so its stored score decides there.
+  ag <- function(use, auprc) {
+    prio <- craftgrn:::.priority[[if (use == "default") "alphagenome default" else "alphagenome fallback"]]
+    craftgrn:::.cand("alphagenome", "alphagenome", prio, auprc, line = data.frame(use = use))
+  }
+  mine <- craftgrn:::.cand("mine", "user", craftgrn:::.priority[["user"]], 0.60)
+  nm <- function(cands) vapply(craftgrn:::.order_cands(cands), function(c) c$name, "")
+  expect_equal(nm(list(ag("fallback", 0.65), mine)), c("alphagenome", "mine"))
+  expect_equal(nm(list(ag("fallback", 0.55), mine)), c("mine", "alphagenome"))
+  # with a ready-made model the paired decision wins, even over a user model in between
+  cg <- craftgrn:::.cand("craftgrn", "craftgrn", craftgrn:::.priority[["craftgrn"]], 0.70)
+  expect_equal(nm(list(ag("default", 0.55), cg, mine)), c("alphagenome", "craftgrn", "mine"))
+})

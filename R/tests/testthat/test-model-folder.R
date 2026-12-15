@@ -106,7 +106,43 @@ test_that("models argument, then metadata model rows, then auto", {
   expect_error(predict_tfbs(obj, tfs = "GATA1", models = c("GATA1_a", "GATA1_b"), verbose = FALSE), "named by TF")
   bad <- md
   bad$file_type[nrow(bad)] <- "bed"
-  expect_error(create_craftgrn_object(bad, tempfile(), base_dir = ex), "file_type 'model'")
+  expect_error(create_craftgrn_object(bad, tempfile(), base_dir = ex), "a model row's file_type")
+})
+
+test_that("a model row can hold for one data type only", {
+  fresh_store()
+  no_ready_made()
+  ho <- two_models()
+  auto <- names(ho)[which.max(ho)]
+  ex <- example_dir()
+  md <- utils::read.delim(file.path(ex, "metadata_training.tsv"), colClasses = "character", na.strings = character())
+  md <- rbind(md, data.frame(sample_id = "models", condition = "", cell_type = "", replicate = "", genome = "hg38",
+                             assay = "model", tf = "GATA1", file_type = "ATAC", path = "GATA1_a", role = ""))
+  obj <- create_craftgrn_object(md, tempfile(), base_dir = ex)
+  t <- predict_tfbs(obj, tfs = "GATA1", verbose = FALSE)$tfbs
+  expect_setequal(t$source[t$sample_id == "A"], "GATA1_a")   # ATAC: the row applies
+  expect_setequal(t$chosen_by[t$sample_id == "A"], "user")
+  expect_setequal(t$source[t$sample_id == "B"], auto)        # ATAC+H3K27ac: picked automatically
+  expect_setequal(t$chosen_by[t$sample_id == "B"], "auto")
+})
+
+test_that("model rows may not choose per sample", {
+  fresh_store()
+  no_ready_made()
+  two_models()
+  ex <- example_dir()
+  md <- utils::read.delim(file.path(ex, "metadata_training.tsv"), colClasses = "character", na.strings = character())
+  row <- function(sid, ft, name) data.frame(sample_id = sid, condition = "", cell_type = "", replicate = "",
+                                            genome = "hg38", assay = "model", tf = "GATA1", file_type = ft,
+                                            path = name, role = "")
+  bad <- rbind(md, row("A", "model", "GATA1_a"), row("B", "model", "GATA1_b"))
+  expect_error(create_craftgrn_object(bad, tempfile(), base_dir = ex), "not per sample")
+  ok <- rbind(md, row("A", "ATAC", "GATA1_a"), row("B", "ATAC+H3K27ac", "GATA1_b"))
+  obj <- create_craftgrn_object(ok, tempfile(), base_dir = ex)
+  t <- predict_tfbs(obj, tfs = "GATA1", verbose = FALSE)$tfbs
+  expect_setequal(t$source[t$sample_id == "A"], "GATA1_a")
+  expect_setequal(t$source[t$sample_id == "B"], "GATA1_b")
+  expect_setequal(t$chosen_by, "user")
 })
 
 test_that("the load question is silent in tests and asked once", {

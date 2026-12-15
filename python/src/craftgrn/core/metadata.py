@@ -40,6 +40,27 @@ def read_metadata(
     return validate_metadata(md, base)
 
 
+def model_input(file_type: str, inputs: list[str]) -> str:
+    """Data type a model row holds for, "" for every data type."""
+    return file_type if file_type in inputs else ""
+
+
+def model_row_errors(mr: pd.DataFrame, inputs: list[str]) -> list[str]:
+    """A model is a property of the TF and data type, not of one sample: two models for the same pair is an error."""
+    seen: dict[tuple[str, str], tuple[str, list[str]]] = {}
+    for tf, ft, path in zip(mr.tf, mr.file_type, mr.path):
+        k = (str(tf).upper(), model_input(str(ft), inputs))
+        name, paths = seen.setdefault(k, (str(tf), []))
+        if path not in paths:
+            paths.append(path)
+    return sorted(
+        f"two model rows choose different models for {name} ({k[1] or 'every data type'}): "
+        f"'{p[0]}' and '{p[1]}'. A model is chosen per TF and data type, not per sample"
+        for k, (name, p) in seen.items()
+        if len(p) > 1
+    )
+
+
 def validate_metadata(md: pd.DataFrame, base: Path) -> pd.DataFrame:
     sc = schema()["columns"]
     md = md.astype(str).apply(lambda s: s.str.strip())
@@ -67,8 +88,15 @@ def validate_metadata(md: pd.DataFrame, base: Path) -> pd.DataFrame:
     if no_tf.any():
         errors.append(f"TF and model rows need a 'tf' value (rows {list(md.index[no_tf][:5])})")
     mod = md.assay == "model"
-    if (mod & ~md.file_type.isin(("model", ""))).any() or (~mod & (md.file_type == "model")).any():
-        errors.append("file_type 'model' goes with assay 'model' (and only there)")
+    ins = list(schema()["module1"]["model_inputs"])
+    if (mod & ~md.file_type.isin(["model", "", *ins])).any():
+        errors.append(
+            "a model row's file_type is 'model' (the choice holds for every data type) or the data type it holds "
+            f"for ({', '.join(ins)})"
+        )
+    if (~mod & md.file_type.isin(["model", *ins])).any():
+        errors.append(f"file_type 'model' (or {', '.join(ins)}) goes with assay 'model' (and only there)")
+    errors += model_row_errors(md[mod], ins)
     if errors:
         raise ValueError("invalid metadata:\n  " + "\n  ".join(errors))
     files = md.assay != "model"  # model rows name a model, not a file

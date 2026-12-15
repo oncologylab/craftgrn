@@ -352,7 +352,7 @@ evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_di
     r <- .resolve_user(specs[[k]], obj$genome)
     if (identical(r, "alphagenome"))
       stop("evaluate_tfbs() tests trained models; predict_tfbs() tests AlphaGenome on evaluation rows", call. = FALSE)
-    if (is.list(r)) named[[k]] <- list(m = .load_cand(r, obj$genome), label = r$name)
+    if (is.list(r)) named[[.spec_tf(k)]] <- list(m = .load_cand(r, obj$genome), label = r$name)
   }
   want <- if (!is.null(tfs)) toupper(tfs)
   recs <- list()

@@ -113,7 +113,7 @@ def test_preference_order(example: Path, tmp_path: Path, no_ready_made: None) ->
         cg.predict_tfbs(obj, tfs=["GATA1"], models={"GATA1": "alphagenome"}, verbose=False)
     with pytest.raises(ValueError, match="give them by TF"):
         cg.predict_tfbs(obj, tfs=["GATA1"], models="GATA1_a", verbose=False)
-    with pytest.raises(ValueError, match="file_type 'model'"):
+    with pytest.raises(ValueError, match="a model row's file_type"):
         bad = md.copy()
         bad.loc[len(bad) - 1, "file_type"] = "bed"
         cg.create_craftgrn_object(bad, tmp_path / "bad", base_dir=example)
@@ -210,3 +210,32 @@ def test_tf_names(example: Path, tmp_path: Path, capsys: pytest.CaptureFixture[s
     with pytest.raises(ValueError, match="EP300 is not in the CraftGRN TF list"):
         check_tf_names(["EP300"], "hg38")
     assert "supported TFs: 1471 of 1471 for ATAC / ATAC+H3K27ac" in cg.summarize_object(obj, print_out=False)
+
+
+def test_model_row_for_one_data_type(example: Path, tmp_path: Path, no_ready_made: None) -> None:
+    ho = _two_models(example)
+    auto = max(ho, key=lambda k: ho[k])
+    md = pd.read_csv(example / "metadata_training.tsv", sep="\t", dtype=str, keep_default_na=False)
+    md.loc[len(md)] = ["models", "", "", "", "hg38", "model", "GATA1", "ATAC", "GATA1_a", ""]
+    obj = cg.create_craftgrn_object(md, tmp_path / "proj", base_dir=example)
+    t = cg.predict_tfbs(obj, tfs=["GATA1"], verbose=False).tfbs
+    a = t[t.sample_id == "A"]  # ATAC: the row applies
+    b = t[t.sample_id == "B"]  # ATAC+H3K27ac: picked automatically
+    assert set(a.source) == {"GATA1_a"} and set(a.chosen_by) == {"user"}
+    assert set(b.source) == {auto} and set(b.chosen_by) == {"auto"}
+
+
+def test_model_rows_may_not_choose_per_sample(example: Path, tmp_path: Path, no_ready_made: None) -> None:
+    _two_models(example)
+    md = pd.read_csv(example / "metadata_training.tsv", sep="\t", dtype=str, keep_default_na=False)
+    md.loc[len(md)] = ["A", "", "", "", "hg38", "model", "GATA1", "model", "GATA1_a", ""]
+    md.loc[len(md)] = ["B", "", "", "", "hg38", "model", "GATA1", "model", "GATA1_b", ""]
+    with pytest.raises(ValueError, match="not per sample"):
+        cg.create_craftgrn_object(md, tmp_path / "proj", base_dir=example)
+    ok = md.copy()  # the same two rows for different data types are fine
+    ok.loc[len(ok) - 2, "file_type"] = "ATAC"
+    ok.loc[len(ok) - 1, "file_type"] = "ATAC+H3K27ac"
+    obj = cg.create_craftgrn_object(ok, tmp_path / "ok", base_dir=example)
+    t = cg.predict_tfbs(obj, tfs=["GATA1"], verbose=False).tfbs
+    assert set(t.source[t.sample_id == "A"]) == {"GATA1_a"}
+    assert set(t.source[t.sample_id == "B"]) == {"GATA1_b"} and set(t.chosen_by) == {"user"}

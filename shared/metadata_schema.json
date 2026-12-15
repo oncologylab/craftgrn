@@ -9,9 +9,9 @@
     "cell_type": {"required": true, "description": "Cell line / cell type; evaluation holds out whole cell types."},
     "replicate": {"required": false, "description": "Replicate label (information only)."},
     "genome": {"required": true, "values": ["hg38", "mm10"]},
-    "assay": {"required": true, "values": ["ATAC", "DNase", "H3K27ac", "TF_ChIP", "CUT&Tag", "CUT&RUN", "RNA", "reference", "model"], "description": "assay model = choose the model of a TF: tf = the TF, path = the model name (craftgrn, alphagenome or one of your models)."},
+    "assay": {"required": true, "values": ["ATAC", "DNase", "H3K27ac", "TF_ChIP", "CUT&Tag", "CUT&RUN", "RNA", "reference", "model"], "description": "assay model = choose the model of a TF: tf = the TF, path = the model name (craftgrn, alphagenome or one of your models). A model is chosen per TF and data type, not per sample: the sample_id of a model row is ignored."},
     "tf": {"required": false, "description": "TF symbol; required for TF_ChIP / CUT&Tag / CUT&RUN and model rows."},
-    "file_type": {"required": true, "values": ["narrowPeak", "bed", "bigwig", "bam", "counts", "tpm", "h5ad", "fasta", "model"]},
+    "file_type": {"required": true, "values": ["narrowPeak", "bed", "bigwig", "bam", "counts", "tpm", "h5ad", "fasta", "model", "ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac"], "description": "File format; on a model row, 'model' (the choice holds for every data type) or the data type it holds for (ATAC, DNase, H3K27ac, ATAC+H3K27ac)."},
     "path": {"required": true, "description": "Absolute, or relative to the metadata file; for assay model rows, the model name."},
     "role": {"required": false, "default": "input", "values": ["input", "training_label", "evaluation"]}
   },
@@ -21,6 +21,7 @@
     "peak_file_types": ["narrowPeak", "bed"],
     "signal_column": {"narrowPeak": 7, "bed": 5},
     "reference_file_types": ["fasta"],
-    "model_assay": "model"
+    "model_assay": "model",
+    "model_inputs": ["ATAC", "DNase", "H3K27ac", "ATAC+H3K27ac"]
   }
 }

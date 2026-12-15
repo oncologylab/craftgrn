@@ -13,6 +13,7 @@ import craftgrn as cg
 import craftgrn.tfbs.predict as pr
 from craftgrn.tfbs import alphagenome as ag2
 from craftgrn.tfbs import choose
+from craftgrn.tfbs.registry import alphagenome_lines
 
 NB_WIN = ag2.WINDOW // ag2.BIN
 
@@ -148,3 +149,80 @@ def test_predict_tfbs_with_and_without_a_key(
     b = a[a.input == "ATAC+H3K27ac"]
     assert (b.binding_call == np.where(b.binding_score >= 1.5, "bound", "unbound")).all()
     assert (tmp_path / "proj" / "alphagenome_cache" / "hg38" / "EFO0002067").is_dir()
+
+
+def test_alphagenome_shows_its_stored_held_out_score() -> None:
+    m = cg.list_tfbs_models("hg38", "ATAC", tfs=["AHR"])  # AlphaGenome 0.6251 (n = 2) vs the model 0.5173
+    ag = m[m.model == "alphagenome"].iloc[0]
+    assert round(float(ag.held_out_auprc), 4) == 0.6251
+    assert ag.held_out_test == (
+        "held-out cell lines (not in AlphaGenome training) (n = 2; "
+        "not the cell lines the ready-made model was tested on)"
+    )
+    assert list(m.model)[0] == "alphagenome"  # a 'default' line: it beat the model on the same cell lines
+    ranked = choose.order(choose.ready_made("hg38", "AHR", "ATAC", True, pr.resolve))
+    assert [c.name for c in ranked][:2] == ["alphagenome", "craftgrn"]
+
+
+def test_a_lower_stored_score_does_not_move_alphagenome_past_the_ready_made_model() -> None:
+    # BCL6 H3K27ac: AlphaGenome 0.5707 (n = 6) is below the model's 0.5714, but the 'default' flag was decided on
+    # the same held-out cell lines, so AlphaGenome keeps its place above the model.
+    m = cg.list_tfbs_models("hg38", "H3K27ac", tfs=["BCL6"])
+    ag = m[m.model == "alphagenome"].iloc[0]
+    assert round(float(ag.held_out_auprc), 4) == 0.5707
+    assert list(m.model)[:2] == ["alphagenome", "craftgrn"]
+    ranked = choose.order(choose.ready_made("hg38", "BCL6", "H3K27ac", True, pr.resolve))
+    assert [c.name for c in ranked][:2] == ["alphagenome", "craftgrn"]
+
+
+@pytest.mark.parametrize("genome", ["hg38", "mm10"])
+def test_the_ready_made_picks_are_unchanged_by_the_stored_scores(genome: str) -> None:
+    """The pick among craftgrn / alphagenome / fallback follows the paired decision only.
+
+    Every TF and data type with an AlphaGenome line: elsewhere AlphaGenome is not a candidate and nothing changed.
+    dev/alphagenome_heldout.py's header records the same check over both whole registries.
+    """
+    ag = alphagenome_lines(genome)
+    pairs = sorted({(t.upper(), i) for t, i in zip(ag.tf, ag.input)})
+    ag_use = {(t.upper(), i): u for t, i, u in zip(ag.tf, ag.input, ag.use)}
+    changed = []
+    for tf, inp in pairs:
+        cands = choose.ready_made(genome, tf, inp, True, pr.resolve)
+        got = choose.order(cands)[0].name if cands else None
+        kinds = [c.kind for c in cands]
+        # what the rules said before any AlphaGenome score was stored
+        if "alphagenome" in kinds and (ag_use.get((tf, inp)) == "default" and "craftgrn" in kinds):
+            want = "alphagenome"
+        elif "craftgrn" in kinds:
+            want = "craftgrn"
+        elif "alphagenome" in kinds:
+            want = "alphagenome"
+        else:
+            want = "fallback" if kinds else None
+        if got != want:
+            changed.append((tf, inp, got, want))
+    assert changed == [] and len(pairs) == len(ag) >= 38
+
+
+def test_alphagenome_without_a_stored_score_keeps_its_place_by_kind() -> None:
+    m = cg.list_tfbs_models("hg38", "ATAC+H3K27ac", tfs=["ADNP"])
+    ag = m[m.model == "alphagenome"].iloc[0]
+    assert pd.isna(ag.held_out_auprc) and ag.held_out_test == "no stored score"
+    line = pd.Series({"use": "default"})  # a default line without a score counts just above the ready-made model
+    assert choose.ag_score(line, 0.61, True) == (0.61, "beat the ready-made model (no stored score)")
+    assert choose.ag_score(pd.Series({"use": "fallback"}), 0.61, False)[1] == "no stored score"
+
+
+def test_the_stored_score_orders_alphagenome_against_your_own_models() -> None:
+    """Your models have no paired test against AlphaGenome, so its stored score decides there."""
+
+    def ag(use: str, auprc: float) -> choose.Candidate:
+        prio = choose.PRIORITY["alphagenome default" if use == "default" else "alphagenome fallback"]
+        return choose.Candidate("alphagenome", "alphagenome", prio, auprc, line=pd.Series({"use": use}))
+
+    user_a = choose.Candidate("mine", "user", choose.PRIORITY["user"], 0.60)
+    assert [c.name for c in choose.order([ag("fallback", 0.65), user_a])] == ["alphagenome", "mine"]
+    assert [c.name for c in choose.order([ag("fallback", 0.55), user_a])] == ["mine", "alphagenome"]
+    # with a ready-made model the paired decision wins, even over a user model in between
+    cg = choose.Candidate("craftgrn", "craftgrn", choose.PRIORITY["craftgrn"], 0.70)
+    assert [c.name for c in choose.order([ag("default", 0.55), cg, user_a])] == ["alphagenome", "craftgrn", "mine"]

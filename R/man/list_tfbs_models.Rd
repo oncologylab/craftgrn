@@ -24,7 +24,9 @@ training (fallback); empty for AlphaGenome;
 \item \code{held_out_auprc}: the TF-specific AUPRC on data the model was not trained on (0.5 = no better than how open
 the regions are; higher is better). Empty when there is none;
 \item \code{held_out_test}: how that score was measured (for example \code{"held-out cell lines (n = 5)"}). Scores from
-different tests are not strictly comparable;
+different tests are not strictly comparable: AlphaGenome's score comes from other cell lines than the
+ready-made model's, and whether AlphaGenome or the ready-made model is used was decided on the same cell lines
+for both, not by these two numbers;
 \item \code{auto_pick}: \code{TRUE} for the model \code{\link[=predict_tfbs]{predict_tfbs()}} uses when you do not choose one and give no AlphaGenome key.
 With a key, an \code{"alphagenome"} row ranked above it is used instead. When your metadata has evaluation rows for
 the TF, \code{\link[=predict_tfbs]{predict_tfbs()}} tests the models on them and may pick another one;

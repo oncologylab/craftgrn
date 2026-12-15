@@ -17,8 +17,10 @@
 CLI (Python): craftgrn init / models list|download|remove / tfbs predict|train|evaluate.
 
 Metadata columns: sample_id, condition, cell_type, replicate, genome (hg38 | mm10), assay (ATAC, DNase, H3K27ac,
-TF_ChIP, CUT&Tag, CUT&RUN, RNA, reference), tf, file_type (narrowPeak, bed, fasta), path, role (input,
-training_label, evaluation). Output obj$tfbs / obj.tfbs: sample_id, tf, chrom, start, end, binding_score,
+TF_ChIP, CUT&Tag, CUT&RUN, RNA, reference, model), tf, file_type (narrowPeak, bed, fasta, model or, on a model row,
+the data type it holds for: ATAC | DNase | H3K27ac | ATAC+H3K27ac), path, role (input, training_label, evaluation). A
+model row chooses the model of a TF (per TF and data type, never per sample: sample_id is ignored); two model rows
+naming different models for the same TF and data type is an error. Output obj$tfbs / obj.tfbs: sample_id, tf, chrom, start, end, binding_score,
 binding_call, model, input, source (craftgrn | alphagenome | fallback | the user's model name), chosen_by (auto | user).
 
 ## AlphaGenome 2 (shared/models/alphagenome_<genome>.tsv; dev/build_bundle.py --ag2, cutoffs dev/apply_cutoffs.py --ag2)
@@ -28,6 +30,12 @@ CHIP_TF tracks in the AG2 panel (as the eval, episcope_test/tfbs_ag2_all_tfs_202
 models/ag2_fallback.csv (2026-11-27) and ag2_fallback_all_tfs.csv for the package. Used only with alphagenome_key /
 ALPHAGENOME_API_KEY: a local model passed by the user wins; default lines replace the shipped model; fallback lines
 replace only fallback / no-model kinds. Without a key: unchanged output + one message (count of TFs AG2 would score).
+Held-out score (dev/alphagenome_heldout.py -> columns heldout_auprc / heldout_n / heldout_test): median ag2_mauprc_own
+over the cell lines with in_ag_training false in the shipped Step 2b AG2 reference table
+(metrics/ag2_reference_aud_audpickallN19.csv); hg38 154 / mm10 23 lines have one. choose.py / choose.R show it and
+rank AlphaGenome against the user's own models by it; the AlphaGenome vs ready-made order stays the addendum 15
+paired result (use = default just above the model, fallback below it) because the two medians are measured on
+different cell lines (paired_place() / .paired_place; picks unchanged vs 0.3.0, checked over both registries).
 Score (alphagenome.py, one file for R via reticulate and Python): 1 Mb windows tiled every 512 kb (central halves),
 per 128 bp bin log1p(max(CHIP_TF, 0)) max over the TF's tracks as float16, per region max over its bins, then max over
 the panel conditions; regions off chr1-22/19 + X -> NA. Cache <project>/alphagenome_cache/<genome>/<condition>/<chrom>/

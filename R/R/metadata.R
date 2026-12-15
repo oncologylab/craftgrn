@@ -14,6 +14,29 @@
   .validate_metadata(md, base)
 }
 
+# Data types a model row may be restricted to.
+.model_inputs <- function() unlist(.schema()$module1$model_inputs)
+
+# Data type a model row holds for, "" for every data type.
+.model_input <- function(file_type) if (file_type %in% .model_inputs()) file_type else ""
+
+# A model is a property of the TF and data type, not of one sample: two models for the same pair is an error.
+.model_row_errors <- function(mr) {
+  if (!nrow(mr)) return(character())
+  key <- paste0(toupper(mr$tf), "|", vapply(mr$file_type, .model_input, ""))
+  err <- character()
+  for (k in unique(key)) {
+    p <- unique(mr$path[key == k])
+    if (length(p) > 1L) {
+      ty <- sub("^[^|]*\\|", "", k)
+      err <- c(err, sprintf(paste0("two model rows choose different models for %s (%s): '%s' and '%s'. A model is ",
+                                   "chosen per TF and data type, not per sample"),
+                            mr$tf[match(k, key)], if (nzchar(ty)) ty else "every data type", p[1L], p[2L]))
+    }
+  }
+  sort(err)
+}
+
 .validate_metadata <- function(md, base) {
   sc <- .schema()$columns
   md[] <- lapply(md, function(x) trimws(as.character(x)))
@@ -38,8 +61,14 @@
   lab <- unlist(.schema()$module1$label_assays)
   if (any(md$assay %in% c(lab, "model") & md$tf == "")) err <- c(err, "TF and model rows need a 'tf' value")
   mod <- md$assay == "model"
-  if (any(mod & !md$file_type %in% c("model", "")) || any(!mod & md$file_type == "model"))
-    err <- c(err, "file_type 'model' goes with assay 'model' (and only there)")
+  ins <- .model_inputs()
+  if (any(mod & !md$file_type %in% c("model", "", ins)))
+    err <- c(err, paste0("a model row's file_type is 'model' (the choice holds for every data type) or the data ",
+                         "type it holds for (", paste(ins, collapse = ", "), ")"))
+  if (any(!mod & md$file_type %in% c("model", ins)))
+    err <- c(err, paste0("file_type 'model' (or ", paste(ins, collapse = ", "),
+                         ") goes with assay 'model' (and only there)"))
+  err <- c(err, .model_row_errors(md[mod, , drop = FALSE]))
   if (length(err)) stop("invalid metadata:\n  ", paste(err, collapse = "\n  "), call. = FALSE)
   files <- !mod  # model rows name a model, not a file
   abs <- grepl("^(/|[A-Za-z]:[/\\\\]|~)", md$path)

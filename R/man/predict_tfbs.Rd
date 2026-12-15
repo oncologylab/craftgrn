@@ -31,7 +31,9 @@ vector or list, one entry per TF, for example \code{c(GATA1 = "GATA1_nutrient", 
 \code{"craftgrn"}, \code{"alphagenome"}, the name of one of your models (see \code{\link[=list_tfbs_models]{list_tfbs_models()}}) or the folder of a
 model. TFs you do not name are picked automatically. You can also give a folder that holds one model folder per
 TF. Rows of your metadata table with \code{assay = model} (\code{tf} = the TF, \code{path} = the model name) choose models too;
-this argument wins over them.}
+this argument wins over them. A model row holds for every data type, or only for the one its \code{file_type} names
+(\code{"ATAC"}, \code{"DNase"}, \code{"H3K27ac"} or \code{"ATAC+H3K27ac"}). A model is chosen per TF and data type, not per sample:
+the \code{sample_id} of a model row is ignored.}
 
 \item{fasta}{Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA
 listed in your metadata table.}

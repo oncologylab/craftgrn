@@ -97,9 +97,15 @@ you can use them in two ways:
   With `role = evaluation` rows for the TF it tests every model on them and
   uses the highest TF-specific AUPRC; otherwise it uses the best stored test
   score (these come from different tests).
+  AlphaGenome 2 against the ready-made model is the one choice that is not made
+  from those stored scores: it was decided on the same cell lines for both
+  (see below).
   To choose yourself, give `models = c(GATA1 = "GATA1_nutrient")`, or add a
   file-table row with `assay = model`, `tf = GATA1` and
   `path = GATA1_nutrient`; the argument wins over the table.
+  A model row holds for every data type, or for the one its `file_type` names
+  (`ATAC`, `DNase`, `H3K27ac`, `ATAC+H3K27ac`); a model is chosen per TF and
+  data type, not per sample.
   The output column `source` names the model used and `chosen_by` says
   `user` or `auto`.
 - **Test the models** against them (`role = evaluation`) with `evaluate_tfbs()`.
@@ -148,6 +154,16 @@ AlphaGenome API key:
 
 Without a key, nothing changes: the ready-made models are used, and one message
 says how many TFs AlphaGenome 2 would score.
+
+Where AlphaGenome 2 was tested on cell lines outside its own training data,
+`list_tfbs_models()` shows that held-out score (154 human and 23 mouse TF and
+data-type pairs).
+That score is measured on other cell lines than the ready-made model's score,
+so the two numbers are not a like-for-like comparison: whether AlphaGenome 2 or
+the ready-made model is used was decided on the same cell lines for both (the
+**Default** and **Fallback** lists above), not by comparing these numbers.
+The shown score ranks AlphaGenome 2 against your own models, where there is no
+such paired test.
 
 Give the key as `alphagenome_key = "..."` or, better, in the environment
 variable `ALPHAGENOME_API_KEY`, so it stays out of your scripts.

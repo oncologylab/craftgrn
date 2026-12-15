@@ -3,12 +3,34 @@
 # Candidates per TF and input: the ready-made model ("craftgrn"), AlphaGenome 2 ("alphagenome", only with a key)
 # and the models in your model store. The auto pick scores every candidate on your evaluation rows when you have
 # them (highest TF-specific AUPRC wins); otherwise each candidate's stored held-out TF-specific AUPRC decides
-# ("different tests"). AlphaGenome has no stored score: a "default" AlphaGenome line beat the ready-made model in
-# testing, so it counts as just above it; a "fallback" line counts below every model with a score. The motif
-# fallback is used only when there is no candidate.
+# ("different tests"). AlphaGenome's stored score is the median TF-specific AUPRC over the cell lines of our test
+# data that are not in AlphaGenome's own training (shared/models/alphagenome_<genome>.tsv, written by
+# dev/alphagenome_heldout.py); it is shown and it orders AlphaGenome against your own models. It never decides
+# AlphaGenome against the ready-made model: that was decided on the SAME held-out cell lines (a "default" line beat
+# the model there and stays just above it, a "fallback" line stays below it), and the two stored medians come from
+# different cell lines, so they are not a like-for-like comparison. The motif fallback is used only when there is no
+# candidate.
 
 .tier_num <- c(A = 1L, B = 2L, C = 3L, F = 4L)
 .priority <- c("alphagenome default" = 0L, craftgrn = 1L, user = 2L, "alphagenome fallback" = 3L, fallback = 4L)
+.ag_test <- "held-out cell lines (not in AlphaGenome training)"
+.ag_not_paired <- "not the cell lines the ready-made model was tested on"
+
+# AlphaGenome's held-out TF-specific AUPRC and the test it comes from: its stored score (heldout_auprc, median over
+# the held-out cell lines that are not in AlphaGenome's training) when the line has one; otherwise its place by
+# kind, as before any score was stored. Those cell lines are not the ones the ready-made model was tested on, so
+# the two scores are not a like-for-like comparison (see .paired_place).
+.ag_score <- function(al, cg_auprc, has_model) {
+  a <- if ("heldout_auprc" %in% names(al)) .num(al$heldout_auprc) else NA_real_
+  if (!is.na(a)) {
+    n <- if ("heldout_n" %in% names(al)) as.character(al$heldout_n) else ""
+    return(list(auprc = a, test = if (grepl("^[0-9]+$", n))
+      sprintf("%s (n = %s; %s)", .ag_test, n, .ag_not_paired) else .ag_test))
+  }
+  if (al$use == "default" && has_model)
+    return(list(auprc = cg_auprc, test = "beat the ready-made model (no stored score)"))
+  list(auprc = NA_real_, test = "no stored score")
+}
 
 .cand <- function(name, kind, priority, auprc = NA_real_, test = "", line = NULL, how = "native", path = NULL,
                   model = NULL, card = NULL) {
@@ -41,13 +63,30 @@
   if (is.na(v)) NA_real_ else v
 }
 
+# Keep AlphaGenome's place against the ready-made model: a "default" line above it, a "fallback" line below it.
+# That place was decided on the SAME held-out cell lines (AlphaGenome scored on the model's own test folds). The
+# stored scores are medians over different cell lines, often very few of them, so they order AlphaGenome against
+# your own models, where there is no such paired test, but never move this pair.
+.paired_place <- function(cands) {
+  kinds <- vapply(cands, function(c) c$kind, "")
+  i <- which(kinds == "alphagenome")[1L]
+  j <- which(kinds == "craftgrn")[1L]
+  if (is.na(i) || is.na(j)) return(cands)
+  default <- cands[[i]]$priority == .priority[["alphagenome default"]]
+  if (default == (i < j)) return(cands)
+  rest <- cands[-i]
+  k <- which(vapply(rest, function(c) c$kind, "") == "craftgrn")[1L]
+  append(rest, cands[i], after = if (default) k - 1L else k)
+}
+
 # Best first: candidates with a score by score (high first), then the rest; ties by priority, then name.
+# AlphaGenome keeps its paired place against the ready-made model (.paired_place).
 .order_cands <- function(cands) {
   if (!length(cands)) return(cands)
   a <- vapply(cands, function(c) c$auprc, 0)
   o <- order(is.na(a), ifelse(is.na(a), 0, -a), vapply(cands, function(c) c$priority, 0L),
              vapply(cands, function(c) c$name, ""), method = "radix")
-  cands[o]
+  .paired_place(cands[o])
 }
 
 # craftgrn / alphagenome / fallback candidates of a TF for one input.
@@ -69,10 +108,9 @@
     al <- a[1L, ]
     has_model <- length(out) && out[[1L]]$kind == "craftgrn"
     if (al$use == "default" || !has_model) {
-      out[[length(out) + 1L]] <- if (al$use == "default" && has_model)
-        .cand("alphagenome", "alphagenome", .priority["alphagenome default"], cg,
-              "beat the ready-made model (no stored score)", al)
-      else .cand("alphagenome", "alphagenome", .priority["alphagenome fallback"], test = "no stored score", line = al)
+      s <- .ag_score(al, cg, has_model)
+      prio <- .priority[if (al$use == "default" && has_model) "alphagenome default" else "alphagenome fallback"]
+      out[[length(out) + 1L]] <- .cand("alphagenome", "alphagenome", prio, s$auprc, s$test, al)
     }
   }
   out
@@ -112,6 +150,27 @@
   m
 }
 
+# Row order of a sorted model table, with AlphaGenome kept in its paired place per TF and data type (.paired_place).
+.paired_place_rows <- function(d) {
+  out <- integer()
+  grp <- paste0(toupper(d$tf), "|", d$input)
+  for (g in unique(grp)) {
+    i <- which(grp == g)
+    a <- i[d$.kind[i] == "AlphaGenome 2"][1L]
+    c <- i[d$model[i] == "craftgrn"][1L]
+    if (!is.na(a) && !is.na(c)) {
+      default <- d$.prio[a] == .priority[["alphagenome default"]]
+      if (default != (a < c)) {
+        i <- i[i != a]
+        k <- which(i == c)
+        i <- append(i, a, after = if (default) k - 1L else k)
+      }
+    }
+    out <- c(out, i)
+  }
+  out
+}
+
 .keep_rows <- function(t, keep) {
   if (!nrow(t)) return(logical())
   unname(mapply(keep, t$tf, t$input))
@@ -137,7 +196,9 @@
 #' * `held_out_auprc`: the TF-specific AUPRC on data the model was not trained on (0.5 = no better than how open
 #'   the regions are; higher is better). Empty when there is none;
 #' * `held_out_test`: how that score was measured (for example `"held-out cell lines (n = 5)"`). Scores from
-#'   different tests are not strictly comparable;
+#'   different tests are not strictly comparable: AlphaGenome's score comes from other cell lines than the
+#'   ready-made model's, and whether AlphaGenome or the ready-made model is used was decided on the same cell lines
+#'   for both, not by these two numbers;
 #' * `auto_pick`: `TRUE` for the model [predict_tfbs()] uses when you do not choose one and give no AlphaGenome key.
 #'   With a key, an `"alphagenome"` row ranked above it is used instead. When your metadata has evaluation rows for
 #'   the TF, [predict_tfbs()] tests the models on them and may pick another one;
@@ -190,14 +251,11 @@ list_tfbs_models <- function(genome, input = NULL, tfs = NULL) {
     a <- ag[k, ]
     key <- paste0(toupper(a$tf), "|", a$input)
     cuts <- unlist(a[cc])
-    if (a$use == "default" && !is.null(has_model[[key]])) {
-      add(a$tf, a$input, "alphagenome", "AlphaGenome 2", NA_integer_, has_model[[key]],
-          "beat the ready-made model (no stored score)", .priority[["alphagenome default"]], "", cuts,
-          a$cutoff_note, 0)
-    } else {
-      add(a$tf, a$input, "alphagenome", "AlphaGenome 2", NA_integer_, NA_real_, "no stored score",
-          .priority[["alphagenome fallback"]], "", cuts, a$cutoff_note, 0)
-    }
+    hm <- !is.null(has_model[[key]])
+    default <- a$use == "default" && hm
+    s <- .ag_score(a, if (hm) has_model[[key]] else NA_real_, hm)
+    add(a$tf, a$input, "alphagenome", "AlphaGenome 2", NA_integer_, s$auprc, s$test,
+        .priority[[if (default) "alphagenome default" else "alphagenome fallback"]], "", cuts, a$cutoff_note, 0)
   }
   cards <- .stored_cards(g)
   for (nm in names(cards)) {
@@ -224,6 +282,7 @@ list_tfbs_models <- function(genome, input = NULL, tfs = NULL) {
   o <- order(toupper(d$tf), ii, is.na(d$held_out_auprc), -ifelse(is.na(d$held_out_auprc), 0, d$held_out_auprc),
              d$.prio, d$model, method = "radix")
   d <- d[o, , drop = FALSE]
+  d <- d[.paired_place_rows(d), , drop = FALSE]
   keyless <- d$.kind != "AlphaGenome 2"
   grp <- paste0(toupper(d$tf), "|", d$input)
   d$auto_pick <- FALSE
@@ -254,20 +313,32 @@ list_tfbs_models <- function(genome, input = NULL, tfs = NULL) {
          " (you have none; see train_local_tfbs_model())", " or the folder of a model", call. = FALSE)
 }
 
-# Your choices per TF (upper): metadata rows with assay "model", then the `models` argument (wins).
+# Your choices, keyed "TF upper|data type": metadata rows with assay "model", then the `models` argument (wins). A
+# model row's file_type names the data type it holds for; "" (file_type "model") holds for every data type, and so
+# does every entry of the `models` argument.
 .user_specs <- function(md, models, genome) {
   out <- list()
   if (!is.null(md) && "assay" %in% names(md)) {
     mr <- md[md$assay == "model", , drop = FALSE]
-    for (k in seq_len(nrow(mr))) out[[toupper(mr$tf[k])]] <- mr$path[k]
+    for (k in seq_len(nrow(mr)))
+      out[[paste0(toupper(mr$tf[k]), "|", .model_input(mr$file_type[k]))]] <- mr$path[k]
   }
   if (is.character(models) && length(models) == 1L && is.null(names(models))) {
     ms <- .load_model_dir(models, genome)
-    for (k in names(ms)) out[[k]] <- ms[[k]]
+    for (k in names(ms)) out[[paste0(k, "|")]] <- ms[[k]]
   } else if (length(models)) {
     if (is.null(names(models)) || any(!nzchar(names(models))))
       stop("give models named by TF, for example c(GATA1 = \"GATA1_nutrient\")", call. = FALSE)
-    for (k in names(models)) out[[toupper(k)]] <- models[[k]]
+    for (k in names(models)) out[[paste0(toupper(k), "|")]] <- models[[k]]
   }
   out
 }
+
+# Your choice for a TF and data type: the row naming that data type, else the one that holds for every type.
+.spec_for <- function(specs, tf, input) {
+  s <- specs[[paste0(toupper(tf), "|", input)]]
+  if (is.null(s)) specs[[paste0(toupper(tf), "|")]] else s
+}
+
+# TF of a spec key "TF upper|data type".
+.spec_tf <- function(key) sub("\\|.*$", "", key)

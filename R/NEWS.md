@@ -1,3 +1,11 @@
+# craftgrn 0.3.2
+
+* `binding_call` now works for 67 more models: their bound / unbound
+  cutoffs were calibrated on held-out cell lines (target precision 0.5, 0.6
+  and 0.7; 0.6 is the default). Models whose held-out scores never reach the
+  target precision keep an empty cutoff, and their note says why. Only the
+  cutoff columns of the model list changed; model files are unchanged.
+
 # craftgrn 0.3.1
 
 * AlphaGenome lines now carry a stored held-out TF-specific AUPRC (the median

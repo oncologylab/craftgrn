@@ -2,7 +2,7 @@
 
 import contextlib
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
 
 from craftgrn.core.object import CraftGRN, create_craftgrn_object, load_craftgrn_object, summarize_object  # noqa: E402
 from craftgrn.tfbs.choose import list_tfbs_models  # noqa: E402

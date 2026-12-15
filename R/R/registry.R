@@ -53,41 +53,6 @@
   .reg_env[[key]]
 }
 
-#' List the ready-made models
-#'
-#' Shows, for each transcription factor (TF) and data type, which ready-made CraftGRN model will be used and how
-#' it was built. Nothing is downloaded.
-#'
-#' @param genome `"hg38"` (human) or `"mm10"` (mouse).
-#' @param input Show only one data type: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. Leave empty to show
-#'   all.
-#' @return A table with one row per TF and data type. The main columns:
-#' * `tf`, `input`: the TF and the data type;
-#' * `kind`: `"per-TF model"` (a model trained for this TF) or a `"fallback"` (no model; a simple score from the
-#'   TF's DNA motif and the peak signal);
-#' * `tier`: how much training data the model had: `A` = 3 or more cell types, `B` = 2, `C` = 1, `F` = fallback;
-#' * `features`: what the model looks at (`f_atac` / `f_k27` = peak signal, `f_pwm` = known DNA motif, `f_dn` =
-#'   motif learned from the data);
-#' * `cutoff_p50`, `cutoff_p60`, `cutoff_p70`: the `binding_score` cutoffs that [predict_tfbs()] uses for
-#'   `target_precision` 0.5, 0.6 and 0.7. `NA` means no cutoff; `cutoff_note` says why;
-#' * also `scoring`, `motif_A` and `motif_K` (the motif used on ATAC / DNase and on H3K27ac), `motif_flags` (notes
-#'   on the motif) and `bytes` (download size).
-#' @examples
-#' head(list_models("hg38", "ATAC"))
-#' @export
-list_models <- function(genome, input = NULL) {
-  r <- .registry(genome)
-  if (!is.null(input)) {
-    if (!input %in% .input_keys) stop("input must be one of ", paste(.input_keys, collapse = ", "), call. = FALSE)
-    r <- r[r$input == input, , drop = FALSE]
-  }
-  out <- r[c("tf", "input", "kind", "tier", "scoring", "features", "motif_A", "motif_K", "motif_flags",
-              unname(.cutoff_cols), "cutoff_note", "bytes")]
-  out$kind <- unname(.kinds[out$kind])
-  rownames(out) <- NULL
-  out
-}
-
 .archive_dir <- function(archive) sub("\\.tar\\.gz$", "", archive)
 
 .sha256 <- function(path) digest::digest(file = path, algo = "sha256")
@@ -181,62 +146,59 @@ list_models <- function(genome, input = NULL) {
 #' To use model files you downloaded yourself, set the environment variable `CRAFTGRN_MODEL_DIR` to their folder.
 #' The model files are shared under the CC BY 4.0 licence, separately from the package code.
 #'
-#' @inheritParams list_models
+#' @param genome `"hg38"` (human) or `"mm10"` (mouse).
 #' @param tfs Which TFs to get, for example `c("CTCF", "FOXA1")`. Leave empty to get all.
+#' @param input Get only the models for one data type: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. Leave
+#'   empty to get all.
 #' @param cache Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder
 #'   in the environment variable `CRAFTGRN_CACHE`).
-#' @return The rows of [list_models()] for the models downloaded (returned invisibly).
+#' @return A table of the models downloaded (returned invisibly): one row per model, with `tf`, `input` and `bytes`
+#'   (size of the model file).
 #' @examples
 #' \dontrun{
 #' # downloads the hg38 model bundle (about 352 MB) once
-#' download_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
+#' download_tfbs_models("hg38", tfs = c("CTCF", "FOXA1"), input = "ATAC")
 #' }
 #' @export
-download_models <- function(genome, tfs = NULL, input = NULL, cache = NULL) {
+download_tfbs_models <- function(genome, tfs = NULL, input = NULL, cache = NULL) {
   r <- .registry(genome)
+  if (!is.null(input) && !input %in% .input_keys)
+    stop("input must be one of ", paste(.input_keys, collapse = ", "), call. = FALSE)
   r <- r[r$kind == "model", , drop = FALSE]
   if (!is.null(tfs)) r <- r[toupper(r$tf) %in% toupper(tfs), , drop = FALSE]
   if (!is.null(input)) r <- r[r$input == input, , drop = FALSE]
   for (i in seq_len(nrow(r))) .fetch_model(r[i, ], cache)
-  invisible(r)
+  out <- r[c("tf", "input", "bytes")]
+  rownames(out) <- NULL
+  invisible(out)
 }
 
-.new_model <- function(card, start_model, prior_model = NULL, prior_table = NULL, motif = NULL, parts = NULL) {
+.new_model <- function(card, start_model, prior_model = NULL, prior_table = NULL, motif = NULL) {
   structure(list(card = card, start_model = start_model, prior_model = prior_model, prior_table = prior_table,
-                 motif = motif, parts = parts), class = "craftgrn_tfbs_model")
+                 motif = motif), class = "craftgrn_tfbs_model")
 }
 
-#' @rdname load_model
+#' Print a TF binding model
+#'
+#' Shows what a model is for and what it looks at.
+#'
 #' @param x A model.
 #' @param ... Not used.
+#' @return `x`, invisibly.
+#' @keywords internal
 #' @export
 print.craftgrn_tfbs_model <- function(x, ...) {
   c <- x$card
   cat(sprintf("CraftGRN TFBS model: %s (%s), input %s, features %s, scoring %s, source %s\n", c$tf, c$genome,
               c$input, paste(unlist(c$features), collapse = " + "), c$scoring,
-              if (is.null(c$source)) "shipped" else c$source))
+              if (is.null(c$name)) "craftgrn" else c$name))
   invisible(x)
 }
 
 .read_text <- function(path) readChar(path, file.size(path), useBytes = TRUE)
 
-#' Open or save a model
-#'
-#' `save_model()` saves a model (for example one you trained with [train_tfbs_model()]) to a folder, so you can use
-#' it again later. `load_model()` opens a saved model. Give the opened model to [predict_tfbs()] with
-#' `models = list(TF = model)`.
-#'
-#' @param path The model's folder.
-#' @param genome,input Optional checks: the genome (`"hg38"` or `"mm10"`) and data type (for example `"ATAC"`) you
-#'   expect. `load_model()` stops with an error if the model was made for something else.
-#' @return `load_model()`: the model. `save_model()`: the folder it was saved to (returned invisibly).
-#' @examples
-#' example_dir <- system.file("shared", "example", package = "craftgrn")
-#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"), genome = "hg38", input = "ATAC")
-#' model
-#' save_model(model, tempfile())
-#' @export
-load_model <- function(path, genome = NULL, input = NULL) {
+# Read a model folder; optional checks of its genome and input (Python read_model()).
+.read_model <- function(path, genome = NULL, input = NULL) {
   card <- jsonlite::read_json(file.path(path, "model.json"))
   if (!is.null(genome) && card$genome != genome)
     stop("model ", path, " is for ", card$genome, ", not ", genome, call. = FALSE)
@@ -259,19 +221,12 @@ load_model <- function(path, genome = NULL, input = NULL) {
            paste(unlist(card$motif_ids), collapse = ", "), ")", call. = FALSE)
   }
   prior <- if (file.exists(f("prior_model.txt"))) .read_text(f("prior_model.txt"))
-  parts <- if (identical(card$scoring, "combine")) list(load_model(f("local")), load_model(f("shipped")))
-  .new_model(card, .read_text(f("start_model.txt")), prior, pt, motif, parts)
+  .new_model(card, .read_text(f("start_model.txt")), prior, pt, motif)
 }
 
-#' @rdname load_model
-#' @param model The model to save, for example from [train_tfbs_model()].
-#' @export
-save_model <- function(model, path) {
+# Write a model folder (Python TFBSModel.write() writes the same files).
+.write_model <- function(model, path) {
   dir.create(path, recursive = TRUE, showWarnings = FALSE)
-  if (!is.null(model$parts)) {
-    save_model(model$parts[[1L]], file.path(path, "local"))
-    save_model(model$parts[[2L]], file.path(path, "shipped"))
-  }
   card <- model$card
   card$features <- I(card$features)
   card$prior_features <- I(card$prior_features)

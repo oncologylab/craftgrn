@@ -26,10 +26,12 @@ model for your data type (this can take a while).}
 
 \item{samples}{Which samples to predict, by \code{sample_id}, for example \code{"A"}. Leave empty to use all samples.}
 
-\item{models}{Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a
-list with one model per TF, named by the TF, for example \code{list(CTCF = my_model)}. Make models with
-\code{\link[=train_tfbs_model]{train_tfbs_model()}}, or read saved ones with \code{\link[=load_model]{load_model()}}. Or give the folder written by
-\code{train_tfbs_model(out_dir = ...)} to use every model in it, for example \code{models = "my_models"}.}
+\item{models}{Choose the model of some TFs yourself. Leave empty to let CraftGRN pick for every TF. Give a named
+vector or list, one entry per TF, for example \code{c(GATA1 = "GATA1_nutrient", TAL1 = "craftgrn")}: each value is
+\code{"craftgrn"}, \code{"alphagenome"}, the name of one of your models (see \code{\link[=list_tfbs_models]{list_tfbs_models()}}) or the folder of a
+model. TFs you do not name are picked automatically. You can also give a folder that holds one model folder per
+TF. Rows of your metadata table with \code{assay = model} (\code{tf} = the TF, \code{path} = the model name) choose models too;
+this argument wins over them.}
 
 \item{fasta}{Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA
 listed in your metadata table.}
@@ -54,18 +56,31 @@ printed or saved.}
 }
 \value{
 The same object with the predictions added as a table in \code{obj$tfbs}, one row per sample, TF and region.
-Columns: \code{sample_id}, \code{tf}, \code{chrom}, \code{start}, \code{end}, \code{binding_score}, \code{binding_call}, \code{model} (which model
-made the prediction), \code{input} (the data type used) and \code{source} (\code{"model"}, \code{"fallback"} for the simpler motif
-score, or \code{"alphagenome"}). The table is also saved in the project folder as
+Columns: \code{sample_id}, \code{tf}, \code{chrom}, \code{start}, \code{end}, \code{binding_score}, \code{binding_call}, \code{model} (a description of
+the model), \code{input} (the data type used), \code{source} (\code{"craftgrn"}, \code{"alphagenome"}, \code{"fallback"} or the name of
+your model) and \code{chosen_by} (\code{"auto"} or \code{"user"}). The table is also saved in the project folder as
 \code{tfbs_predictions.tsv.gz}.
 }
 \description{
 For each sample, takes the open regions of DNA (the peaks in your ATAC-seq, DNase-seq or H3K27ac files) and
-scores how likely each transcription factor (TF) is to bind there. By default it uses the ready-made CraftGRN
-models, one per TF. For a TF without a model it uses a simpler score from the TF's DNA motif. You can also give
-your own models.
+scores how likely each transcription factor (TF) is to bind there.
 }
 \details{
+Each TF is scored by one model. Unless you choose, CraftGRN picks the best one for each TF and data type from:
+\itemize{
+\item \code{"craftgrn"}: the ready-made CraftGRN model;
+\item \code{"alphagenome"}: AlphaGenome 2, a Google DeepMind model that predicts TF binding from the DNA sequence alone.
+Used only with an AlphaGenome API key. Privacy: with a key, the DNA coordinates of your regions (not your data
+files) are sent to Google's AlphaGenome service. It needs the Python package \code{alphagenome}, run through the R
+package reticulate;
+\item your own models, made with \code{\link[=train_local_tfbs_model]{train_local_tfbs_model()}}.
+}
+
+If your metadata table has ChIP peaks of the TF with role \code{evaluation}, every candidate is tested on them and the
+one with the highest TF-specific AUPRC wins; a message names it. Otherwise the candidates' scores from their own
+tests decide (\code{\link[=list_tfbs_models]{list_tfbs_models()}} shows them). A TF with no model gets a simple score from its DNA motif
+(\code{"fallback"}).
+
 Each region gets two values:
 \itemize{
 \item \code{binding_score}: higher means more likely bound. Use it to rank the regions of one sample. It is not a
@@ -73,26 +88,19 @@ probability.
 \item \code{binding_call}: \code{"bound"} or \code{"unbound"}, from a cutoff on \code{binding_score}. The cutoff is set so that about
 \code{target_precision} of the regions called bound were truly bound when the model was tested on cell types it
 had not seen. The real share on your data can differ. \code{binding_call} is empty (\code{NA}) when a model has no such
-cutoff; \code{\link[=list_models]{list_models()}} says which models have one.
+cutoff; \code{\link[=list_tfbs_models]{list_tfbs_models()}} says which models have one.
 }
 
 If a sample has more than one peak file, their regions are combined.
-
-\strong{AlphaGenome 2.} With an AlphaGenome API key, some TFs are scored by Google DeepMind's AlphaGenome 2 model
-instead: the TFs for which AlphaGenome 2 predicted binding better than the CraftGRN model in testing (it is then
-the default), and TFs that have no CraftGRN model for your data type. Without a key nothing changes, and a
-message says how many TFs would use AlphaGenome 2. AlphaGenome 2 reads only the DNA sequence, not your data
-files. Privacy: with a key, the DNA coordinates of your regions (not your data files) are sent to Google's
-AlphaGenome service. Using it needs the Python package \code{alphagenome}, run through the R package reticulate.
 }
 \examples{
 example_dir <- system.file("shared", "example", package = "craftgrn")
 obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
-model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
-obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = model))
-head(obj$tfbs)
+my_model <- file.path(example_dir, "models", "CTCF_ATAC")
+obj <- predict_tfbs(obj, tfs = "CTCF", models = c(CTCF = my_model), verbose = FALSE)
+head(obj$tfbs[c("tf", "binding_score", "source", "chosen_by")])
 \dontrun{
-# shipped models (downloads the hg38 model bundle, about 352 MB, on first use)
+# ready-made models (downloads the hg38 model bundle, about 352 MB, on first use)
 obj <- predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))
 # with an AlphaGenome API key in your shell (export ALPHAGENOME_API_KEY=...),
 # the same call also uses AlphaGenome 2

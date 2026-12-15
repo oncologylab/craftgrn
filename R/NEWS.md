@@ -1,3 +1,38 @@
+# craftgrn 0.3.0
+
+Breaking changes (renamed or removed functions; the old names are gone):
+
+* `train_tfbs_model()` is now `train_local_tfbs_model(table, tf, name)`.
+  It takes its own training table (a file path or a data frame) instead of a
+  craftgrn object, and keeps each model in your model store under the name
+  `<TF>_<name>` (for example `GATA1_nutrient`). `out_dir` is gone.
+* `list_models()` is now `list_tfbs_models()`: one row per TF, data type and
+  model (ready-made `craftgrn`, `alphagenome`, your own models), best first,
+  with `held_out_auprc`, `held_out_test` and `auto_pick`.
+* `download_models()` is now `download_tfbs_models()`.
+* `combine_with_pretrained()`, `save_model()` and `load_model()` are removed
+  (and the command `craftgrn tfbs combine`).
+
+New:
+
+* Model store: one folder per user (`tools::R_user_dir("craftgrn", "data")`
+  in R, the same folder in Python; `CRAFTGRN_MODEL_STORE` moves it). A name
+  that exists stops with an error unless `overwrite = TRUE`;
+  `remove_tfbs_model()` deletes a model. The names `craftgrn`, `alphagenome`
+  and `fallback` are kept for CraftGRN.
+* Automatic model choice in `predict_tfbs()`: with `evaluation` rows for a TF,
+  every model of the TF is tested on them and the highest TF-specific AUPRC
+  wins (a message names it); otherwise the best stored held-out AUPRC decides
+  (labelled "different tests").
+* Choose models yourself with `models = c(GATA1 = "GATA1_nutrient")` or with
+  file-table rows `assay = model`; the argument wins. A folder path still works.
+* Output column `source` names the model used (`craftgrn`, `alphagenome`,
+  `fallback` or your model's name); new column `chosen_by` (`auto` / `user`).
+* In an interactive session the first `library(craftgrn)` asks once whether to
+  download the human (352 MB) and mouse (92 MB) models; the answer is
+  remembered. Never asked in scripts, tests or R CMD check.
+* Model files unchanged (same Zenodo bundles as 0.2.3).
+
 # craftgrn 0.2.6
 
 * SMAD2 (human and mouse) and mouse LRRFIP1 are supported TFs again: they are

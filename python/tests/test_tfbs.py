@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -10,64 +11,87 @@ import craftgrn as cg
 SMALL = cg.TrainingConfig(grid=[dict(num_leaves=7, learning_rate=0.1, n_estimators=30)])
 
 
-def test_train_predict_evaluate_export(training_metadata: Path, tmp_path: Path) -> None:
+def _model(name: str, genome: str = "hg38") -> Path:
+    return Path(os.environ["CRAFTGRN_MODEL_STORE"]) / genome / name
+
+
+def test_train_store_predict_evaluate_export(training_metadata: Path, tmp_path: Path) -> None:
+    s = cg.train_local_tfbs_model(training_metadata, "GATA1", "t1", SMALL)
+    assert list(s.model) == ["GATA1_t1"] and list(s.status) == ["trained"]
+    d = _model("GATA1_t1")
+    card = json.loads((d / "model.json").read_text())
+    assert card["source"] == "local" and card["features"] == ["f_atac", "f_pwm"] and card["name"] == "GATA1_t1"
+    assert card["params"] == SMALL.grid[0] and len(card["held_out"]) == 2 and card["held_out_auprc"] is not None
+    assert {"checks.tsv", "held_out.tsv", "summary.tsv", "start_model.txt"} <= {f.name for f in d.iterdir()}
+    m = cg.list_tfbs_models("hg38", tfs=["GATA1"])
+    mine = m[m.model == "GATA1_t1"]
+    assert len(mine) == 1 and mine.training_tier.item() == 2 and mine.held_out_auprc.item() == card["held_out_auprc"]
     obj = cg.create_craftgrn_object(training_metadata, tmp_path / "proj")
-    m = cg.train_tfbs_model(obj, "CTCF", SMALL)
-    assert m.card["source"] == "local" and m.features == ["f_atac", "f_pwm"]
-    assert m.card["params"] == SMALL.grid[0] and len(m.card["held_out"]) == 2
-    m2 = cg.load_model(m.save(tmp_path / "m"))
-    assert m2.start_model == m.start_model
-    obj = cg.predict_tfbs(obj, ["CTCF"], models={"CTCF": m2}, verbose=False)
+    obj = cg.predict_tfbs(obj, ["GATA1"], models={"GATA1": "GATA1_t1"}, verbose=False)
     t = obj.tfbs
     assert list(t.columns) == [
-        "sample_id",
-        "tf",
-        "chrom",
-        "start",
-        "end",
-        "binding_score",
-        "binding_call",
-        "model",
-        "input",
-        "source",
-    ]
-    assert set(t.source) == {"model"}
+        "sample_id", "tf", "chrom", "start", "end", "binding_score", "binding_call",
+        "model", "input", "source", "chosen_by",
+    ]  # fmt: skip
+    assert set(t.source) == {"GATA1_t1"} and set(t.chosen_by) == {"user"}
     assert set(t.sample_id) == {"A", "B"} and set(t.input) == {"ATAC", "ATAC+H3K27ac"}
     assert t.binding_call.isna().all() and np.isfinite(t.binding_score).all()
     again = cg.load_craftgrn_object(tmp_path / "proj")
     assert again.tfbs is not None and np.allclose(again.tfbs.binding_score, t.binding_score)
     files = cg.export_tfbs(obj, tmp_path / "bed")
     assert len(files) == 2 and json.loads((tmp_path / "bed" / "tfbs_export.json").read_text())["files"]
-    m2.card["cutoff_p70"] = float(np.median(t.binding_score))
-    t7 = cg.predict_tfbs(obj, ["CTCF"], models={"CTCF": m2}, target_precision=0.7, verbose=False).tfbs
-    want = np.where(t7.binding_score >= m2.card["cutoff_p70"], "bound", "unbound")
+    by_path = cg.predict_tfbs(obj, ["GATA1"], models={"GATA1": d}, verbose=False).tfbs
+    assert np.array_equal(by_path.binding_score.to_numpy(), t.binding_score.to_numpy())
+    card["cutoff_p70"] = float(np.median(t.binding_score))
+    (d / "model.json").write_text(json.dumps(card))
+    t7 = cg.predict_tfbs(obj, ["GATA1"], models={"GATA1": "gata1_T1"}, target_precision=0.7, verbose=False).tfbs
+    want = np.where(t7.binding_score >= card["cutoff_p70"], "bound", "unbound")
     assert (t7.binding_call.to_numpy() == want).all()
     with pytest.raises(ValueError, match="target_precision"):
-        cg.predict_tfbs(obj, ["CTCF"], models={"CTCF": m2}, target_precision=0.65)
+        cg.predict_tfbs(obj, ["GATA1"], models={"GATA1": "GATA1_t1"}, target_precision=0.65)
+    with pytest.raises(ValueError, match="GATA1_t1"):  # an unknown name lists your models
+        cg.predict_tfbs(obj, ["GATA1"], models={"GATA1": "GATA1_nope"}, verbose=False)
 
 
-def test_training_is_deterministic(training_metadata: Path, tmp_path: Path) -> None:
-    obj = cg.create_craftgrn_object(training_metadata, tmp_path / "proj")
-    a = cg.train_tfbs_model(obj, "CTCF", SMALL, evaluate=False)
-    b = cg.train_tfbs_model(obj, "CTCF", SMALL, evaluate=False)
-    assert a.start_model == b.start_model
+def test_names_overwrite_and_remove(training_metadata: Path) -> None:
+    a = cg.train_local_tfbs_model(training_metadata, "GATA1", "dup", SMALL, evaluate=False)
+    first = (_model("GATA1_dup") / "start_model.txt").read_text()
+    with pytest.raises(ValueError, match="GATA1_dup already exists"):
+        cg.train_local_tfbs_model(training_metadata, "GATA1", "dup", SMALL, evaluate=False)
+    b = cg.train_local_tfbs_model(training_metadata, "GATA1", "dup", SMALL, evaluate=False, overwrite=True)
+    assert list(a.model) == list(b.model) == ["GATA1_dup"]
+    assert (_model("GATA1_dup") / "start_model.txt").read_text() == first  # training is deterministic
+    assert not [p for p in _model("GATA1_dup").parent.iterdir() if p.name.startswith(".tmp_")]
+    for bad in ("craftgrn", "AlphaGenome", "fallback", "has space", "", "_x"):
+        with pytest.raises(ValueError, match="name"):
+            cg.train_local_tfbs_model(training_metadata, "GATA1", bad, SMALL, evaluate=False)
+    with pytest.raises(ValueError, match="cannot be deleted"):
+        cg.remove_tfbs_model("craftgrn")
+    assert cg.remove_tfbs_model("gata1_dup") == _model("GATA1_dup")
+    assert not _model("GATA1_dup").exists()
+    with pytest.raises(ValueError, match="no model named GATA1_dup"):
+        cg.remove_tfbs_model("GATA1_dup")
+
+
+def test_table_as_data_frame(training_metadata: Path) -> None:
+    md = pd.read_csv(training_metadata, sep="\t", dtype=str, keep_default_na=False)
+    s = cg.train_local_tfbs_model(md, ["GATA1"], "df", SMALL, evaluate=False, base_dir=training_metadata.parent)
+    assert list(s.model) == ["GATA1_df"] and _model("GATA1_df").is_dir()
 
 
 def test_evaluate_with_local_model(training_metadata: Path, tmp_path: Path) -> None:
     md = pd.read_csv(training_metadata, sep="\t", dtype=str, keep_default_na=False)
-    obj = cg.create_craftgrn_object(training_metadata, tmp_path / "proj")
-    m = cg.train_tfbs_model(obj, "CTCF", SMALL, evaluate=False)
+    cg.train_local_tfbs_model(training_metadata, "GATA1", "ev", SMALL, evaluate=False)
     md.loc[md.assay == "TF_ChIP", "role"] = "evaluation"
     md.to_csv(tmp_path / "ev.tsv", sep="\t", index=False)
     ev = cg.create_craftgrn_object(tmp_path / "ev.tsv", tmp_path / "ev")
-    r = cg.evaluate_tfbs(ev, models={"CTCF": m})
-    assert len(r) == 2 and r.tf_specific_auroc.between(0, 1).all()
+    r = cg.evaluate_tfbs(ev, ["GATA1"], models={"GATA1": "GATA1_ev"})
+    assert len(r) == 2 and r.tf_specific_auroc.between(0, 1).all() and set(r.model) == {"GATA1_ev"}
 
 
 def test_motif_needs_fasta(example: Path, tmp_path: Path) -> None:
-    obj = cg.create_craftgrn_object(example / "metadata.tsv", tmp_path / "p")
     with pytest.raises(ValueError, match="training_label"):
-        cg.train_tfbs_model(obj, "CTCF", SMALL)
+        cg.train_local_tfbs_model(example / "metadata.tsv", "CTCF", "x", SMALL)
 
 
 def test_bundle_url(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -136,13 +160,13 @@ def test_dnase_input_serving_order(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_atac_model_scores_dnase_input(training_metadata: Path, tmp_path: Path) -> None:
+    cg.train_local_tfbs_model(training_metadata, "GATA1", "dn", SMALL, evaluate=False)
     obj = cg.create_craftgrn_object(training_metadata, tmp_path / "proj")
-    m = cg.train_tfbs_model(obj, "CTCF", SMALL, evaluate=False)
-    a = cg.predict_tfbs(obj, ["CTCF"], samples=["A"], models={"CTCF": m}, verbose=False).tfbs
+    a = cg.predict_tfbs(obj, ["GATA1"], samples=["A"], models={"GATA1": "GATA1_dn"}, verbose=False).tfbs
     md = pd.read_csv(training_metadata, sep="\t", dtype=str, keep_default_na=False)
     md.loc[(md.sample_id == "A") & (md.assay == "ATAC"), "assay"] = "DNase"
     md.to_csv(tmp_path / "dn.tsv", sep="\t", index=False)
     dn = cg.create_craftgrn_object(tmp_path / "dn.tsv", tmp_path / "dn")
-    d = cg.predict_tfbs(dn, ["CTCF"], samples=["A"], models={"CTCF": m}, verbose=False).tfbs
+    d = cg.predict_tfbs(dn, ["GATA1"], samples=["A"], models={"GATA1": "GATA1_dn"}, verbose=False).tfbs
     assert set(a.input) == {"ATAC"} and set(d.input) == {"DNase"}
     assert np.array_equal(a.binding_score.to_numpy(), d.binding_score.to_numpy())

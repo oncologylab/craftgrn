@@ -10,15 +10,16 @@ fake_ag2_lines <- function(genome) {
 test_that("without a key the output is unchanged and one message counts the AlphaGenome TFs", {
   local_mocked_bindings(.alphagenome_lines = fake_ag2_lines)
   ex <- example_dir()
-  model <- load_model(file.path(ex, "models", "CTCF_ATAC"))
+  model <- file.path(ex, "models", "CTCF_ATAC")
   obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), tempfile())
-  base <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = model), alphagenome_key = "", verbose = FALSE)$tfbs
+  base <- predict_tfbs(obj, tfs = "CTCF", models = c(CTCF = model), alphagenome_key = "", verbose = FALSE)$tfbs
   expect_message(
-    t <- predict_tfbs(obj, tfs = c("CTCF", "FAKETF"), models = list(CTCF = model), alphagenome_key = "")$tfbs,
+    t <- predict_tfbs(obj, tfs = c("CTCF", "FAKETF"), models = c(CTCF = model), alphagenome_key = "")$tfbs,
     "1 TF\\(s\\) would be scored by AlphaGenome 2"
   )
   expect_identical(t, base)
-  expect_setequal(t$source, "model")
+  expect_setequal(t$source, "CTCF_ATAC")
+  expect_setequal(t$chosen_by, "user")
 })
 
 test_that("with a key AlphaGenome scores come from the shared Python scorer", {
@@ -40,10 +41,10 @@ test_that("with a key AlphaGenome scores come from the shared Python scorer", {
   wrapper <- list(score_peaks = function(...) mod$score_peaks(..., predict = fake))
   local_mocked_bindings(.alphagenome_lines = fake_ag2_lines, .ag2_module = function() wrapper)
   ex <- example_dir()
-  model <- load_model(file.path(ex, "models", "CTCF_ATAC"))
+  model <- file.path(ex, "models", "CTCF_ATAC")
   obj <- create_craftgrn_object(file.path(ex, "metadata.tsv"), tempfile())
-  base <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = model), alphagenome_key = "", verbose = FALSE)$tfbs
-  t <- predict_tfbs(obj, tfs = c("CTCF", "FAKETF"), models = list(CTCF = model), alphagenome_key = "k",
+  base <- predict_tfbs(obj, tfs = "CTCF", models = c(CTCF = model), alphagenome_key = "", verbose = FALSE)$tfbs
+  t <- predict_tfbs(obj, tfs = c("CTCF", "FAKETF"), models = c(CTCF = model), alphagenome_key = "k",
                     verbose = FALSE)$tfbs
   ctcf <- t[t$tf == "CTCF", , drop = FALSE]
   rownames(ctcf) <- NULL
@@ -51,6 +52,7 @@ test_that("with a key AlphaGenome scores come from the shared Python scorer", {
   a <- t[t$tf == "FAKETF", , drop = FALSE]
   expect_setequal(a$source, "alphagenome")
   expect_setequal(a$model, "AlphaGenome 2 (fallback)")
+  expect_setequal(a$chosen_by, "auto")
   expect_equal(nrow(a), nrow(base))
   expect_true(all(is.finite(a$binding_score)))
   # same values as the scorer called directly (fresh cache)

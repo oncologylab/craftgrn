@@ -1,10 +1,10 @@
-"""Local training (per-TF LightGBM on within-sample percentile features), evaluation and blending with shipped models.
+"""Local training (per-TF LightGBM on within-sample percentile features) and evaluation.
 
-Recipe of the shipped models: label = within-sample percentile of the ChIP signal (narrowPeak column 7) among bound
+Recipe of the ready-made models: label = within-sample percentile of the ChIP signal (narrowPeak column 7) among bound
 regions, 0 for unbound (ChIP limited to its 50,000 strongest peaks); per training sample 1,500 bound + 3,000 unbound
 regions; LightGBM regression (min_data_in_leaf 50, deterministic); num_leaves / learning rate / rounds chosen by 2-fold
 CV grouped by sample (median per-sample AUROC of the bound call). Local training draws the regions in a hash order
-that R and Python share (the shipped models used a seeded numpy draw).
+that R and Python share (the ready-made models used a seeded numpy draw).
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import hashlib
 import os
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any
 
 import lightgbm as lgb
@@ -20,15 +21,16 @@ import numpy as np
 import pandas as pd
 
 from craftgrn import __version__
-from craftgrn.core.genome import CHROMS, Fasta
+from craftgrn.core.genome import CHROMS, Fasta, check_genome
 from craftgrn.core.io import read_peaks
+from craftgrn.core.metadata import read_metadata
 from craftgrn.core.object import LABEL_ASSAYS, CraftGRN
 from craftgrn.tfbs.features import SampleRegions, feature_matrix, input_key, pct, sample_regions
 from craftgrn.tfbs.metrics import auprc, auroc, tf_specific
 from craftgrn.tfbs.motifs import motif_library
 from craftgrn.tfbs.predict import resolve, score_model
 from craftgrn.tfbs.regions import overlap_max, region_ids
-from craftgrn.tfbs.registry import TFBSModel, fetch_model, load_model, load_model_dir, registry
+from craftgrn.tfbs.registry import TFBSModel, fetch_model, read_model
 from craftgrn.tfbs.tf_names import check_tf_names, label_name
 
 FEATURES = {
@@ -50,8 +52,8 @@ def default_grid() -> list[dict[str, float]]:
 class TrainingConfig:
     """Settings for training your own models.
 
-    The settings used by :func:`train_tfbs_model`. The defaults are the settings the ready-made models were built with,
-    so most users can use ``TrainingConfig()`` as it is. R has the same settings, names and defaults in
+    The settings used by :func:`train_local_tfbs_model`. The defaults are the settings the ready-made models were
+    built with, so most users can use ``TrainingConfig()`` as it is. R has the same settings, names and defaults in
     ``training_config()``. The models are gradient boosting models made with LightGBM.
 
     Attributes
@@ -278,106 +280,116 @@ def _even(chrom: np.ndarray) -> np.ndarray:
     return (n.str.isdigit() & (pd.to_numeric(n, errors="coerce") % 2 == 0)).to_numpy(bool)
 
 
-def train_tfbs_model(
-    obj: CraftGRN,
+def train_local_tfbs_model(
+    table: str | os.PathLike[str] | pd.DataFrame,
     tf: str | Sequence[str],
+    name: str,
     config: TrainingConfig | None = None,
     input: str | None = None,
     motif: list[tuple[str, np.ndarray]] | dict[str, list[tuple[str, np.ndarray]]] | None = None,
     evaluate: bool = True,
     fasta: str | None = None,
-    out_dir: str | os.PathLike[str] | None = None,
-) -> TFBSModel | pd.DataFrame:
-    """Train a model for one TF on your own data.
+    overwrite: bool = False,
+    base_dir: str | os.PathLike[str] | None = None,
+) -> pd.DataFrame:
+    """Train your own model for a TF and keep it under a name.
 
     If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a transcription factor (TF) in your own cells, you can train a
-    model for that TF that learns from your cells. Mark those peak files with role ``training_label`` in your metadata
-    table. Each of these samples also needs its open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac) under the same
-    sample_id.
+    model for that TF that learns from your cells. The model learns which regions are bound from how open each region
+    is (peak signal) and, if a genome FASTA is given, how well the region matches the TF's DNA motif.
 
-    The model learns which regions are bound from two things: how open each region is (peak signal) and, if a genome
-    FASTA is given, how well the region matches the TF's DNA motif.
+    The model is saved in your model store (a folder on your computer, see Notes) as ``<TF>_<name>``, for example
+    ``GATA1_nutrient``. After that, :func:`predict_tfbs` can use it like the ready-made models, and
+    :func:`list_tfbs_models` lists it.
 
     Parameters
     ----------
-    obj : CraftGRN
-        Your CraftGRN object, made by :func:`create_craftgrn_object`.
+    table : str, os.PathLike or pandas.DataFrame
+        Your training table: the path of a TSV or CSV file, or a data frame, with the same columns as the metadata
+        table of :func:`create_craftgrn_object`. It needs, for each training sample, the TF's peak files with role
+        ``training_label`` and the sample's open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac, role ``input``)
+        under the same sample_id. Add the genome FASTA row to use the DNA motif.
     tf : str or list of str
-        The TF to train, for example ``"CTCF"``. Give several TFs, for example ``["GATA1", "TAL1"]``, to train one
-        model per TF in one go; then also give ``out_dir``.
+        The TF to train, for example ``"GATA1"``, or several, for example ``["GATA1", "TAL1"]`` (one model per TF).
+    name : str
+        A short name for the model, for example ``"nutrient"``. The TF is put in front: ``GATA1_nutrient``. Use
+        letters, digits, ``.``, ``-`` or ``_``. ``craftgrn``, ``alphagenome`` and ``fallback`` are taken.
     config : TrainingConfig or None, default None
         Training settings. None uses ``TrainingConfig()``, which works for most data.
     input : str or None, default None
         The data type to train on: ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``. None uses the data
         type of your first training sample.
-    motif : list of (id, counts) or None, default None
+    motif : list of (id, counts), dict or None, default None
         Your own DNA motif for the TF, if you have one. None uses the TF's motif that comes with CraftGRN. Give a list
         of (name, counts) pairs, where counts is a matrix with one row per motif position and 4 columns of counts for
         A, C, G and T. With several TFs, give a dict keyed by TF, for example ``{"GATA1": [...]}``.
     evaluate : bool, default True
-        Test the model on data it did not train on, and store the results in the model. With 2 or more cell types,
-        each cell type is left out in turn; with 1, half of the chromosomes are left out.
+        Test the model on data it did not train on. With 2 or more cell types, each cell type is left out in turn;
+        with 1, half of the chromosomes are left out. The result (held-out TF-specific AUPRC) helps
+        :func:`predict_tfbs` pick between models.
     fasta : str or None, default None
-        Path of the genome sequence (FASTA file). None uses the FASTA in your metadata table.
-    out_dir : str or os.PathLike or None, default None
-        Folder to save the models in, one subfolder per TF (for example ``my_models/GATA1/``). None returns the model
-        without saving it (one TF only). See "Several TFs" below.
+        Path of the genome sequence (FASTA file). None uses the FASTA row of your table.
+    overwrite : bool, default False
+        Replace a model of the same name. With False, an existing name stops with an error before any training.
+    base_dir : str, os.PathLike or None, default None
+        Only used when ``table`` is a data frame: the folder that relative file paths start from. None uses the
+        current working folder.
 
     Returns
     -------
-    TFBSModel or pandas.DataFrame
-        One TF without ``out_dir``: the trained model. With ``evaluate``, the test results are in
-        ``model.card["held_out"]``. Save it with :meth:`TFBSModel.save`; use it with :func:`predict_tfbs`.
-
-        With ``out_dir``: a table with one row per TF, also saved as ``summary.tsv`` in ``out_dir``.
+    pandas.DataFrame
+        One row per TF. ``model`` is the name the model is kept under (empty when none was made); ``status`` is
+        ``trained``, ``no model`` or ``error``; then the check results, the test results and ``reason``.
 
     Notes
     -----
-    Several TFs: with ``out_dir``, each TF gets its own subfolder with the saved model, ``checks.tsv`` (the checks
-    below) and ``held_out.tsv`` (the test results). ``summary.tsv`` has one row per TF: ``status`` (``trained``,
-    ``no model`` or ``error``), the check results, the test results and ``reason``. Use all the models with
-    ``predict_tfbs(obj, models=out_dir)``.
+    Your model store is the folder ``models`` in CraftGRN's data folder on your computer (shared by R and Python).
+    Set the environment variable ``CRAFTGRN_MODEL_STORE`` to use another folder. Each model has its own subfolder
+    with the model, ``checks.tsv``, ``held_out.tsv`` and ``summary.tsv``. Delete a model with
+    :func:`remove_tfbs_model`.
 
     Each TF is checked:
 
-    - Enough data: at least 50 bound and 50 unbound regions over your training samples. Otherwise no model is made.
+    - Enough data: at least 50 bound and 50 unbound regions over your training samples. Otherwise no model is kept.
     - Beats a random TF: on the test data, the model should find this TF's peaks better than the peaks of another TF
       from your training samples (TF-specific AUPRC; exact Wilcoxon signed-rank test, needs 6 or more tests). With
-      only one TF in your data this check is not possible. A model that fails is still saved, and flagged.
-    - Same genome and data type: the saved model opens for your genome and data type. :func:`predict_tfbs` and
-      :func:`load_model` also stop with an error when a model does not fit the data.
+      only one TF in your data this check is not possible. A model that fails is still kept, and flagged.
+    - Same genome and data type: the saved model opens for your genome and data type.
     - Ready-made model: the test result of the ready-made CraftGRN model for the same TF and data type is shown next
-      to yours (``ready_made_*`` columns), so you can compare. CraftGRN does not choose for you.
+      to yours (``ready_made_*`` columns). The two come from different tests.
 
     Examples
     --------
-    Sample A has role training_label, sample B has role evaluation:
+    The example table has GATA1 peaks in two samples (A and B):
 
-    >>> import tempfile
     >>> import craftgrn as cg
     >>> from craftgrn.core.resources import shared_path
-    >>> example_dir = shared_path("example")
-    >>> obj = cg.create_craftgrn_object(example_dir / "metadata_training.tsv", tempfile.mkdtemp())
+    >>> table = shared_path("example") / "metadata_training.tsv"
     >>> params = dict(num_leaves=7, learning_rate=0.1, n_estimators=20)
     >>> config = cg.TrainingConfig(default_params=params, use_motif=False)
-    >>> model = cg.train_tfbs_model(obj, "CTCF", config=config, input="ATAC")
-    >>> model.card["params"]
-    {'num_leaves': 7, 'learning_rate': 0.1, 'n_estimators': 20}
-
-    Several TFs, one folder per TF:
-
-    >>> summary = cg.train_tfbs_model(obj, ["GATA1", "TAL1"], config=config, out_dir=tempfile.mkdtemp())
-    >>> summary.status.tolist()
-    ['trained', 'trained']
+    >>> summary = cg.train_local_tfbs_model(table, "GATA1", "example", config=config, overwrite=True)
+    >>> summary[["model", "status"]].iloc[0].tolist()
+    ['GATA1_example', 'trained']
+    >>> _ = cg.remove_tfbs_model("GATA1_example")
     """
-    cfg = config or TrainingConfig()
-    if not isinstance(tf, str) or out_dir is not None:
-        from craftgrn.tfbs.model_folder import train_many
+    from craftgrn.tfbs.model_folder import train_store
 
-        return train_many(obj, [tf] if isinstance(tf, str) else list(tf), cfg, input, motif, evaluate, fasta, out_dir)
-    model = _train_one(obj, tf, cfg, input, motif, evaluate, fasta)[0]
-    assert model is not None
-    return model
+    obj = training_object(table, base_dir)
+    return train_store(obj, [tf] if isinstance(tf, str) else list(tf), name, config or TrainingConfig(), input,
+                       motif, evaluate, fasta, overwrite)  # fmt: skip
+
+
+def training_object(table: str | os.PathLike[str] | pd.DataFrame, base_dir: Any = None) -> CraftGRN:
+    """An in-memory CraftGRN object from a training table (nothing is saved)."""
+    md = read_metadata(table, base_dir)
+    genome = check_genome(md.genome.iloc[0])
+    ref = md[(md.assay == "reference") & (md.file_type == "fasta")]
+    if len(ref) > 1:
+        raise ValueError("give at most one genome FASTA (assay 'reference', file_type 'fasta')")
+    if not (md.assay.isin(LABEL_ASSAYS) & (md.role == "training_label")).any():
+        raise ValueError("the training table has no ChIP / CUT&Tag / CUT&RUN rows with role 'training_label'")
+    keep = ~md.assay.isin(("reference", "model"))
+    return CraftGRN(md[keep].reset_index(drop=True), Path.cwd(), genome, ref.path.iloc[0] if len(ref) else None)
 
 
 def _train_one(
@@ -499,7 +511,7 @@ def _metrics(bound: np.ndarray, s: np.ndarray, signal: np.ndarray, ids: np.ndarr
 def evaluate_tfbs(
     obj: CraftGRN,
     tfs: Sequence[str] | None = None,
-    models: dict[str, TFBSModel] | str | os.PathLike[str] | None = None,
+    models: dict[str, Any] | str | os.PathLike[str] | None = None,
     cache: str | os.PathLike[str] | None = None,
     model_dir: str | os.PathLike[str] | None = None,
     random_tf: bool = True,
@@ -523,9 +535,11 @@ def evaluate_tfbs(
         Your CraftGRN object, made by :func:`create_craftgrn_object`.
     tfs : sequence of str or None, default None
         Which TFs to test, for example ``["CTCF"]``. None tests every TF with evaluation peaks.
-    models : dict of str to TFBSModel or None, default None
-        Your own models, if you trained any, as a dict keyed by TF, for example ``{"CTCF": my_model}``. None tests the
-        ready-made CraftGRN models.
+    models : dict, folder path or None, default None
+        Which model to test for each TF, as a dict keyed by TF, for example ``{"CTCF": "CTCF_nutrient"}``: each value
+        is ``"craftgrn"`` (the ready-made model), the name of one of your models (see :func:`list_tfbs_models`) or the
+        folder of a model. A folder that holds one model folder per TF also works. TFs you do not name, and None, use
+        the ready-made CraftGRN models.
     cache : str, os.PathLike or None, default None
         Folder where downloaded models are kept. None uses the standard place on your computer.
     model_dir : str, os.PathLike or None, default None
@@ -540,7 +554,8 @@ def evaluate_tfbs(
     Returns
     -------
     pandas.DataFrame
-        One row per sample and TF. tf_specific_auroc and tf_specific_auprc are the main results; auroc_all_regions and
+        One row per sample and TF. model names the model tested (``"craftgrn"`` or your model's name).
+        tf_specific_auroc and tf_specific_auprc are the main results; auroc_all_regions and
         auprc_all_regions use all regions; matched_pairs, n_bound and n_regions give the numbers of regions used. With
         the random-TF check: random_tf (the other TF), random_tf_specific_auroc and random_tf_specific_auprc.
 
@@ -553,10 +568,10 @@ def evaluate_tfbs(
     >>> from craftgrn.core.resources import shared_path
     >>> example_dir = shared_path("example")
     >>> obj = cg.create_craftgrn_object(example_dir / "metadata_training.tsv", tempfile.mkdtemp())
-    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
-    >>> metrics = cg.evaluate_tfbs(obj, tfs=["CTCF"], models={"CTCF": model})
-    >>> metrics.sample_id.tolist()
-    ['B']
+    >>> my_model = example_dir / "models" / "CTCF_ATAC"
+    >>> metrics = cg.evaluate_tfbs(obj, tfs=["CTCF"], models={"CTCF": my_model})
+    >>> metrics[["sample_id", "model"]].iloc[0].tolist()
+    ['B', 'CTCF_ATAC']
     """
     md = obj.metadata
     ev = md[md.assay.isin(LABEL_ASSAYS) & (md.role == "evaluation")]
@@ -564,9 +579,18 @@ def evaluate_tfbs(
         raise ValueError("no evaluation rows (TF ChIP / CUT&Tag / CUT&RUN with role 'evaluation')")
     fa = fasta or obj.fasta
     fa_obj = Fasta(fa) if fa else None
-    if isinstance(models, (str, os.PathLike)):
-        models = load_model_dir(models, obj.genome)
-    models = {k.upper(): v for k, v in (models or {}).items()}
+    from craftgrn.tfbs import choose
+
+    specs = choose.user_specs(md.iloc[:0], models, obj.genome)
+    named: dict[str, tuple[TFBSModel, str]] = {}
+    for k, v in specs.items():
+        r = choose.resolve_user(v, obj.genome)
+        if r == "alphagenome":
+            raise ValueError(
+                "evaluate_tfbs() tests trained models; predict_tfbs() tests AlphaGenome on evaluation rows"
+            )
+        if isinstance(r, choose.Candidate):
+            named[k] = (choose.load(r, obj.genome), r.name)
     want = {t.upper() for t in tfs} if tfs else None
     recs = []
     for sid, sm in ev.groupby("sample_id", sort=True):
@@ -578,20 +602,21 @@ def evaluate_tfbs(
         for t, bound in labs.items():
             if want is not None and t.upper() not in want:
                 continue
-            m = models.get(t.upper())
             how = "native"
-            if m is None:
+            if t.upper() in named:
+                m, label = named[t.upper()]
+            else:
                 hit = resolve(obj.genome, t, sr.input)
                 if hit is None or hit[0].kind != "model":
                     continue
-                m = load_model(fetch_model(hit[0], cache, model_dir), genome=obj.genome)
+                m, label = read_model(fetch_model(hit[0], cache, model_dir), genome=obj.genome), "craftgrn"
                 how = "partial" if hit[1] == "partial" else "native"
             s = score_model(m, sr, how)
             rec = dict(
                 sample_id=sid,
                 tf=t,
                 input=sr.input,
-                model=m.card.get("source", "shipped"),
+                model=label,
                 **_metrics(bound, s, sig, ids),
             )
             others = sorted(x for x in labs if x != t)
@@ -605,52 +630,3 @@ def evaluate_tfbs(
                 )
             recs.append(rec)
     return pd.DataFrame(recs)
-
-
-def combine_with_pretrained(
-    local: TFBSModel, cache: str | os.PathLike[str] | None = None, model_dir: str | os.PathLike[str] | None = None
-) -> TFBSModel:
-    """Combine your model with the ready-made model of the same TF.
-
-    Makes a model that averages your model and the ready-made CraftGRN model for the same TF and data type. This mixes
-    what was learned from your cells with what was learned from public data. Each region's score is the average of its
-    rank under the two models.
-
-    Parameters
-    ----------
-    local : TFBSModel
-        Your model, from :func:`train_tfbs_model` or :func:`load_model`.
-    cache : str, os.PathLike or None, default None
-        Folder where downloaded models are kept. None uses the standard place on your computer.
-    model_dir : str, os.PathLike or None, default None
-        Folder with a copy of the model files that you downloaded yourself. None downloads them automatically.
-
-    Returns
-    -------
-    TFBSModel
-        The combined model. Use it with :func:`predict_tfbs` like any other model.
-
-    Examples
-    --------
-    >>> import tempfile
-    >>> import craftgrn as cg
-    >>> from craftgrn.core.resources import shared_path
-    >>> example_dir = shared_path("example")
-    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
-
-    Downloads the hg38 model bundle (about 352 MB) on first use:
-
-    >>> combined = cg.combine_with_pretrained(model)  # doctest: +SKIP
-    """
-    r = registry(local.card["genome"])
-    hit = r[(r.tf.str.upper() == local.card["tf"].upper()) & (r.input == local.card["input"]) & (r.kind == "model")]
-    if not len(hit):
-        raise ValueError(f"no shipped {local.card['input']} model for {local.card['tf']} to combine with")
-    shipped = load_model(fetch_model(hit.iloc[0], cache, model_dir), genome=local.card["genome"])
-    card = dict(
-        local.card,
-        scoring="combine",
-        source="local + shipped (0.5 / 0.5 percentile blend)",
-        shipped_model=hit.iloc[0].archive,
-    )
-    return TFBSModel(card, local.start_model, parts=(local, shipped))

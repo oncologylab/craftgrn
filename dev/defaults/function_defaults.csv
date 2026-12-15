@@ -3,21 +3,19 @@ create_craftgrn_object,create_craftgrn_object,metadata,(none),(required),,"Your 
 create_craftgrn_object,create_craftgrn_object,output_dir,(none),(required),,"Folder for the project's results, for example ""my_project"". It is created if needed.",True,True,same
 create_craftgrn_object,create_craftgrn_object,base_dir,NULL,None,,Only used when metadata is a data frame: the folder that relative file paths start from. Leave empty to use the current working folder.,True,True,same
 load_craftgrn_object,load_craftgrn_object,project,(none),(required),,"The project folder, the same one you gave to create_craftgrn_object().",True,True,same
-list_models,list_models,genome,(none),(required),"hg38, mm10","""hg38"" (human) or ""mm10"" (mouse).",True,True,same
-list_models,list_models,input,NULL,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","Show only one data type: ""ATAC"", ""DNase"", ""H3K27ac"" or ""ATAC+H3K27ac"". Leave empty to show all.",True,True,same
-download_models,download_models,genome,(none),(required),"hg38, mm10","""hg38"" (human) or ""mm10"" (mouse).",True,True,same
-download_models,download_models,tfs,NULL,None,,"Which TFs to get, for example c(""CTCF"", ""FOXA1""). Leave empty to get all.",True,True,same
-download_models,download_models,input,NULL,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","Show only one data type: ""ATAC"", ""DNase"", ""H3K27ac"" or ""ATAC+H3K27ac"". Leave empty to show all.",True,True,same
-download_models,download_models,cache,NULL,None,,Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder in the environment variable CRAFTGRN_CACHE).,True,True,same
-load_model,load_model,path,(none),(required),,The model's folder.,True,True,same
-load_model,load_model,genome,NULL,None,"hg38, mm10","Optional checks: the genome (""hg38"" or ""mm10"") and data type (for example ""ATAC"") you expect. load_model() stops with an error if the model was made for something else.",True,True,same
-load_model,load_model,input,NULL,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","Optional checks: the genome (""hg38"" or ""mm10"") and data type (for example ""ATAC"") you expect. load_model() stops with an error if the model was made for something else.",True,True,same
-save_model,TFBSModel.save,model,(none),(required),,"The model to save, for example from train_tfbs_model().",True,True,same
-save_model,TFBSModel.save,path,(none),(required),,The model's folder.,True,True,same
+list_tfbs_models,list_tfbs_models,genome,(none),(required),"hg38, mm10","""hg38"" (human) or ""mm10"" (mouse).",True,True,same
+list_tfbs_models,list_tfbs_models,input,NULL,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","Show only one data type: ""ATAC"", ""DNase"", ""H3K27ac"" or ""ATAC+H3K27ac"". Leave empty to show all.",True,True,same
+list_tfbs_models,list_tfbs_models,tfs,NULL,None,,"Show only these TFs, for example c(""CTCF"", ""GATA1""). Leave empty to show all.",True,True,same
+download_tfbs_models,download_tfbs_models,genome,(none),(required),"hg38, mm10","""hg38"" (human) or ""mm10"" (mouse).",True,True,same
+download_tfbs_models,download_tfbs_models,tfs,NULL,None,,"Which TFs to get, for example c(""CTCF"", ""FOXA1""). Leave empty to get all.",True,True,same
+download_tfbs_models,download_tfbs_models,input,NULL,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","Get only the models for one data type: ""ATAC"", ""DNase"", ""H3K27ac"" or ""ATAC+H3K27ac"". Leave empty to get all.",True,True,same
+download_tfbs_models,download_tfbs_models,cache,NULL,None,,Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder in the environment variable CRAFTGRN_CACHE).,True,True,same
+remove_tfbs_model,remove_tfbs_model,name,(none),(required),,"The model's name, as list_tfbs_models() shows it: the TF and the name you gave when training, for example ""GATA1_nutrient"".",True,True,same
+remove_tfbs_model,remove_tfbs_model,genome,NULL,None,"hg38, mm10","""hg38"" (human) or ""mm10"" (mouse). Needed only when both genomes have a model with this name. Leave empty to look in both.",True,True,same
 predict_tfbs,predict_tfbs,obj,(none),(required),,"Your CraftGRN object, made by create_craftgrn_object().",True,True,same
 predict_tfbs,predict_tfbs,tfs,NULL,None,,"Which TFs to predict, for example c(""CTCF"", ""FOXA1""). Leave empty to predict every TF that has a model for your data type (this can take a while).",True,True,same
 predict_tfbs,predict_tfbs,samples,NULL,None,,"Which samples to predict, by sample_id, for example ""A"". Leave empty to use all samples.",True,True,same
-predict_tfbs,predict_tfbs,models,NULL,None,,"Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a list with one model per TF, named by the TF, for example list(CTCF = my_model). Make models with train_tfbs_model(), or read saved ones with load_model(). Or give the folder written by train_tfbs_model(out_dir = ...) to use every model in it, for example models = ""my_models"".",True,True,same
+predict_tfbs,predict_tfbs,models,NULL,None,,"Choose the model of some TFs yourself. Leave empty to let CraftGRN pick for every TF. Give a named vector or list, one entry per TF, for example c(GATA1 = ""GATA1_nutrient"", TAL1 = ""craftgrn""): each value is ""craftgrn"", ""alphagenome"", the name of one of your models (see list_tfbs_models()) or the folder of a model. TFs you do not name are picked automatically. You can also give a folder that holds one model folder per TF. Rows of your metadata table with assay = model (tf = the TF, path = the model name) choose models too; this argument wins over them.",True,True,same
 predict_tfbs,predict_tfbs,fasta,NULL,None,,"Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA listed in your metadata table.",True,True,same
 predict_tfbs,predict_tfbs,cache,NULL,None,,Folder where downloaded models are kept. Leave empty to use the standard place on your computer.,True,True,same
 predict_tfbs,predict_tfbs,model_dir,NULL,None,,Folder with a copy of the model files that you downloaded yourself. Leave empty to download them automatically.,True,True,same
@@ -25,14 +23,16 @@ predict_tfbs,predict_tfbs,threads,1L,1,,"Number of CPU cores to use, for example
 predict_tfbs,predict_tfbs,target_precision,0.6,0.6,"0.5, 0.6, 0.7","How strict binding_call is: 0.5, 0.6 (default) or 0.7. With 0.7, about 7 in 10 of the regions called bound were truly bound in testing; fewer regions are called bound.",True,True,same
 predict_tfbs,predict_tfbs,alphagenome_key,"Sys.getenv(""ALPHAGENOME_API_KEY"", """")",None,,"Your AlphaGenome API key (free for non-commercial use from https://deepmind.google.com/science/alphagenome). Leave it as is to read the environment variable ALPHAGENOME_API_KEY; with no key, AlphaGenome 2 is not used. Fetched AlphaGenome 2 results are kept in the folder alphagenome_cache of the project, so a second run does not fetch them again. The key itself is never printed or saved.",True,True,"form: R default Sys.getenv(""ALPHAGENOME_API_KEY"", """"); Python None -> the same environment variable (same behaviour)"
 predict_tfbs,predict_tfbs,verbose,TRUE,True,TRUE / FALSE,"Show progress messages (TRUE, default) or work quietly (FALSE).",True,True,same
-train_tfbs_model,train_tfbs_model,obj,(none),(required),,"Your CraftGRN object, made by create_craftgrn_object().",True,True,same
-train_tfbs_model,train_tfbs_model,tf,(none),(required),,"The TF to train, for example ""CTCF"". Give several TFs, for example c(""GATA1"", ""TAL1""), to train one model per TF in one go; then also give out_dir.",True,True,same
-train_tfbs_model,train_tfbs_model,config,training_config(),None,,Training settings from training_config(). The default works for most data.,True,True,form: R default training_config(); Python None -> TrainingConfig() (same settings)
-train_tfbs_model,train_tfbs_model,input,NULL,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","The data type to train on: ""ATAC"", ""DNase"", ""H3K27ac"" or ""ATAC+H3K27ac"". Leave empty to use the data type of your first training sample.",True,True,same
-train_tfbs_model,train_tfbs_model,motif,NULL,None,,"Your own DNA motif for the TF, if you have one. Leave empty to use the TF's motif that comes with CraftGRN. Give a list of motifs, each list(id = ""name"", counts = m), where m is a matrix with one row per motif position and 4 columns of counts for A, C, G and T.",True,True,same
-train_tfbs_model,train_tfbs_model,evaluate,TRUE,True,TRUE / FALSE,"Test the model on data it did not train on (TRUE, default), and store the results in the model. With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out.",True,True,same
-train_tfbs_model,train_tfbs_model,fasta,NULL,None,,Path of the genome sequence (FASTA file). Leave empty to use the FASTA in your metadata table.,True,True,same
-train_tfbs_model,train_tfbs_model,out_dir,NULL,None,,"Folder to save the models in, one subfolder per TF (for example my_models/GATA1/). Leave empty to get the model back without saving it (one TF only). See ""Several TFs"" below.",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,table,(none),(required),,"Your training table: the path of a TSV or CSV file, or a data frame, with the same columns as the metadata table of create_craftgrn_object(). It needs, for each training sample, the TF's peak files with role training_label and the sample's open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac, role input) under the same sample_id. Add the genome FASTA row to use the DNA motif.",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,tf,(none),(required),,"The TF to train, for example ""GATA1"", or several, for example c(""GATA1"", ""TAL1"") (one model per TF).",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,name,(none),(required),,"A short name for the model, for example ""nutrient"". The TF is put in front: GATA1_nutrient. Use letters, digits, ., - or _. craftgrn, alphagenome and fallback are taken.",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,config,training_config(),None,,Training settings from training_config(). The default works for most data.,True,True,form: R default training_config(); Python None -> TrainingConfig() (same settings)
+train_local_tfbs_model,train_local_tfbs_model,input,NULL,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","The data type to train on: ""ATAC"", ""DNase"", ""H3K27ac"" or ""ATAC+H3K27ac"". Leave empty to use the data type of your first training sample.",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,motif,NULL,None,,"Your own DNA motif for the TF, if you have one. Leave empty to use the TF's motif that comes with CraftGRN. Give a list of motifs, each list(id = ""name"", counts = m), where m is a matrix with one row per motif position and 4 columns of counts for A, C, G and T. With several TFs, give a list named by TF, for example list(GATA1 = ...).",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,evaluate,TRUE,True,TRUE / FALSE,"Test the model on data it did not train on (TRUE, default). With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out. The result (held-out TF-specific AUPRC) helps predict_tfbs() pick between models.",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,fasta,NULL,None,,Path of the genome sequence (FASTA file). Leave empty to use the FASTA row of your table.,True,True,same
+train_local_tfbs_model,train_local_tfbs_model,overwrite,FALSE,False,,"Replace a model of the same name (TRUE). With FALSE (default), an existing name stops with an error before any training.",True,True,same
+train_local_tfbs_model,train_local_tfbs_model,base_dir,NULL,None,,Only used when table is a data frame: the folder that relative file paths start from. Leave empty to use the current working folder.,True,True,same
 training_config,TrainingConfig,grid,NULL,default_grid() (4 settings),,"The model settings to try. The best one is picked by testing on your training samples. Give a list of settings, each a list with num_leaves, learning_rate and n_estimators, for example list(list(num_leaves = 7, learning_rate = 0.05, n_estimators = 100)). Leave empty for the default: 4 settings (num_leaves 7 or 31, learning_rate 0.05, n_estimators 100 or 300).",True,True,same
 training_config,TrainingConfig,default_params,"list(num_leaves = 15, learning_rate = 0.05, n_estimators = 300)","{""num_leaves"": 15, ""learning_rate"": 0.05, ""n_estimators"": 300}",,"The settings used when you have only 1 training sample, so nothing can be tested.",True,True,same
 training_config,TrainingConfig,n_bound,1500L,1500,,How many bound and unbound regions to use from each training sample (defaults 1500 and 3000). More is slower and rarely better.,True,True,same
@@ -43,16 +43,13 @@ training_config,TrainingConfig,use_motif,TRUE,True,TRUE / FALSE,"Use the TF's DN
 training_config,TrainingConfig,threads,1L,1,,Number of CPU cores to use.,True,True,same
 training_config,TrainingConfig,seed,0L,0,,Random seed. The same seed gives the same model.,True,True,same
 evaluate_tfbs,evaluate_tfbs,obj,(none),(required),,"Your CraftGRN object, made by create_craftgrn_object().",True,True,same
-evaluate_tfbs,evaluate_tfbs,tfs,NULL,None,,"Which TFs to predict, for example c(""CTCF"", ""FOXA1""). Leave empty to predict every TF that has a model for your data type (this can take a while).",True,True,same
-evaluate_tfbs,evaluate_tfbs,models,NULL,None,,"Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a list with one model per TF, named by the TF, for example list(CTCF = my_model). Make models with train_tfbs_model(), or read saved ones with load_model(). Or give the folder written by train_tfbs_model(out_dir = ...) to use every model in it, for example models = ""my_models"".",True,True,same
+evaluate_tfbs,evaluate_tfbs,tfs,NULL,None,,"Which TFs to test, for example ""CTCF"". Leave empty to test every TF with evaluation peaks.",True,True,same
+evaluate_tfbs,evaluate_tfbs,models,NULL,None,,"Which model to test for each TF, as a named vector or list, for example c(CTCF = ""CTCF_nutrient""): each value is ""craftgrn"" (the ready-made model), the name of one of your models (see list_tfbs_models()) or the folder of a model. A folder that holds one model folder per TF also works. TFs you do not name, and an empty models, use the ready-made CraftGRN models.",True,True,same
 evaluate_tfbs,evaluate_tfbs,cache,NULL,None,,Folder where downloaded models are kept. Leave empty to use the standard place on your computer.,True,True,same
 evaluate_tfbs,evaluate_tfbs,model_dir,NULL,None,,Folder with a copy of the model files that you downloaded yourself. Leave empty to download them automatically.,True,True,same
 evaluate_tfbs,evaluate_tfbs,random_tf,TRUE,True,TRUE / FALSE,"Add the random-TF check (TRUE, default). It needs peaks of a second TF in the same sample.",True,True,same
 evaluate_tfbs,evaluate_tfbs,fasta,NULL,None,,"Path of the genome sequence (FASTA file), needed to score DNA motifs. Leave empty to use the FASTA listed in your metadata table.",True,True,same
 evaluate_tfbs,evaluate_tfbs,chip_top,50000L,50000,,How many of the strongest ChIP peaks of each sample count as bound (default 50000).,True,True,same
-combine_with_pretrained,combine_with_pretrained,local,(none),(required),,"Your model, from train_tfbs_model() or load_model().",True,True,same
-combine_with_pretrained,combine_with_pretrained,cache,NULL,None,,Folder to keep the models in. Leave empty to use the standard place on your computer (or the folder in the environment variable CRAFTGRN_CACHE).,True,True,same
-combine_with_pretrained,combine_with_pretrained,model_dir,NULL,None,,Folder with a copy of the model files that you downloaded yourself. Leave empty to download them automatically.,True,True,same
 export_tfbs,export_tfbs,obj,(none),(required),,"Your CraftGRN object, after predict_tfbs().",True,True,same
 export_tfbs,export_tfbs,path,(none),(required),,Folder to write the files to. It is created if needed.,True,True,same
 export_tfbs,export_tfbs,format,"c(""narrowPeak"", ""bed"")",narrowPeak,"narrowPeak, bed","File type: ""narrowPeak"" (default) or ""bed"".",True,True,same
@@ -74,23 +71,22 @@ print.craftgrn_tfbs_model,(repr / print),...,(none),,,Not used.,True,,form: R pr
 (CLI),craftgrn models download,--tfs,,None,,"TFs, separated by commas, for example CTCF,FOXA1 (default: all)",,True,CLI (Python package)
 (CLI),craftgrn models download,--input,,None,"ATAC, DNase, H3K27ac, ATAC+H3K27ac","Data type: ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all)",,True,CLI (Python package)
 (CLI),craftgrn models download,--cache-dir,,None,,Folder to keep downloaded models in (default: the standard place on your computer),,True,CLI (Python package)
+(CLI),craftgrn models remove,--name,,(required),,"Name of your model, for example GATA1_nutrient",,True,CLI (Python package)
+(CLI),craftgrn models remove,--genome,,None,"hg38, mm10",hg38 or mm10; needed only when both genomes have this name,,True,CLI (Python package)
 (CLI),craftgrn tfbs predict,--project/-p,,(required),,"Your project folder, made by 'craftgrn init'.",,True,CLI (Python package)
 (CLI),craftgrn tfbs predict,--tfs,,None,,"TFs, separated by commas, for example CTCF,FOXA1 (default: all)",,True,CLI (Python package)
 (CLI),craftgrn tfbs predict,--threads,,1,,"CPU cores to use; more is faster, results are the same",,True,CLI (Python package)
 (CLI),craftgrn tfbs predict,--cache-dir,,None,,Folder to keep downloaded models in (default: the standard place on your computer),,True,CLI (Python package)
 (CLI),craftgrn tfbs predict,--model-dir,,None,,Folder with model files you downloaded yourself (default: download them),,True,CLI (Python package)
 (CLI),craftgrn tfbs predict,--target-precision,,0.6,"0.5, 0.6, 0.7","How strict the bound / unbound call is: 0.5, 0.6 or 0.7 (higher = fewer, surer calls)",,True,CLI (Python package)
-(CLI),craftgrn tfbs predict,--my-models,,None,,Folder of your own models from 'craftgrn tfbs train --tfs' (used for their TFs),,True,CLI (Python package)
-(CLI),craftgrn tfbs train,--project/-p,,(required),,"Your project folder, made by 'craftgrn init'.",,True,CLI (Python package)
-(CLI),craftgrn tfbs train,--tf,,None,,"One TF, for example CTCF",,True,CLI (Python package)
-(CLI),craftgrn tfbs train,--tfs,,None,,"Several TFs, comma-separated, for example GATA1,TAL1",,True,CLI (Python package)
-(CLI),craftgrn tfbs train,--out,,None,,"Folder to save in (default: <project>/models/<tf>, or <project>/models with --tfs)",,True,CLI (Python package)
+(CLI),craftgrn tfbs predict,--models,,None,,"Choose models yourself, as TF=MODEL pairs, for example GATA1=GATA1_nutrient,TAL1=craftgrn (default: picked automatically)",,True,CLI (Python package)
+(CLI),craftgrn tfbs train,--table/-t,,(required),,"Your training table (TSV or CSV), one row per file",,True,CLI (Python package)
+(CLI),craftgrn tfbs train,--tfs,,(required),,"TFs to train, separated by commas, for example GATA1,TAL1",,True,CLI (Python package)
+(CLI),craftgrn tfbs train,--name,,(required),,"Short name for the models, for example nutrient (kept as GATA1_nutrient)",,True,CLI (Python package)
+(CLI),craftgrn tfbs train,--overwrite,,False,,Replace models that already have this name,,True,CLI (Python package)
 (CLI),craftgrn tfbs train,--threads,,1,,"CPU cores to use; more is faster, results are the same",,True,CLI (Python package)
-(CLI),craftgrn tfbs combine,--project/-p,,(required),,"Your project folder, made by 'craftgrn init'.",,True,CLI (Python package)
-(CLI),craftgrn tfbs combine,--tf,,(required),,"The TF, for example CTCF; your model must be in <project>/models/<tf>",,True,CLI (Python package)
-(CLI),craftgrn tfbs combine,--cache-dir,,None,,Folder to keep downloaded models in (default: the standard place on your computer),,True,CLI (Python package)
-(CLI),craftgrn tfbs combine,--model-dir,,None,,Folder with model files you downloaded yourself (default: download them),,True,CLI (Python package)
 (CLI),craftgrn tfbs evaluate,--project/-p,,(required),,"Your project folder, made by 'craftgrn init'.",,True,CLI (Python package)
 (CLI),craftgrn tfbs evaluate,--tfs,,None,,"TFs, separated by commas, for example CTCF,FOXA1 (default: all)",,True,CLI (Python package)
 (CLI),craftgrn tfbs evaluate,--cache-dir,,None,,Folder to keep downloaded models in (default: the standard place on your computer),,True,CLI (Python package)
 (CLI),craftgrn tfbs evaluate,--model-dir,,None,,Folder with model files you downloaded yourself (default: download them),,True,CLI (Python package)
+(CLI),craftgrn tfbs evaluate,--models,,None,,"Models to test, as TF=MODEL pairs, for example GATA1=GATA1_nutrient (default: ready-made)",,True,CLI (Python package)

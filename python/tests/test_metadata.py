@@ -30,34 +30,29 @@ def test_bad_metadata(example: Path) -> None:
         cg.create_craftgrn_object(md.assign(path="nope.bed"), "unused", base_dir=example)
 
 
-def test_list_models() -> None:
-    m = cg.list_models("hg38", "ATAC")
+def test_list_tfbs_models() -> None:
+    m = cg.list_tfbs_models("hg38", "ATAC")
     assert len(m) > 0 and set(m.input) == {"ATAC"}
     assert list(m.columns) == [
-        "tf",
-        "input",
-        "kind",
-        "tier",
-        "scoring",
-        "features",
-        "motif_A",
-        "motif_K",
-        "motif_flags",
-        "cutoff_p50",
-        "cutoff_p60",
-        "cutoff_p70",
-        "cutoff_note",
-        "bytes",
-    ]
+        "tf", "input", "model", "training_tier", "held_out_auprc", "held_out_test", "auto_pick",
+        "features", "cutoff_p50", "cutoff_p60", "cutoff_p70", "cutoff_note", "bytes",
+    ]  # fmt: skip
+    assert set(m.model) <= {"craftgrn", "alphagenome", "fallback"}  # empty model store
+    # one auto pick per TF; it is never AlphaGenome (that needs a key)
+    picks = m[m.auto_pick]
+    assert not picks.tf.duplicated().any() and set(picks.tf) == set(m.tf)
+    assert "alphagenome" not in set(picks.model)
+    # within a TF, scored rows come first, best first
+    for _, g in m[m.model == "craftgrn"].groupby("tf"):
+        assert len(g) == 1
+    c = m[m.tf == "CTCF"]
+    assert c.model.iloc[0] == "craftgrn" and c.auto_pick.iloc[0] and c.held_out_auprc.notna().iloc[0]
     # empty note = cutoffs at every target precision; a missing cutoff always carries a note
-    full = m[["cutoff_p50", "cutoff_p60", "cutoff_p70"]].notna().all(axis=1)
-    assert ((m.cutoff_note == "") == full).all()
-    uses_motif = m.features.str.contains("f_pwm|f_dn") | (m.kind != "per-TF model")
-    assert ((m.motif_A != "") == uses_motif).all()
-    # K parts only on ATAC models that are also served for H3K27ac peaks
-    assert ((m.motif_K == "") | (m.motif_A != "")).all()
+    mod = m[m.model == "craftgrn"]
+    full = mod[["cutoff_p50", "cutoff_p60", "cutoff_p70"]].notna().all(axis=1)
+    assert ((mod.cutoff_note == "") == full).all()
     with pytest.raises(ValueError):
-        cg.list_models("hg19")
+        cg.list_tfbs_models("hg19")
 
 
 def test_motif_feature_lines_name_their_matrix() -> None:

@@ -53,11 +53,11 @@ browser (IGV, UCSC) can show.
 | step | R and Python | command line |
 |---|---|---|
 | Start a project from your file table | `create_craftgrn_object()` | `craftgrn init` |
-| See or download the ready-made models | `list_models()`, `download_models()` | `craftgrn models list` / `download` |
+| See the models for each TF, best first | `list_tfbs_models()` | `craftgrn models list` |
 | Predict binding sites | `predict_tfbs()` | `craftgrn tfbs predict` |
 | See which TFs are supported | `supported_tfs()` | - |
-| Train your own model (one or several TFs) | `train_tfbs_model()` | `craftgrn tfbs train` |
-| Combine your model with the ready-made one | `combine_with_pretrained()` | `craftgrn tfbs combine` |
+| Train your own models (one or several TFs) | `train_local_tfbs_model()` | `craftgrn tfbs train` |
+| Delete one of your models | `remove_tfbs_model()` | `craftgrn models remove` |
 | Test how well models work | `evaluate_tfbs()` | `craftgrn tfbs evaluate` |
 | Save results for a genome browser | `export_tfbs()` | - |
 
@@ -66,31 +66,42 @@ browser (IGV, UCSC) can show.
 If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a TF in your own cells,
 you can use them in two ways:
 
-- **Train a model** on them (`role = training_label` in the file table) with
-  `train_tfbs_model()`.
+- **Train models** on them with `train_local_tfbs_model()`.
+  It takes its own file table: the TF's peaks with `role = training_label`,
+  the open-chromatin peaks of the same samples and the genome FASTA.
+  Each model is kept on your computer under a name, the TF plus a word you
+  choose (`name = "nutrient"` gives `GATA1_nutrient`).
+  A name that exists stops with an error, unless `overwrite = TRUE`;
+  `remove_tfbs_model()` deletes a model.
   The model is tested on data it did not see: each cell type is left out in
   turn, or, with one cell type, half of the chromosomes.
-  `combine_with_pretrained()` then mixes your model with the ready-made one.
-- **Train several TFs at once**: give a list of TFs and a folder.
-  Each TF gets its own subfolder (model + `checks.tsv`), and `summary.tsv`
-  has one row per TF.
   Each model is checked:
-  - enough data: at least 50 bound and 50 unbound regions;
+  - enough data: at least 50 bound and 50 unbound regions
+    (otherwise no model is kept);
   - beats a random TF: it finds its own TF's sites better than those of
     another TF in the same samples (exact Wilcoxon test; needs at least 6
     held-out comparisons, otherwise "n too small");
-  - same genome and data type in every training sample
-    (loading the folder for another genome or data type stops with an error);
+  - same genome and data type in every training sample;
   - the ready-made model's held-out score is shown next to yours
     (not compared).
 
-  A TF that fails a check is flagged; its model is still saved.
-  `predict_tfbs(obj, models = "my_models")` then uses the whole folder.
+  A TF that fails a check is flagged; its model is still kept.
 
   ```r
-  s <- train_tfbs_model(obj, c("GATA1", "TAL1"), out_dir = "my_models")
-  obj <- predict_tfbs(obj, tfs = c("GATA1", "TAL1"), models = "my_models")
+  s <- train_local_tfbs_model("training.tsv", c("GATA1", "TAL1"), "nutrient")
+  obj <- predict_tfbs(obj, tfs = c("GATA1", "TAL1"))
   ```
+- **Pick models**: `predict_tfbs()` picks the best model for each TF and data
+  type by itself, among the ready-made model, AlphaGenome 2 (with a key) and
+  your own models.
+  With `role = evaluation` rows for the TF it tests every model on them and
+  uses the highest TF-specific AUPRC; otherwise it uses the best stored test
+  score (these come from different tests).
+  To choose yourself, give `models = c(GATA1 = "GATA1_nutrient")`, or add a
+  file-table row with `assay = model`, `tf = GATA1` and
+  `path = GATA1_nutrient`; the argument wins over the table.
+  The output column `source` names the model used and `chosen_by` says
+  `user` or `auto`.
 - **Test the models** against them (`role = evaluation`) with `evaluate_tfbs()`.
   The main result, the TF-specific AUROC / AUPRC,
   compares bound and unbound regions that are equally open.
@@ -114,8 +125,13 @@ a misspelled name gets a message with close matches.
 The models are downloaded from Zenodo
 ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)) the
 first time you need them, and kept on your computer.
-`list_models()` shows, for each TF and data type, the kind of model,
-how much training data it had (tier) and its cutoffs.
+`list_tfbs_models()` shows, for each TF and data type, every model
+(ready-made, AlphaGenome 2 and your own), best first, how much training data it
+had (tier), its held-out score and its cutoffs; `auto_pick` marks the one
+`predict_tfbs()` uses when you do not choose.
+In an interactive session, the first `library(craftgrn)` (or
+`import craftgrn`) asks once whether to download the human (352 MB) and the
+mouse (92 MB) models now; the answer is remembered.
 
 ## AlphaGenome 2 (optional)
 

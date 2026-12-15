@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pandas as pd
 import typer
 
 import craftgrn as cg
@@ -13,11 +12,11 @@ app = typer.Typer(
     help="CraftGRN: predict where transcription factors (TFs) bind in your samples (Module 1, CraftTFBS).",
     no_args_is_help=True,
 )
-models_app = typer.Typer(help="See or download the ready-made models (one per TF).", no_args_is_help=True)
-tfbs_app = typer.Typer(
-    help="Predict binding sites, train your own models, combine them with the ready-made ones, and test them.",
+models_app = typer.Typer(
+    help="See the models for each TF (ready-made, AlphaGenome and your own), download or delete them.",
     no_args_is_help=True,
 )
+tfbs_app = typer.Typer(help="Predict binding sites, train your own models, and test them.", no_args_is_help=True)
 app.add_typer(models_app, name="models")
 app.add_typer(tfbs_app, name="tfbs")
 
@@ -26,6 +25,19 @@ PROJECT = typer.Option(..., "--project", "-p", help="Your project folder, made b
 
 def _tfs(x: str | None) -> list[str] | None:
     return [t.strip() for t in x.split(",") if t.strip()] if x else None
+
+
+def _pairs(x: str | None) -> dict[str, str] | None:
+    """'GATA1=GATA1_nutrient,TAL1=craftgrn' -> {'GATA1': 'GATA1_nutrient', 'TAL1': 'craftgrn'}."""
+    if not x:
+        return None
+    out = {}
+    for item in (t.strip() for t in x.split(",") if t.strip()):
+        tf, sep, name = item.partition("=")
+        if not sep or not tf.strip() or not name.strip():
+            raise typer.BadParameter(f"give TF=MODEL pairs, for example GATA1=GATA1_nutrient (got '{item}')")
+        out[tf.strip()] = name.strip()
+    return out
 
 
 @app.callback()
@@ -50,8 +62,8 @@ def models_list(
     genome: str = typer.Option(..., help="Genome: hg38 (human) or mm10 (mouse)"),
     input: str | None = typer.Option(None, help="Data type: ATAC, DNase, H3K27ac or ATAC+H3K27ac (default: all)"),
 ) -> None:
-    """Show which ready-made model each TF uses (nothing is downloaded)."""
-    typer.echo(cg.list_models(genome, input).to_csv(sep="\t", index=False), nl=False)
+    """Show the models for each TF, best first, and which one is picked (nothing is downloaded)."""
+    typer.echo(cg.list_tfbs_models(genome, input).to_csv(sep="\t", index=False), nl=False)
 
 
 @models_app.command("download")
@@ -64,8 +76,18 @@ def models_download(
     ),
 ) -> None:
     """Download ready-made models in advance, for example before working offline."""
-    r = cg.download_models(genome, _tfs(tfs), input, cache_dir)
+    r = cg.download_tfbs_models(genome, _tfs(tfs), input, cache_dir)
     typer.echo(f"{len(r)} model(s) ready")
+
+
+@models_app.command("remove")
+def models_remove(
+    name: str = typer.Argument(..., help="Name of your model, for example GATA1_nutrient"),
+    genome: str | None = typer.Option(None, help="hg38 or mm10; needed only when both genomes have this name"),
+) -> None:
+    """Delete one of your models from your model store."""
+    d = cg.remove_tfbs_model(name, genome)
+    typer.echo(f"deleted {d}")
 
 
 @tfbs_app.command("predict")
@@ -82,15 +104,17 @@ def tfbs_predict(
     target_precision: float = typer.Option(
         0.6, help="How strict the bound / unbound call is: 0.5, 0.6 or 0.7 (higher = fewer, surer calls)"
     ),
-    my_models: Path | None = typer.Option(
-        None, help="Folder of your own models from 'craftgrn tfbs train --tfs' (used for their TFs)"
+    models: str | None = typer.Option(
+        None,
+        help="Choose models yourself, as TF=MODEL pairs, for example GATA1=GATA1_nutrient,TAL1=craftgrn "
+        "(default: picked automatically)",
     ),
 ) -> None:
     """Predict where TFs bind; saves the table <project>/tfbs_predictions.tsv.gz."""
     obj = cg.predict_tfbs(
         cg.load_craftgrn_object(project),
         _tfs(tfs),
-        models=my_models,
+        models=_pairs(models),
         threads=threads,
         cache=cache_dir,
         model_dir=model_dir,
@@ -102,50 +126,17 @@ def tfbs_predict(
 
 @tfbs_app.command("train")
 def tfbs_train(
-    project: Path = PROJECT,
-    tf: str | None = typer.Option(None, help="One TF, for example CTCF"),
-    tfs: str | None = typer.Option(None, help="Several TFs, comma-separated, for example GATA1,TAL1"),
-    out: Path | None = typer.Option(
-        None, help="Folder to save in (default: <project>/models/<tf>, or <project>/models with --tfs)"
-    ),
+    table: Path = typer.Option(..., "--table", "-t", help="Your training table (TSV or CSV), one row per file"),
+    tfs: str = typer.Option(..., help="TFs to train, separated by commas, for example GATA1,TAL1"),
+    name: str = typer.Option(..., help="Short name for the models, for example nutrient (kept as GATA1_nutrient)"),
+    overwrite: bool = typer.Option(False, "--overwrite", help="Replace models that already have this name"),
     threads: int = typer.Option(1, help="CPU cores to use; more is faster, results are the same"),
 ) -> None:
-    """Train models on your ChIP peaks (role training_label). With --tfs: one folder per TF plus summary.tsv."""
-    if (tf is None) == (tfs is None):
-        raise typer.BadParameter("give either --tf or --tfs")
-    obj = cg.load_craftgrn_object(project)
-    cfg = cg.TrainingConfig(threads=threads)
-    if tfs is not None:
-        names = [t.strip() for t in tfs.split(",") if t.strip()]
-        d = out or project / "models"
-        s = cg.train_tfbs_model(obj, names, cfg, out_dir=d)
-        assert isinstance(s, pd.DataFrame)
-        for t, st, why in zip(s["tf"], s["status"], s["reason"]):
-            typer.echo(f"{t}: {st}" + (f" ({why})" if isinstance(why, str) else ""))
-        typer.echo(f"summary saved to {Path(d) / 'summary.tsv'}")
-        return
-    assert tf is not None
-    m = cg.train_tfbs_model(obj, tf, cfg)
-    assert not isinstance(m, pd.DataFrame)
-    d = m.save(out or project / "models" / tf)
-    typer.echo(f"model saved to {d}")
-
-
-@tfbs_app.command("combine")
-def tfbs_combine(
-    project: Path = PROJECT,
-    tf: str = typer.Option(..., help="The TF, for example CTCF; your model must be in <project>/models/<tf>"),
-    cache_dir: Path | None = typer.Option(
-        None, help="Folder to keep downloaded models in (default: the standard place on your computer)"
-    ),
-    model_dir: Path | None = typer.Option(
-        None, help="Folder with model files you downloaded yourself (default: download them)"
-    ),
-) -> None:
-    """Combine your model of a TF with its ready-made model; saves <project>/models/<tf>_combined/."""
-    local = cg.load_model(project / "models" / tf)
-    d = cg.combine_with_pretrained(local, cache_dir, model_dir).save(project / "models" / f"{tf}_combined")
-    typer.echo(f"combined model saved to {d}")
+    """Train models on your ChIP peaks (role training_label) and keep them in your model store."""
+    names = _tfs(tfs) or []
+    s = cg.train_local_tfbs_model(table, names, name, cg.TrainingConfig(threads=threads), overwrite=overwrite)
+    for t, m, st, why in zip(s["tf"], s["model"], s["status"], s["reason"]):
+        typer.echo(f"{t}: {st}" + (f" -> {m}" if m else "") + (f" ({why})" if isinstance(why, str) else ""))
 
 
 @tfbs_app.command("evaluate")
@@ -158,8 +149,13 @@ def tfbs_evaluate(
     model_dir: Path | None = typer.Option(
         None, help="Folder with model files you downloaded yourself (default: download them)"
     ),
+    models: str | None = typer.Option(
+        None, help="Models to test, as TF=MODEL pairs, for example GATA1=GATA1_nutrient (default: ready-made)"
+    ),
 ) -> None:
     """Test how well models find your ChIP peaks (role evaluation); saves <project>/tfbs_evaluation.tsv."""
-    r = cg.evaluate_tfbs(cg.load_craftgrn_object(project), _tfs(tfs), cache=cache_dir, model_dir=model_dir)
+    r = cg.evaluate_tfbs(
+        cg.load_craftgrn_object(project), _tfs(tfs), models=_pairs(models), cache=cache_dir, model_dir=model_dir
+    )
     r.to_csv(project / "tfbs_evaluation.tsv", sep="\t", index=False)
     typer.echo(r.to_csv(sep="\t", index=False), nl=False)

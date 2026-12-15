@@ -1,13 +1,26 @@
 from __future__ import annotations
 
+import os
 import random
 import shutil
+import tempfile
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from craftgrn.core.resources import shared_path
+
+# Tests (and docstring examples run by them) never touch the user's real model store.
+os.environ["CRAFTGRN_MODEL_STORE"] = tempfile.mkdtemp(prefix="craftgrn_store_")
+
+
+@pytest.fixture(autouse=True)
+def clean_store(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Each test starts with an empty model store of its own."""
+    d = tmp_path_factory.mktemp("store")
+    monkeypatch.setenv("CRAFTGRN_MODEL_STORE", str(d))
+    return d
 
 
 @pytest.fixture(scope="session")
@@ -31,7 +44,7 @@ def fasta(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture()
 def training_metadata(tmp_path: Path, example: Path, fasta: Path) -> Path:
-    md = pd.read_csv(example / "metadata.tsv", sep="\t", dtype=str, keep_default_na=False)
+    md = pd.read_csv(example / "metadata_training.tsv", sep="\t", dtype=str, keep_default_na=False)
     for f in md.path:
         shutil.copy(example / f, tmp_path / f)
     md.loc[md.assay == "TF_ChIP", "role"] = "training_label"

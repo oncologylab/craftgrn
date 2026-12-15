@@ -1,10 +1,11 @@
-# Several TFs in one call: one folder per TF (model + checks), a summary table, and loading such a folder.
+# Training one or several TFs into your model store (one model folder per TF: model + checks + held-out scores),
+# a summary table, and loading a folder of model folders (same as Python model_folder.py).
 # Checks: (a) enough data, (b) beats a random TF, (c) same genome / data type, (d) ready-made model's held-out score.
 
 .min_regions <- 50L
 .min_paired <- 6L  # with 5 paired units the smallest exact two-sided p is 0.0625
 
-.summary_cols <- c("tf", "status", "input", "training_samples", "training_cell_types", "n_bound", "n_unbound",
+.summary_cols <- c("tf", "model", "status", "input", "training_samples", "training_cell_types", "n_bound", "n_unbound",
                    "evaluation", "n_held_out", "tf_specific_auroc", "tf_specific_auprc", "random_tf",
                    "random_tf_specific_auroc", "random_tf_specific_auprc", "enough_data", "beats_random_tf",
                    "beats_random_tf_p", "same_genome_input", "ready_made_evaluation", "ready_made_n_held_out",
@@ -65,122 +66,172 @@
   utils::write.table(x, path, sep = "\t", quote = FALSE, row.names = FALSE, na = "")
 }
 
-.train_many <- function(obj, tfs, cfg, input, motif, evaluate, fasta, out_dir) {
-  if (is.null(out_dir)) stop("give out_dir to train several TFs (one folder per TF is written there)", call. = FALSE)
-  tfs <- unique(as.character(tfs))
-  if (!is.null(motif) && length(tfs) > 1L && is.null(names(motif)))
-    stop("with several TFs, give motif as a list named by TF, for example list(GATA1 = ...)", call. = FALSE)
-  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  md <- obj$metadata
-  lab <- md[md$assay %in% .label_assays & md$role == "training_label", , drop = FALSE]
-  n_tfs <- length(unique(toupper(lab$tf)))
-  rows <- lapply(tfs, function(tf) {
-    given <- tf
-    lab <- tryCatch(.label_name(md, tf, obj$genome), error = function(e) NULL)
-    if (!is.null(lab)) tf <- lab  # the TF's name in your metadata (when you gave another name of it)
-    s <- stats::setNames(as.list(rep(NA, length(.summary_cols))), .summary_cols)
-    s$tf <- tf
-    dir <- file.path(out_dir, tf)
-    dir.create(dir, showWarnings = FALSE)
-    mot <- if (length(tfs) > 1L || !is.null(names(motif))) motif[[given]] else motif
-    checks <- data.frame(check = c("enough data", "beats random TF", "same genome and data type",
-                                   "ready-made model"), result = NA_character_, detail = "")
-    res <- tryCatch(.train_one(obj, tf, cfg, input, mot, evaluate, fasta, .partners(md, tf), .min_regions),
-                    error = function(e) e)
-    if (inherits(res, "error")) {
-      s$status <- "error"
-      s$reason <- conditionMessage(res)
-      checks$result <- "not run"
-      .write_tsv(checks, file.path(dir, "checks.tsv"))
-      return(s)
-    }
-    s$input <- res$input
-    s$training_samples <- length(res$rows)
-    s$training_cell_types <- length(unique(vapply(res$rows, `[[`, "", "cell_type")))
-    s$n_bound <- res$n_bound
-    s$n_unbound <- res$n_unbound
-    enough <- res$n_bound >= .min_regions && res$n_unbound >= .min_regions
-    s$enough_data <- if (enough) "yes" else "no"
-    checks$result[1L] <- s$enough_data
-    checks$detail[1L] <- sprintf("%d bound and %d unbound regions (needs %d of each)", res$n_bound, res$n_unbound,
-                                 .min_regions)
-    rm <- .ready_made(obj$genome, tf, res$input)
-    if (nrow(rm)) {
-      s$ready_made_evaluation <- rm$evaluation[1L]
-      s$ready_made_n_held_out <- as.integer(rm$n_held_out[1L])
-      s$ready_made_tf_specific_auroc <- as.numeric(rm$tf_specific_auroc[1L])
-      s$ready_made_tf_specific_auprc <- as.numeric(rm$tf_specific_auprc[1L])
-      checks$result[4L] <- "shown"
-      checks$detail[4L] <- sprintf("ready-made %s model: TF-specific AUPRC %s, AUROC %s (%s, n = %s); not compared",
-                                   res$input, rm$tf_specific_auprc[1L], rm$tf_specific_auroc[1L],
-                                   rm$evaluation[1L], rm$n_held_out[1L])
-    } else {
-      checks$result[4L] <- "none"
-      checks$detail[4L] <- paste("no ready-made model for this TF and data type")
-    }
-    if (!enough) {
-      s$status <- "no model"
-      s$reason <- paste("not enough data:", checks$detail[1L])
-      checks$result[2:3] <- "not run"
-      .write_tsv(checks, file.path(dir, "checks.tsv"))
-      return(s)
-    }
-    save_model(res$model, dir)
-    back <- tryCatch(load_model(dir, genome = obj$genome, input = res$input), error = function(e) e)
-    s$same_genome_input <- if (inherits(back, "error")) "no" else "yes"
-    checks$result[3L] <- s$same_genome_input
-    checks$detail[3L] <- if (inherits(back, "error")) conditionMessage(back) else
-      paste0(obj$genome, ", ", res$input, "; every training sample has this data type")
-    ho <- res$model$card$held_out
-    if (length(ho)) {
-      ho <- do.call(rbind, lapply(ho, as.data.frame, stringsAsFactors = FALSE))
-      .write_tsv(ho, file.path(dir, "held_out.tsv"))
-      s$evaluation <- ho$evaluation[1L]
-      s$n_held_out <- nrow(ho)
-      s$tf_specific_auroc <- .med(ho$tf_specific_auroc)
-      s$tf_specific_auprc <- .med(ho$tf_specific_auprc)
-      if ("random_tf" %in% names(ho)) {
-        s$random_tf <- paste(sort(unique(stats::na.omit(ho$random_tf)), method = "radix"), collapse = ",")
-        s$random_tf_specific_auroc <- .med(ho$random_tf_specific_auroc)
-        s$random_tf_specific_auprc <- .med(ho$random_tf_specific_auprc)
-      }
-      cr <- .check_random(ho, n_tfs)
-      s$beats_random_tf <- cr$result
-      s$beats_random_tf_p <- cr$p
-      checks$result[2L] <- cr$result
-      checks$detail[2L] <- paste0("TF-specific AUPRC on held-out data, own TF vs random TF (",
-                                  if (is.na(s$random_tf)) "none" else s$random_tf,
-                                  "); exact two-sided Wilcoxon signed-rank",
-                                  if (!is.na(cr$p)) sprintf(", p = %.3g", cr$p) else "")
-    } else {
-      s$beats_random_tf <- "not run (evaluate = FALSE)"
-      checks$result[2L] <- s$beats_random_tf
-    }
-    s$status <- "trained"
-    flags <- c(if (s$beats_random_tf == "no") "does not beat the random TF")
-    s$reason <- if (length(flags)) paste("check failed:", paste(flags, collapse = "; ")) else NA_character_
-    .write_tsv(checks, file.path(dir, "checks.tsv"))
-    s
-  })
-  out <- do.call(rbind, lapply(rows, as.data.frame, stringsAsFactors = FALSE))
+.int_cols <- c("training_samples", "training_cell_types", "n_bound", "n_unbound", "n_held_out",
+               "ready_made_n_held_out")
+
+.summary_frame <- function(rows) {
+  out <- do.call(rbind, lapply(rows, function(s) as.data.frame(s[.summary_cols], stringsAsFactors = FALSE)))
+  for (c in .int_cols) out[[c]] <- as.integer(out[[c]])
+  for (c in setdiff(.summary_cols, c(.int_cols, "tf_specific_auroc", "tf_specific_auprc", "random_tf_specific_auroc",
+                                     "random_tf_specific_auprc", "beats_random_tf_p", "ready_made_tf_specific_auroc",
+                                     "ready_made_tf_specific_auprc")))
+    out[[c]] <- as.character(out[[c]])
+  for (c in c("tf_specific_auroc", "tf_specific_auprc", "random_tf_specific_auroc", "random_tf_specific_auprc",
+              "beats_random_tf_p", "ready_made_tf_specific_auroc", "ready_made_tf_specific_auprc"))
+    out[[c]] <- as.numeric(out[[c]])
   rownames(out) <- NULL
-  .write_tsv(out, file.path(out_dir, "summary.tsv"))
   out
 }
 
-# Every model in a folder written by train_tfbs_model(out_dir = ...): subfolders with a model.json.
-.load_model_dir <- function(path, genome) {
-  if (!dir.exists(path)) stop("model folder not found: ", path, call. = FALSE)
-  subs <- sort(list.dirs(path, recursive = FALSE), method = "radix")
-  subs <- subs[file.exists(file.path(subs, "model.json"))]
-  if (!length(subs)) stop("no models in ", path, " (no subfolder with a model.json)", call. = FALSE)
-  ms <- lapply(subs, function(d) {
-    m <- load_model(d, genome = genome)
-    if (toupper(m$card$tf) != toupper(basename(d)))
-      stop("model folder ", d, " holds a model for ", m$card$tf, "; the folder name must be the TF", call. = FALSE)
-    m
+# Held-out records can differ in fields (random_tf is missing where no other TF
+# was scored); fill the missing fields with NA before binding.
+.records_table <- function(recs) {
+  if (!length(recs)) return(NULL)
+  cols <- unique(unlist(lapply(recs, names)))
+  do.call(rbind, lapply(recs, function(r) {
+    r[setdiff(cols, names(r))] <- NA
+    as.data.frame(r[cols], stringsAsFactors = FALSE)
+  }))
+}
+
+.train_store_one <- function(obj, tf, name, cfg, input, motif, evaluate, fasta, overwrite, n_tfs, single) {
+  md <- obj$metadata
+  lab <- tryCatch(.label_name(md, tf, obj$genome), error = function(e) NULL)
+  if (!is.null(lab)) tf <- lab  # the TF's name in your metadata (when you gave another name of it)
+  s <- stats::setNames(as.list(rep(NA, length(.summary_cols))), .summary_cols)
+  s$tf <- tf
+  s$model <- ""
+  checks <- data.frame(check = c("enough data", "beats random TF", "same genome and data type", "ready-made model"),
+                       result = NA_character_, detail = "")
+  res <- tryCatch(.train_one(obj, tf, cfg, input, motif, evaluate, fasta, .partners(md, tf), .min_regions),
+                  error = function(e) e)
+  if (inherits(res, "error")) {
+    if (single) stop(res)
+    s$status <- "error"
+    s$reason <- conditionMessage(res)
+    return(s)
+  }
+  s$input <- res$input
+  s$training_samples <- length(res$rows)
+  s$training_cell_types <- length(unique(vapply(res$rows, `[[`, "", "cell_type")))
+  s$n_bound <- res$n_bound
+  s$n_unbound <- res$n_unbound
+  enough <- res$n_bound >= .min_regions && res$n_unbound >= .min_regions
+  s$enough_data <- if (enough) "yes" else "no"
+  checks$result[1L] <- s$enough_data
+  checks$detail[1L] <- sprintf("%d bound and %d unbound regions (needs %d of each)", res$n_bound, res$n_unbound,
+                               .min_regions)
+  rm <- .ready_made(obj$genome, tf, res$input)
+  if (nrow(rm)) {
+    s$ready_made_evaluation <- rm$evaluation[1L]
+    s$ready_made_n_held_out <- as.integer(rm$n_held_out[1L])
+    s$ready_made_tf_specific_auroc <- as.numeric(rm$tf_specific_auroc[1L])
+    s$ready_made_tf_specific_auprc <- as.numeric(rm$tf_specific_auprc[1L])
+    checks$result[4L] <- "shown"
+    checks$detail[4L] <- sprintf("ready-made %s model: TF-specific AUPRC %s, AUROC %s (%s, n = %s); not compared",
+                                 res$input, rm$tf_specific_auprc[1L], rm$tf_specific_auroc[1L],
+                                 rm$evaluation[1L], rm$n_held_out[1L])
+  } else {
+    checks$result[4L] <- "none"
+    checks$detail[4L] <- "no ready-made model for this TF and data type"
+  }
+  if (!enough || is.null(res$model)) {
+    s$status <- "no model"
+    s$reason <- paste0("not enough data: ", checks$detail[1L], "; nothing stored")
+    if (single) stop(tf, ": ", s$reason, call. = FALSE)
+    return(s)
+  }
+  full <- .full_name(tf, name)
+  model <- res$model
+  ho <- model$card$held_out
+  ho <- .records_table(ho)
+  if (!is.null(ho)) {
+    s$evaluation <- ho$evaluation[1L]
+    s$n_held_out <- nrow(ho)
+    s$tf_specific_auroc <- .med(ho$tf_specific_auroc)
+    s$tf_specific_auprc <- .med(ho$tf_specific_auprc)
+    if ("random_tf" %in% names(ho)) {
+      r <- sort(unique(stats::na.omit(ho$random_tf)), method = "radix")
+      s$random_tf <- if (length(r)) paste(r, collapse = ",") else NA_character_
+      s$random_tf_specific_auroc <- .med(ho$random_tf_specific_auroc)
+      s$random_tf_specific_auprc <- .med(ho$random_tf_specific_auprc)
+    }
+    cr <- .check_random(ho, n_tfs)
+    s$beats_random_tf <- cr$result
+    s$beats_random_tf_p <- cr$p
+    checks$result[2L] <- cr$result
+    checks$detail[2L] <- paste0("TF-specific AUPRC on held-out data, own TF vs random TF (",
+                                if (is.na(s$random_tf)) "none" else s$random_tf,
+                                "); exact two-sided Wilcoxon signed-rank",
+                                if (!is.na(cr$p)) sprintf(", p = %.3g", cr$p) else "")
+  } else {
+    s$beats_random_tf <- "not run (evaluate = FALSE)"
+    checks$result[2L] <- s$beats_random_tf
+  }
+  model$card$name <- full
+  model$card$held_out_auprc <- if (!is.null(ho)) signif(s$tf_specific_auprc, 6) else NA
+  s$model <- full
+  s$status <- "trained"
+  if (identical(s$beats_random_tf, "no")) s$reason <- "check failed: does not beat the random TF"
+  save <- function(d) {
+    .write_model(model, d)
+    back <- tryCatch(.read_model(d, genome = obj$genome, input = res$input), error = function(e) e)
+    s$same_genome_input <<- if (inherits(back, "error")) "no" else "yes"
+    checks$result[3L] <<- s$same_genome_input
+    checks$detail[3L] <<- if (inherits(back, "error")) conditionMessage(back) else
+      paste0(obj$genome, ", ", res$input, "; every training sample has this data type")
+    .write_tsv(checks, file.path(d, "checks.tsv"))
+    if (!is.null(ho)) .write_tsv(ho, file.path(d, "held_out.tsv"))
+    .write_tsv(.summary_frame(list(s)), file.path(d, "summary.tsv"))
+  }
+  .store_write(save, obj$genome, full, overwrite)
+  s
+}
+
+# Train TFs into the model store under `<TF>_<name>`; returns the summary table (one row per TF).
+.train_store <- function(obj, tfs, name, cfg, input, motif, evaluate, fasta, overwrite) {
+  .check_name(name)
+  tfs <- unique(as.character(tfs))
+  if (!is.null(motif) && length(tfs) > 1L && is.null(names(motif)))
+    stop("with several TFs, give motif as a list named by TF, for example list(GATA1 = ...)", call. = FALSE)
+  md <- obj$metadata
+  if (!overwrite) {  # stop before any training when a name is taken
+    for (tf in tfs) {
+      lab <- tryCatch(.label_name(md, tf, obj$genome), error = function(e) NULL)
+      old <- .store_find(obj$genome, .full_name(if (is.null(lab)) tf else lab, name))
+      if (!is.null(old))
+        stop("a model named ", basename(old), " already exists; choose another name or set overwrite = TRUE",
+             call. = FALSE)
+    }
+  }
+  lab <- md[md$assay %in% .label_assays & md$role == "training_label", , drop = FALSE]
+  n_tfs <- length(unique(toupper(lab$tf)))
+  rows <- lapply(tfs, function(tf) {
+    mot <- if (!is.null(names(motif))) motif[[tf]] else motif
+    .train_store_one(obj, tf, name, cfg, input, mot, evaluate, fasta, overwrite, n_tfs, length(tfs) == 1L)
   })
-  stats::setNames(ms, toupper(vapply(ms, function(m) m$card$tf, "")))
+  .summary_frame(rows)
+}
+
+# Every model in a folder (subfolders with a model.json), keyed by TF; one model per TF.
+.load_model_dir <- function(path, genome) {
+  if (!dir.exists(path))
+    stop("model folder not found: ", path, " (to choose models by name, give them by TF, for example ",
+         "c(GATA1 = \"GATA1_nutrient\"))", call. = FALSE)
+  subs <- list.dirs(path, recursive = FALSE)
+  subs <- subs[file.exists(file.path(subs, "model.json"))]
+  subs <- subs[order(basename(subs), method = "radix")]
+  if (!length(subs)) stop("no models in ", path, " (no subfolder with a model.json)", call. = FALSE)
+  out <- list()
+  for (d in subs) {
+    m <- .read_model(d, genome = genome)
+    k <- toupper(m$card$tf)
+    if (!is.null(out[[k]]))
+      stop("folder ", path, " holds two models for ", m$card$tf, "; keep one model per TF in the folder", call. = FALSE)
+    if (is.null(m$card$name)) m$card$name <- basename(d)
+    out[[k]] <- m
+  }
+  out
 }
 
 # A user's model must fit the sample: same data type(s), and a FASTA when it uses the motif.

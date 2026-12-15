@@ -26,8 +26,8 @@ def main() -> None:
                  file_type="fasta", path=fasta, role="input"),
         ]
     )
-    reg = cg.list_models("hg38", "ATAC")
-    tfs = sorted(reg[reg.kind == "per-TF model"].tf)[:: max(1, len(reg) // n)][:n]
+    reg = cg.list_tfbs_models("hg38", "ATAC")
+    tfs = sorted(reg[reg.model == "craftgrn"].tf)[:: max(1, len(reg) // n)][:n]
     t0 = time.perf_counter()
     obj = cg.create_craftgrn_object(md, out)
     obj = cg.predict_tfbs(obj, tfs, model_dir=bundle, cache=Path(out) / "cache", threads=th, verbose=False)

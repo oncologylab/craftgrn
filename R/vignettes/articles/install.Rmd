@@ -1,0 +1,108 @@
+---
+title: "Install"
+---
+
+CraftGRN is both an R package and a Python package (`craftgrn` in both).
+Install the one you work in; both give the same results.
+
+## R
+
+```r
+install.packages("craftgrn")
+```
+
+- Needs R >= 4.1.
+- Development version:
+  `remotes::install_github("oncologylab/craftgrn", subdir = "R")`.
+
+## Python
+
+```sh
+pip install craftgrn
+```
+
+- Needs Python >= 3.11.
+- This also installs the command line tool `craftgrn`
+  (`craftgrn --help` lists its commands).
+
+## macOS
+
+Install OpenMP first, for both R and Python:
+
+```sh
+brew install libomp
+```
+
+## The ready-made models
+
+The per-TF models are not inside the package.
+They are downloaded from Zenodo
+([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)):
+one file per genome, human (hg38) about 352 MB and mouse (mm10) about 92 MB.
+
+- **First load.**
+  The first time you run `library(craftgrn)` or `import craftgrn` in an
+  interactive session, CraftGRN asks once whether to download the human models
+  now, and then the mouse models.
+  Type `y` to download, or press Enter to skip.
+  The answer is remembered, so you are not asked again.
+  Scripts, tests and batch jobs are never asked.
+- **Otherwise on first use.**
+  `predict_tfbs()` downloads the models of a genome the first time it needs
+  them.
+- **Before working offline.**
+  `download_tfbs_models("hg38")` in R, `cg.download_tfbs_models("hg38")` in
+  Python, or `craftgrn models download --genome hg38` downloads them now.
+
+Each download is checked and kept on your computer, so it happens only once.
+
+| To | Set the environment variable |
+|---|---|
+| keep the models in another folder | `CRAFTGRN_CACHE` |
+| use a copy you downloaded yourself | `CRAFTGRN_MODEL_DIR` |
+| never be asked on first load | `CRAFTGRN_NO_PROMPT=1` |
+
+## Your own models
+
+Models you train with `train_local_tfbs_model()` are kept in one folder on
+your computer, shared by R and Python:
+`tools::R_user_dir("craftgrn", "data")` + `/models`.
+Set `CRAFTGRN_MODEL_STORE` to keep them elsewhere.
+`list_tfbs_models()` shows them next to the ready-made models.
+
+## AlphaGenome 2 (optional)
+
+With an AlphaGenome API key, `predict_tfbs()` can also use AlphaGenome 2
+(Google DeepMind).
+
+- R: install the `reticulate` package and a Python with `alphagenome`.
+- Python: `pip install 'craftgrn[alphagenome]'`.
+- Give the key as `alphagenome_key` or in the environment variable
+  `ALPHAGENOME_API_KEY`.
+
+## Check the install
+
+R:
+
+```r
+library(craftgrn)
+packageVersion("craftgrn")
+head(list_tfbs_models("hg38", "ATAC"))
+```
+
+Python:
+
+```python
+import craftgrn as cg
+print(cg.__version__)
+print(cg.list_tfbs_models("hg38", "ATAC").head())
+```
+
+`list_tfbs_models()` reads tables inside the package and downloads nothing.
+Next: [Get started (R)](../articles/craftgrn.html) or the
+[Python tutorial](python.html).
+
+<nav class="d-flex justify-content-between border-top pt-3 mt-5" aria-label="Previous and next page">
+<a href="../index.html">&larr; Overview</a>
+<a href="module1.html">Module 1 - CraftTFBS &rarr;</a>
+</nav>

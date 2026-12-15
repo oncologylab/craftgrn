@@ -6,19 +6,20 @@
 |---|---|
 | create_craftgrn_object(metadata, output_dir, base_dir) | validate the metadata table, write the project folder |
 | load_craftgrn_object(dir) | reopen a project (metadata, predictions) |
-| list_models(genome, input) / download_models(...) / load_model(path) / save_model(m, path) | shipped model registry and cache |
-| predict_tfbs(obj, tfs, samples, models, fasta, cache, model_dir, threads, target_precision, verbose) | score every region of every input sample |
-| train_tfbs_model(obj, tf, config, input, motif, evaluate) | local per-TF model from the user's ChIP (role training_label) |
+| list_tfbs_models(genome, input, tfs) | one row per TF x input x model (ready-made, AlphaGenome, your stored models), best first, auto_pick flag |
+| download_tfbs_models(genome, tfs, input, cache) | fetch the ready-made bundle ahead of time (not in the docs table) |
+| remove_tfbs_model(name, genome) | delete one of your stored models |
+| predict_tfbs(obj, tfs, samples, models, fasta, cache, model_dir, threads, target_precision, alphagenome_key, verbose) | score every region of every input sample; models argument > metadata assay = model rows > auto pick |
+| train_local_tfbs_model(table, tf, name, config, ..., overwrite) | per-TF models from the user's own table (role training_label) saved in the model store as <TF>_<name> |
 | evaluate_tfbs(obj, tfs, models, ...) | held-out TF-specific AUROC / AUPRC on ChIP with role evaluation |
-| combine_with_pretrained(local, ...) | 0.5 pct(local) + 0.5 pct(shipped) |
 | export_tfbs(obj, path, format, bound_only) | narrowPeak / BED per sample x TF |
 | training_config(...) (R) / TrainingConfig (Python) | tuning grid and sampling settings |
-CLI (Python): craftgrn init / models list|download / tfbs predict.
+CLI (Python): craftgrn init / models list|download|remove / tfbs predict|train|evaluate.
 
 Metadata columns: sample_id, condition, cell_type, replicate, genome (hg38 | mm10), assay (ATAC, DNase, H3K27ac,
 TF_ChIP, CUT&Tag, CUT&RUN, RNA, reference), tf, file_type (narrowPeak, bed, fasta), path, role (input,
 training_label, evaluation). Output obj$tfbs / obj.tfbs: sample_id, tf, chrom, start, end, binding_score,
-binding_call, model, input, source (model | fallback | alphagenome).
+binding_call, model, input, source (craftgrn | alphagenome | fallback | the user's model name), chosen_by (auto | user).
 
 ## AlphaGenome 2 (shared/models/alphagenome_<genome>.tsv; dev/build_bundle.py --ag2, cutoffs dev/apply_cutoffs.py --ag2)
 One line per (tf, input): use = default (picks.csv ag2_selected: AG2 beat the shipped model on held-out cell lines not in

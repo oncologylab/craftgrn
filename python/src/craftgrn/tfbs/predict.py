@@ -1,4 +1,4 @@
-"""predict_tfbs(): score every region of every input sample for the requested TFs with the shipped (or given) models."""
+"""predict_tfbs(): score every region of every input sample for the requested TFs with the picked (or chosen) models."""
 
 from __future__ import annotations
 
@@ -11,23 +11,27 @@ import numpy as np
 import pandas as pd
 
 from craftgrn.core.genome import Fasta
-from craftgrn.core.object import CraftGRN
+from craftgrn.core.object import LABEL_ASSAYS, CraftGRN
 from craftgrn.tfbs import alphagenome as ag2
+from craftgrn.tfbs import choose, store
 from craftgrn.tfbs.features import DENOVO_KEY, MotifSpec, SampleRegions, feature_matrix, pct, sample_regions
 from craftgrn.tfbs.motifs import motif_library
+from craftgrn.tfbs.regions import region_ids
 from craftgrn.tfbs.registry import (
     TFBSModel,
     alphagenome_lines,
     check_local_model,
     cutoff_column,
     fetch_model,
-    load_model,
-    load_model_dir,
+    read_model,
     registry,
 )
 from craftgrn.tfbs.tf_names import check_tf_names
 
-OUT_COLUMNS = ["sample_id", "tf", "chrom", "start", "end", "binding_score", "binding_call", "model", "input", "source"]
+OUT_COLUMNS = [
+    "sample_id", "tf", "chrom", "start", "end", "binding_score", "binding_call",
+    "model", "input", "source", "chosen_by",
+]  # fmt: skip
 AG2_LABEL = {"default": "AlphaGenome 2 (default with a key)", "fallback": "AlphaGenome 2 (fallback)"}
 AG2_THREADS = 8  # parallel API requests
 
@@ -42,8 +46,6 @@ def motif_spec(m: TFBSModel) -> tuple[MotifSpec | None, str]:
     A model archive may carry its own matrices (motif.jaspar / denovo_motif.jaspar). When its card names matrices
     per part (`motif_parts`, e.g. {'K': ['MA0466.4']} for an H3K27ac model trained on JASPAR 2024 scores), each
     part of the sample is scanned with those; parts it does not name use the built-in library matrices."""
-    if m.parts is not None:
-        return None, ""
     tf, genome = m.card["tf"], m.card["genome"]
     need = {"f_pwm", "f_dn"} & set(m.features + m.card.get("prior_features", []))
     if not need:
@@ -69,18 +71,8 @@ def motif_spec(m: TFBSModel) -> tuple[MotifSpec | None, str]:
     return {u: [c for _, c in mats] for u, mats in named}, key
 
 
-def _specs(m: TFBSModel, genome: str) -> list[tuple[MotifSpec | None, str]]:
-    """Motif specs of a model and of the parts of a combined model."""
-    if m.parts is not None:
-        return [x for p in m.parts for x in _specs(p, genome)]
-    return [motif_spec(m)]
-
-
 def score_model(m: TFBSModel, sr: SampleRegions, served_as: str = "native", threads: int = 1) -> np.ndarray:
     """Score one model on one sample's regions (start model, TF prior model, or their 50 / 50 percentile blend)."""
-    if m.parts is not None:
-        loc, shp = m.parts
-        return 0.5 * pct(score_model(loc, sr, served_as, threads)) + 0.5 * pct(score_model(shp, sr, served_as, threads))
     motif, mkey = motif_spec(m)
     start = _booster(m.start_model).predict(
         feature_matrix(sr, m.features, motif, mkey, served_as=served_as), num_threads=threads
@@ -141,7 +133,7 @@ def predict_tfbs(
     obj: CraftGRN,
     tfs: Sequence[str] | None = None,
     samples: Sequence[str] | None = None,
-    models: dict[str, TFBSModel] | str | os.PathLike[str] | None = None,
+    models: dict[str, str] | str | os.PathLike[str] | None = None,
     fasta: str | None = None,
     cache: str | os.PathLike[str] | None = None,
     model_dir: str | os.PathLike[str] | None = None,
@@ -153,14 +145,20 @@ def predict_tfbs(
     """Predict where transcription factors bind in your samples.
 
     For each sample, takes the open regions of DNA (the peaks in your ATAC-seq, DNase-seq or H3K27ac files) and scores
-    how likely each transcription factor (TF) is to bind there. By default it uses the ready-made CraftGRN models, one
-    per TF. For a TF without a model it uses a simpler score from the TF's DNA motif. You can also give your own models.
+    how likely each transcription factor (TF) is to bind there.
 
-    With an AlphaGenome API key, some TFs are scored by AlphaGenome 2 instead: a Google DeepMind model that predicts TF
-    binding from the DNA sequence alone. It is used for the TFs where it beat the CraftGRN model in testing, and for
-    TFs without a CraftGRN model when AlphaGenome has data for them (:func:`list_models` does not list these; see the
-    Module 1 guide). Without a key nothing changes. Privacy: with a key, the DNA coordinates of your regions (not your
-    data files) are sent to Google's AlphaGenome service.
+    Each TF is scored by one model. Unless you choose, CraftGRN picks the best one for each TF and data type from:
+
+    * ``"craftgrn"``: the ready-made CraftGRN model;
+    * ``"alphagenome"``: AlphaGenome 2, a Google DeepMind model that predicts TF binding from the DNA sequence alone.
+      Used only with an AlphaGenome API key. Privacy: with a key, the DNA coordinates of your regions (not your data
+      files) are sent to Google's AlphaGenome service;
+    * your own models, made with :func:`train_local_tfbs_model`.
+
+    If your metadata table has ChIP peaks of the TF with role ``evaluation``, every candidate is tested on them and
+    the one with the highest TF-specific AUPRC wins; a message names it. Otherwise the candidates' scores from their
+    own tests decide (:func:`list_tfbs_models` shows them). A TF with no model gets a simple score from its DNA motif
+    (``"fallback"``).
 
     Each region gets two values:
 
@@ -169,7 +167,7 @@ def predict_tfbs(
     * ``binding_call``: ``"bound"`` or ``"unbound"``, from a cutoff on ``binding_score``. The cutoff is set so that
       about ``target_precision`` of the regions called bound were truly bound when the model was tested on cell types
       it had not seen. The real share on your data can differ. ``binding_call`` is empty (NA) when a model has no such
-      cutoff; :func:`list_models` says which models have one.
+      cutoff; :func:`list_tfbs_models` says which models have one.
 
     If a sample has more than one peak file, their regions are combined.
 
@@ -182,11 +180,13 @@ def predict_tfbs(
         type (this can take a while).
     samples : sequence of str or None, default None
         Which samples to predict, by sample_id, for example ``["A"]``. None uses all samples.
-    models : dict of str to TFBSModel, folder path or None, default None
-        Your own models, if you trained any. None uses the ready-made CraftGRN models. Give a dict with one model per
-        TF, keyed by the TF, for example ``{"CTCF": my_model}``. Make models with :func:`train_tfbs_model`, or read
-        saved ones with :func:`load_model`. Or give the folder written by ``train_tfbs_model(out_dir=...)`` to use
-        every model in it, for example ``models="my_models"``.
+    models : dict, folder path or None, default None
+        Choose the model of some TFs yourself. None lets CraftGRN pick for every TF. Give a dict keyed by TF, for
+        example ``{"GATA1": "GATA1_nutrient", "TAL1": "craftgrn"}``: each value is ``"craftgrn"``, ``"alphagenome"``,
+        the name of one of your models (see :func:`list_tfbs_models`) or the folder of a model. TFs you do not name
+        are picked automatically. You can also give a folder that holds one model folder per TF. Rows of your
+        metadata table with assay ``model`` (tf = the TF, path = the model name) choose models too; this argument
+        wins over them.
     fasta : str or None, default None
         Path of the genome sequence (FASTA file), needed to score DNA motifs. None uses the FASTA listed in your
         metadata table.
@@ -211,9 +211,10 @@ def predict_tfbs(
     -------
     CraftGRN
         The same object with the predictions added as a table in ``obj.tfbs``, one row per sample, TF and region.
-        Columns: sample_id, tf, chrom, start, end, binding_score, binding_call, model (which model made the prediction),
-        input (the data type used) and source (``"model"``, ``"fallback"`` for the motif score, or ``"alphagenome"``).
-        The table is also saved in the project folder as ``tfbs_predictions.tsv.gz``.
+        Columns: sample_id, tf, chrom, start, end, binding_score, binding_call, model (a description of the model),
+        input (the data type used), source (``"craftgrn"``, ``"alphagenome"``, ``"fallback"`` or the name of your
+        model) and chosen_by (``"auto"`` or ``"user"``). The table is also saved in the project folder as
+        ``tfbs_predictions.tsv.gz``.
 
     Examples
     --------
@@ -222,12 +223,12 @@ def predict_tfbs(
     >>> from craftgrn.core.resources import shared_path
     >>> example_dir = shared_path("example")
     >>> obj = cg.create_craftgrn_object(example_dir / "metadata.tsv", tempfile.mkdtemp())
-    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
-    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": model}, verbose=False)
-    >>> list(obj.tfbs.columns)
-    ['sample_id', 'tf', 'chrom', 'start', 'end', 'binding_score', 'binding_call', 'model', 'input', 'source']
+    >>> my_model = example_dir / "models" / "CTCF_ATAC"
+    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": my_model}, verbose=False)
+    >>> obj.tfbs[["tf", "source", "chosen_by"]].iloc[0].tolist()
+    ['CTCF', 'CTCF_ATAC', 'user']
 
-    Shipped models (downloads the hg38 model bundle, about 352 MB, on first use):
+    Ready-made models (downloads the hg38 model bundle, about 352 MB, on first use):
 
     >>> obj = cg.predict_tfbs(obj, tfs=["CTCF", "FOXA1"])  # doctest: +SKIP
 
@@ -244,86 +245,78 @@ def predict_tfbs(
     sids = list(dict.fromkeys(ins.sample_id)) if samples is None else list(samples)
     if not sids:
         raise ValueError("no input samples (ATAC / DNase / H3K27ac peak files with role 'input')")
-    if isinstance(models, (str, os.PathLike)):
-        models = load_model_dir(models, g)
-    models = {k.upper(): v for k, v in (models or {}).items()}
+    specs = choose.user_specs(md, models, g)
+    mine = {str(c["tf"]).upper(): str(c["tf"]) for c in store.stored_cards(g).values()}
+    for k, v in specs.items():
+        mine.setdefault(k, str(v.card["tf"]) if isinstance(v, TFBSModel) else k)
     if tfs is not None:
-        tfs = check_tf_names(list(tfs), g, extra=models, unknown="keep", verbose=verbose)
+        tfs = check_tf_names(list(tfs), g, extra=list(mine), unknown="keep", verbose=verbose)
     ag_key = alphagenome_key if alphagenome_key is not None else os.environ.get("ALPHAGENOME_API_KEY", "")
     ag = alphagenome_lines(g)
+    ctx = _Context(obj, fa_obj, cache, model_dir, bool(ag_key), ag_key, specs, verbose)
     out = []
-    loaded: dict[str, TFBSModel] = {}
-    would: set[tuple[str, str]] = set()  # (TF, input) pairs that would use AlphaGenome with a key
     for sid in sids:
         sr = sample_regions(md, sid, g, fa_obj)
         reg = registry(g)
         a = ag[ag.input == sr.input]
-        aline = {t.upper(): r for t, (_, r) in zip(a.tf, a.iterrows())}
-        want = list(tfs) if tfs is not None else sorted(set(reg[reg.input == sr.input].tf) | set(models))
-        if tfs is None:  # every TF: add the TFs that only AlphaGenome scores for this input
-            have = {t.upper() for t in want}
-            extra = {t for t in a.tf if t.upper() not in have}
-            if ag_key:
-                want = sorted(set(want) | extra)
+        if tfs is not None:
+            want = list(tfs)
+        else:
+            names = {t.upper(): t for t in reg[reg.input == sr.input].tf}
+            for k, v in mine.items():
+                names.setdefault(k, v)
+            if ag_key:  # every TF: add the TFs that only AlphaGenome scores for this input
+                for t in a.tf:
+                    names.setdefault(t.upper(), t)
             else:
-                would |= {(t.upper(), sr.input) for t in extra}
-        jobs: list[tuple[str, Any, str, str, float]] = []  # (tf, model or fallback line, how, label, cutoff)
-        agjobs: list[tuple[str, pd.Series]] = []  # (tf, AlphaGenome line)
+                ctx.would |= {(t.upper(), sr.input) for t in a.tf if t.upper() not in names}
+            want = sorted(names.values())
+        jobs: list[tuple[str, Any, str, str, float, str, str]] = []  # (tf, model or line, how, label, cut, source, by)
+        agjobs: list[tuple[str, pd.Series, str]] = []  # (tf, AlphaGenome line, chosen_by)
         for tf in want:
-            local = models.get(tf.upper())
-            if local is not None:
-                if local.card["genome"] != g:
-                    raise ValueError(f"model for {tf} is for {local.card['genome']}, object is {g}")
-                check_local_model(local, tf, sr, fa_obj)
-                jobs.append(
-                    (
-                        tf,
-                        local,
-                        "native",
-                        "local model",
-                        float(local.card.get(ccol, np.nan)),
-                    )
-                )
-                continue
-            al = aline.get(tf.upper())
-            hit = resolve(g, tf, sr.input)
-            if al is not None and (al.use == "default" or hit is None or hit[0].kind != "model"):
-                if ag_key:
-                    agjobs.append((tf, al))
-                    continue
-                would.add((tf.upper(), sr.input))
-            if hit is None:
+            c, by = ctx.pick(tf, sr)
+            if c is None:
                 if verbose:
                     print(f"[craftgrn] {sid}: no model or fallback for {tf} with input {sr.input}; skipped")
                 continue
-            e, how = hit
-            if e.kind != "model":
-                jobs.append((tf, e, "fallback", e.kind.replace("_", " "), float(e[ccol])))
-                continue
-            if e.archive not in loaded:
-                loaded[e.archive] = load_model(fetch_model(e, cache, model_dir), genome=g)
-            note = ", partial input; cutoff from native input)" if how == "partial" else ")"
-            label = f"{e.input} model (tier {e.tier}{note}"
-            jobs.append((tf, loaded[e.archive], "partial" if how == "partial" else "native", label, float(e[ccol])))
+            if c.kind == "alphagenome":
+                assert c.line is not None
+                agjobs.append((tf, c.line, by))
+            elif c.kind == "fallback":
+                assert c.line is not None
+                jobs.append(
+                    (tf, c.line, "fallback", c.line.kind.replace("_", " "), float(c.line[ccol]), "fallback", by)
+                )
+            elif c.kind == "craftgrn":
+                e = c.line
+                assert e is not None
+                note = ", partial input; cutoff from native input)" if c.how == "partial" else ")"
+                how = "partial" if c.how == "partial" else "native"
+                jobs.append((tf, ctx.ready(e), how, f"{e.input} model (tier {e.tier}{note}", float(e[ccol]), "craftgrn",
+                             by))  # fmt: skip
+            else:
+                m = choose.load(c, g)
+                jobs.append((tf, m, "native", f"your model ({m.card['input']})", float(m.card.get(ccol, np.nan)),
+                             c.name, by))  # fmt: skip
         # one threaded motif scan per sample for every TF (the region sequences are read once)
         req: dict[str, MotifSpec] = {}
-        for _, mo, how, _, _ in jobs:
-            for spec, key in _specs(mo, g) if how != "fallback" else [fallback_spec(mo.tf, g)]:
-                if spec is not None:
-                    req[key] = spec
+        for _, mo, how, _, _, _, _ in jobs:
+            spec, key = motif_spec(mo) if how != "fallback" else fallback_spec(mo.tf, g)
+            if spec is not None:
+                req[key] = spec
         if req:
             sr.prefetch(req, threads)
-        for tf, mo, how, label, cut in jobs:
+        for tf, mo, how, label, cut, source, by in jobs:
             s = score_fallback(mo.kind, sr, mo.tf, g) if how == "fallback" else score_model(mo, sr, how, threads)
             call = None if np.isnan(cut) else np.where(s >= cut, "bound", "unbound")
-            out.append(_frame(sid, tf, sr, s, call, label, "fallback" if how == "fallback" else "model"))
+            out.append(_frame(sid, tf, sr, s, call, label, source, by))
         if agjobs:
             out += _alphagenome(sid, sr, g, agjobs, ag_key, ccol, obj.project / "alphagenome_cache", verbose)
         if verbose:
             print(f"[craftgrn] {sid}: {len(sr)} regions ({sr.input}), {len(want)} TF(s) requested")
-    if would and verbose:
+    if ctx.would and verbose:
         print(
-            f"[craftgrn] {len({t for t, _ in would})} TF(s) would be scored by AlphaGenome 2 with an AlphaGenome "
+            f"[craftgrn] {len({t for t, _ in ctx.would})} TF(s) would be scored by AlphaGenome 2 with an AlphaGenome "
             "API key (argument alphagenome_key or environment variable ALPHAGENOME_API_KEY)"
         )
     obj.tfbs = pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=OUT_COLUMNS)
@@ -331,18 +324,161 @@ def predict_tfbs(
     return obj
 
 
+def _fmt(x: float) -> str:
+    return "no score" if np.isnan(x) else f"{x:.3f}"
+
+
+class _Context:
+    """State of one predict_tfbs() call: loaded models, your choices and the pick of each TF and input."""
+
+    def __init__(
+        self, obj: CraftGRN, fa: Fasta | None, cache: Any, model_dir: Any, with_key: bool, key: str,
+        specs: dict[str, Any], verbose: bool,
+    ) -> None:  # fmt: skip
+        self.obj, self.g, self.fa, self.cache, self.model_dir = obj, obj.genome, fa, cache, model_dir
+        self.with_key, self.key, self.specs, self.verbose = with_key, key, specs, verbose
+        self.loaded: dict[str, TFBSModel] = {}
+        self.picks: dict[tuple[str, str], tuple[choose.Candidate | None, str]] = {}
+        self.would: set[tuple[str, str]] = set()  # (TF, input) pairs that would use AlphaGenome with a key
+        self.eval_regions: dict[str, SampleRegions] = {}
+
+    def ready(self, e: pd.Series) -> TFBSModel:
+        if e.archive not in self.loaded:
+            self.loaded[e.archive] = read_model(fetch_model(e, self.cache, self.model_dir), genome=self.g)
+        return self.loaded[e.archive]
+
+    def pick(self, tf: str, sr: SampleRegions) -> tuple[choose.Candidate | None, str]:
+        spec = self.specs.get(tf.upper())
+        if spec is not None:  # your choice: checked against every sample
+            c = self._user(tf, sr, spec)
+            return c, "user"
+        k = (tf.upper(), sr.input)
+        if k not in self.picks:
+            self.picks[k] = (self._auto(tf, sr), "auto")
+        return self.picks[k]
+
+    def _user(self, tf: str, sr: SampleRegions, spec: Any) -> choose.Candidate | None:
+        r = choose.resolve_user(spec, self.g)
+        if r == store.READY_MADE:
+            cands = [c for c in choose.ready_made(self.g, tf, sr.input, False, resolve) if c.kind != "alphagenome"]
+            return cands[0] if cands else None
+        if r == store.ALPHAGENOME:
+            a = alphagenome_lines(self.g)
+            a = a[(a.tf.str.upper() == tf.upper()) & (a.input == sr.input)]
+            if a.empty:
+                raise ValueError(f"AlphaGenome cannot score {tf} on {sr.input}; see list_tfbs_models('{self.g}')")
+            if not self.with_key:
+                raise ValueError(
+                    f"you chose alphagenome for {tf}: give an AlphaGenome API key (argument alphagenome_key or "
+                    "environment variable ALPHAGENOME_API_KEY)"
+                )
+            return choose.Candidate("alphagenome", "alphagenome", 0, line=a.iloc[0])
+        assert isinstance(r, choose.Candidate)
+        m = choose.load(r, self.g)
+        if m.card["genome"] != self.g:
+            raise ValueError(f"model for {tf} is for {m.card['genome']}, object is {self.g}")
+        check_local_model(m, tf, sr, self.fa)
+        return r
+
+    def _auto(self, tf: str, sr: SampleRegions) -> choose.Candidate | None:
+        cands = choose.ready_made(self.g, tf, sr.input, self.with_key, resolve)
+        if not self.with_key:
+            a = alphagenome_lines(self.g)
+            a = a[(a.tf.str.upper() == tf.upper()) & (a.input == sr.input)]
+            has_model = any(c.kind == "craftgrn" for c in cands)
+            if len(a) and (a.use.iloc[0] == "default" or not has_model):
+                self.would.add((tf.upper(), sr.input))
+        cands += [u for u in choose.user_candidates(self.g, tf) if u.card and choose.fits(u.card, sr, self.fa)]
+        models = [c for c in cands if c.kind != "fallback"]
+        if not models:
+            return cands[0] if cands else None
+        if len(models) == 1:
+            return models[0]
+        ev = self._eval_samples(tf, sr.input)
+        if ev:
+            vals = {c.name: self._eval_auprc(c, tf, ev) for c in models}
+            if not all(np.isnan(v) for v in vals.values()):
+                best = choose.order([choose.Candidate(c.name, c.kind, c.priority, vals[c.name]) for c in models])[0]
+                win = next(c for c in models if c.name == best.name)
+                if self.verbose:
+                    rest = ", ".join(f"{c.name} {_fmt(vals[c.name])}" for c in models if c is not win)
+                    print(
+                        f"[craftgrn] {tf} ({sr.input}): {win.name} picked, TF-specific AUPRC {_fmt(vals[win.name])} "
+                        f"on your evaluation data (n = {len(ev)}; {rest})"
+                    )
+                return win
+        ranked = choose.order(models)
+        if self.verbose:
+            rest = ", ".join(f"{c.name} {_fmt(c.auprc)}" for c in ranked[1:])
+            print(
+                f"[craftgrn] {tf} ({sr.input}): {ranked[0].name} picked by held-out TF-specific AUPRC "
+                f"{_fmt(ranked[0].auprc)} ({rest}; different tests)"
+            )
+        return ranked[0]
+
+    def _eval_samples(self, tf: str, input: str) -> list[str]:
+        md = self.obj.metadata
+        ev = md[md.assay.isin(LABEL_ASSAYS) & (md.role == "evaluation") & (md.tf.str.upper() == tf.upper())]
+        out = []
+        for sid in sorted(set(ev.sample_id)):
+            er = self._eval_region(sid)
+            if er is not None and er.input == input:
+                out.append(sid)
+        return out
+
+    def _eval_region(self, sid: str) -> SampleRegions | None:
+        if sid not in self.eval_regions:
+            md = self.obj.metadata
+            if not (md.assay.isin(("ATAC", "DNase", "H3K27ac")) & (md.role == "input") & (md.sample_id == sid)).any():
+                return None
+            self.eval_regions[sid] = sample_regions(md, sid, self.g, self.fa)
+        return self.eval_regions[sid]
+
+    def _eval_auprc(self, c: choose.Candidate, tf: str, sids: list[str]) -> float:
+        from craftgrn.tfbs.train import _metrics, chip_labels
+
+        md = self.obj.metadata
+        vals = []
+        for sid in sids:
+            er = self.eval_regions[sid]
+            files = md[md.assay.isin(LABEL_ASSAYS) & (md.role == "evaluation") & (md.sample_id == sid)
+                       & (md.tf.str.upper() == tf.upper())]  # fmt: skip
+            bound = chip_labels(er, files, self.g, 50000)[1]
+            if c.kind == "alphagenome":
+                assert c.line is not None
+                lines = [(tf, c.line.factors.split(";"), c.line.conditions.split(";"))]
+                reg = er.regions
+                s = ag2.score_peaks(self.g, reg.chrom.to_numpy(), reg.start.to_numpy(), reg.end.to_numpy(), lines,
+                                    self.obj.project / "alphagenome_cache", api_key=self.key,
+                                    threads=AG2_THREADS)[:, 0]  # fmt: skip
+                if np.isnan(s).all():
+                    vals.append(float("nan"))
+                    continue
+                s = np.where(np.isnan(s), np.nanmin(s) - 1, s)
+            elif c.kind == "craftgrn":
+                assert c.line is not None
+                s = score_model(self.ready(c.line), er, "partial" if c.how == "partial" else "native")
+            else:
+                s = score_model(choose.load(c, self.g), er, "native")
+            sig = er.atac if er.atac is not None else er.k27
+            assert sig is not None
+            vals.append(_metrics(bound, s, sig, region_ids(er.regions).to_numpy())["tf_specific_auprc"])
+        v = np.asarray(vals, np.float64)
+        return float(np.nanmedian(v)) if (~np.isnan(v)).any() else float("nan")
+
+
 def _alphagenome(
     sid: str,
     sr: SampleRegions,
     genome: str,
-    agjobs: list[tuple[str, pd.Series]],
+    agjobs: list[tuple[str, pd.Series, str]],
     key: str,
     ccol: str,
     cache: Any,
     verbose: bool,
 ) -> list[pd.DataFrame]:
     """AlphaGenome 2 scores of one sample's regions for the listed TFs (one batched set of API calls)."""
-    lines = [(tf, al.factors.split(";"), al.conditions.split(";")) for tf, al in agjobs]
+    lines = [(tf, al.factors.split(";"), al.conditions.split(";")) for tf, al, _ in agjobs]
     reg = sr.regions
     say = (lambda m: print(f"[craftgrn] {sid}: {m}")) if verbose else None
     sc = ag2.score_peaks(
@@ -357,17 +493,17 @@ def _alphagenome(
         progress=say,
     )
     out = []
-    for k, (tf, al) in enumerate(agjobs):
+    for k, (tf, al, by) in enumerate(agjobs):
         s, cut = sc[:, k], float(al[ccol])
         call = None if np.isnan(cut) else np.where(s >= cut, "bound", "unbound").astype(object)
         if call is not None:
             call[np.isnan(s)] = None
-        out.append(_frame(sid, tf, sr, s, call, AG2_LABEL[al.use], "alphagenome"))
+        out.append(_frame(sid, tf, sr, s, call, AG2_LABEL[al.use], "alphagenome", by))
     return out
 
 
 def _frame(
-    sid: str, tf: str, sr: SampleRegions, s: np.ndarray, call: np.ndarray | None, label: str, source: str
+    sid: str, tf: str, sr: SampleRegions, s: np.ndarray, call: np.ndarray | None, label: str, source: str, by: str
 ) -> pd.DataFrame:
     d = sr.regions[["chrom", "start", "end"]].copy()
     d.insert(0, "tf", tf)
@@ -377,4 +513,5 @@ def _frame(
     d["model"] = label
     d["input"] = sr.input
     d["source"] = source
+    d["chosen_by"] = by
     return d

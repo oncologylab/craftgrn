@@ -9,6 +9,8 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+# keep the models trained here out of your own model store
+Sys.setenv(CRAFTGRN_MODEL_STORE = tempfile("craftgrn_models_"))
 ```
 
 craftgrn predicts where a transcription factor (TF) binds in your samples.
@@ -35,12 +37,6 @@ Sample A has ATAC peaks.
 Sample B has ATAC and H3K27ac peaks.
 Both samples also have CTCF ChIP peaks, which show where CTCF really binds;
 their `role` is `evaluation`, so they are used to test the models.
-Here we change sample A's CTCF peaks to `training_label`,
-so that we can train a small model of our own on them.
-
-```{r}
-md$role[md$assay == "TF_ChIP" & md$sample_id == "A"] <- "training_label"
-```
 
 ## 2. The craftgrn object
 
@@ -61,13 +57,16 @@ In a real project, add the genome FASTA as a row with `assay = reference` and
 
 ## 3. Ready-made models
 
-`list_models()` shows which ready-made model each TF uses for each data type.
-It only reads a table inside the package and downloads nothing.
+`list_tfbs_models()` lists the models for each TF and data type:
+the ready-made CraftGRN model (`craftgrn`), AlphaGenome 2 (`alphagenome`,
+used only with an AlphaGenome key) and the models you trained yourself.
+It reads tables inside the package and downloads nothing.
+Within each TF and data type the best model comes first;
+`auto_pick` marks the model that `predict_tfbs()` uses when you do not choose.
 
 ```{r}
-m <- list_models("hg38", "ATAC")
-head(m[, c("tf", "input", "kind", "tier", "features", "cutoff_p60")])
-table(m$kind)
+m <- list_tfbs_models("hg38", "ATAC", tfs = "CTCF")
+m[, c("tf", "input", "model", "training_tier", "auto_pick")]
 ```
 
 `predict_tfbs(obj, tfs = c("CTCF", "FOXA1"))` would predict CTCF and FOXA1 with
@@ -75,11 +74,13 @@ these models.
 The first time, it downloads the human models (about 352 MB) from Zenodo
 ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)),
 checks the download and keeps it on your computer.
-To stay offline, this vignette uses a small model of its own instead.
+To keep the models elsewhere, set `CRAFTGRN_CACHE`;
+to use a copy you downloaded yourself, set `CRAFTGRN_MODEL_DIR`.
+To stay offline, this vignette trains small models of its own instead.
 
 `supported_tfs()` lists every TF CraftGRN supports, with its other names,
 the data types it has a model for and its tiers.
-`predict_tfbs()` and `train_tfbs_model()` accept the other names too
+`predict_tfbs()` and `train_local_tfbs_model()` accept the other names too
 (for example SCL for TAL1).
 
 ```{r}
@@ -87,28 +88,66 @@ tfs <- supported_tfs(obj)
 tfs[tfs$tf == "TAL1", c("tf", "aliases", "model_inputs", "training_tier")]
 ```
 
-## 4. Train your own model
+## 4. Train your own models
 
-`train_tfbs_model()` trains a model for one TF on the peaks marked
-`training_label`.
-Here a few fixed settings keep it fast.
-Without them, `training_config()` tries the same settings that were tried for
-the ready-made models and keeps the best.
+`train_local_tfbs_model()` trains one model per TF from its own metadata table.
+That table lists the TF's ChIP / CUT&Tag / CUT&RUN peaks with
+`role = training_label` and the open-chromatin peaks of the same samples.
+Here sample B's GATA1 peaks are kept apart (`role = evaluation`) to test the
+model later.
+
+```{r}
+train <- utils::read.delim(file.path(ex, "metadata_training.tsv"), colClasses = "character")
+train$role[train$tf == "GATA1" & train$sample_id == "B"] <- "evaluation"
+train[, c("sample_id", "assay", "tf", "role")]
+```
+
+Each model is saved under a name: the TF plus the word you give
+(`name = "tutorial"` gives `GATA1_tutorial`).
+A few fixed settings keep this example fast.
+Without them, `training_config()` tries the same settings that were tried for the
+ready-made models and keeps the best.
 
 ```{r}
 cfg <- training_config(
   default_params = list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20),
   use_motif = FALSE
 )
-ctcf <- train_tfbs_model(obj, "CTCF", config = cfg, input = "ATAC", evaluate = FALSE)
-ctcf
+s <- train_local_tfbs_model(train, c("GATA1", "TAL1", "CTCF"), "tutorial", config = cfg, base_dir = ex)
+s[, c("tf", "model", "status", "n_bound")]
+```
+
+The summary has one row per TF and these checks:
+
+- **enough data**: at least 50 bound and 50 unbound regions.
+  Here CTCF has too few bound regions, so it gets no model.
+- **beats a random TF**: the model finds its own TF's sites better than those
+  of another TF in the same samples
+  (needs at least 6 held-out comparisons; this tiny example has 1).
+- **same genome and data type** in every training sample.
+- **ready-made model**: its held-out score is shown next to yours.
+
+A TF that fails a check is flagged, and its model is still saved.
+Your models are kept in one folder on your computer, so every later session
+can use them by name; set `CRAFTGRN_MODEL_STORE` to keep them elsewhere.
+Training again under a name that exists stops with an error,
+unless you give `overwrite = TRUE`.
+
+```{r}
+mine <- list_tfbs_models("hg38", "ATAC", tfs = "GATA1")
+mine[mine$model == "GATA1_tutorial", c("tf", "input", "model", "training_tier")]
 ```
 
 ## 5. Predict
 
+`models` says which model to use for which TF.
+TFs you leave out get the best model automatically (the `auto_pick` row above).
+
 ```{r}
-obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = ctcf), verbose = FALSE)
-head(obj$tfbs)
+obj2 <- create_craftgrn_object(train, file.path(project, "with_gata1"), base_dir = ex)
+obj2 <- predict_tfbs(obj2, tfs = "GATA1", models = c(GATA1 = "GATA1_tutorial"), verbose = FALSE)
+names(obj2$tfbs)
+unique(obj2$tfbs[, c("source", "chosen_by")])
 ```
 
 `binding_score`: higher means more likely bound;
@@ -118,6 +157,19 @@ use it to rank the regions of a sample.
 regions called bound were truly bound when the model was tested).
 The ready-made models have cutoffs for 0.5, 0.6 and 0.7.
 A model you train yourself has no tested cutoff, so its calls are empty.
+`source` names the model used and `chosen_by` says whether you chose it
+(`user`) or `predict_tfbs()` did (`auto`).
+
+You can also choose models in the metadata table:
+a row with `assay = model`, `tf = GATA1`, `file_type = model` and
+`path = GATA1_tutorial`.
+If both are given, `models` wins.
+
+When you do not choose and the table has `evaluation` rows for a TF,
+`predict_tfbs()` tests every model of that TF on them and uses the one with the
+highest TF-specific AUPRC (see below).
+Otherwise it uses the model with the best stored test score;
+those scores come from different tests, and the message says so.
 
 ## 6. Evaluate
 
@@ -130,52 +182,27 @@ openness alone, 1 = perfect.
 The all-region values also count open versus closed regions.
 
 ```{r}
-evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = ctcf))
+ev <- evaluate_tfbs(obj2, "GATA1", models = c(GATA1 = "GATA1_tutorial"))
+ev[, c("sample_id", "tf", "model", "tf_specific_auroc", "n_bound")]
 ```
 
 This tiny model only sees ATAC (how open each region is),
-so it cannot tell this TF's sites apart (0.5).
+so it can hardly tell this TF's sites apart.
 The ready-made models also use the TF's DNA motif and, where it helps,
 the sites where the TF binds in public ChIP data.
 
-## 7. Save, reload and export
+## 7. Export, reopen and remove
 
 ```{r}
-path <- save_model(ctcf, file.path(tempdir(), "CTCF_model"))
-load_model(path, genome = "hg38", input = "ATAC")
-files <- export_tfbs(obj, file.path(project, "bed"))
+files <- export_tfbs(obj2, file.path(project, "bed"))
 basename(files)
+again <- load_craftgrn_object(file.path(project, "with_gata1"))
+for (name in s$model[nzchar(s$model)]) remove_tfbs_model(name)
 ```
 
-`combine_with_pretrained(ctcf)` mixes your model with the ready-made model of
-the same TF and data type.
-`load_craftgrn_object(project)` re-opens a saved project.
-
-## 8. Several TFs at once
-
-Give several TFs and a folder.
-Each TF gets its own subfolder with its model and `checks.tsv`;
-`summary.tsv` has one row per TF.
-The checks:
-
-- **enough data**: at least 50 bound and 50 unbound regions.
-- **beats a random TF**: the model finds its own TF's sites better than those
-  of another TF in the same samples
-  (needs at least 6 held-out comparisons; this tiny example has 2).
-- **same genome and data type** in every training sample.
-- **ready-made model**: its held-out score is shown next to yours.
-
-A TF that fails a check is flagged, and its model is still saved.
-Here CTCF has too few bound regions, so it gets no model.
-
-```{r}
-obj2 <- create_craftgrn_object(file.path(ex, "metadata_training.tsv"), tempfile())
-my_models <- file.path(project, "my_models")
-s <- train_tfbs_model(obj2, c("GATA1", "TAL1", "CTCF"), config = cfg, out_dir = my_models)
-s[, c("tf", "status", "n_bound", "enough_data", "beats_random_tf")]
-obj2 <- predict_tfbs(obj2, tfs = c("GATA1", "TAL1"), models = my_models, verbose = FALSE)
-table(obj2$tfbs$tf)
-```
+`export_tfbs()` writes one BED-like file per sample and TF.
+`load_craftgrn_object()` re-opens a saved project.
+`remove_tfbs_model()` deletes one of your models.
 
 <nav class="d-flex justify-content-between border-top pt-3 mt-5" aria-label="Previous and next page">
 <a href="https://oncologylab.github.io/craftgrn/articles/module1.html">&larr; Module 1 - CraftTFBS</a>

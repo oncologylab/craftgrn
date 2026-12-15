@@ -32,9 +32,11 @@ Command line:
 The ready-made models are downloaded the first time you use them,
 checked and kept in a cache folder (`CRAFTGRN_CACHE` sets another folder;
 `CRAFTGRN_MODEL_DIR` reads a copy you downloaded yourself).
-With your own TF ChIP peaks (`role = training_label`), `train_tfbs_model()`
-trains your own model for a TF and `combine_with_pretrained()` mixes it with the
-ready-made one.
+With your own TF ChIP peaks (`role = training_label`),
+`train_local_tfbs_model()` trains your own model for a TF and keeps it under a
+name, for example `GATA1_nutrient`.
+`predict_tfbs()` picks the best model for each TF by itself;
+`models={"GATA1": "GATA1_nutrient"}` chooses one yourself.
 
 `binding_score`: higher means more likely bound;
 use it to rank the regions of a sample.

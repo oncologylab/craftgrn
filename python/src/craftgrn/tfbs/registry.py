@@ -1,4 +1,4 @@
-"""Shipped model registry, model download / cache and model bundles (model.json card + LightGBM text models)."""
+"""Ready-made model registry, model download / cache and model bundles (model.json card + LightGBM text models)."""
 
 from __future__ import annotations
 
@@ -73,53 +73,6 @@ def alphagenome_lines(genome: str) -> pd.DataFrame:
     for c in CUTOFF_COLUMNS.values():
         r[c] = pd.to_numeric(r[c], errors="coerce")
     return r
-
-
-def list_models(genome: str, input: str | None = None) -> pd.DataFrame:
-    """List the ready-made models.
-
-    Shows, for each transcription factor (TF) and data type, which ready-made CraftGRN model will be used and how it was
-    built. Nothing is downloaded.
-
-    Parameters
-    ----------
-    genome : str
-        ``"hg38"`` (human) or ``"mm10"`` (mouse).
-    input : str or None, default None
-        Show only one data type: ``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``. None shows all.
-
-    Returns
-    -------
-    pandas.DataFrame
-        One row per TF and data type. The main columns:
-
-        * tf, input: the TF and the data type;
-        * kind: ``"per-TF model"`` (a model trained for this TF) or a ``"fallback"`` (no model; a simple score from
-          the TF's DNA motif and the peak signal);
-        * tier: how much training data the model had: A = 3 or more cell types, B = 2, C = 1, F = fallback;
-        * features: what the model looks at (f_atac / f_k27 = peak signal, f_pwm = known DNA motif, f_dn = motif
-          learned from the data);
-        * cutoff_p50, cutoff_p60, cutoff_p70: the binding_score cutoffs that :func:`predict_tfbs` uses for
-          target_precision 0.5, 0.6 and 0.7. NaN means no cutoff; cutoff_note says why;
-        * also scoring, motif_A and motif_K (the motif used on ATAC / DNase and on H3K27ac), motif_flags (notes on the
-          motif) and bytes (download size).
-
-    Examples
-    --------
-    >>> import craftgrn as cg
-    >>> models = cg.list_models("hg38", "ATAC")
-    >>> list(models.columns[:4])
-    ['tf', 'input', 'kind', 'tier']
-    """
-    r = registry(genome)
-    if input is not None:
-        if input not in INPUT_KEYS:
-            raise ValueError(f"input must be one of {INPUT_KEYS}")
-        r = r[r.input == input]
-    cols = ["tf", "input", "kind", "tier", "scoring", "features", "motif_A", "motif_K", "motif_flags"]
-    out = r[[*cols, *CUTOFF_COLUMNS.values(), "cutoff_note", "bytes"]].copy()
-    out["kind"] = out.kind.map(KINDS)
-    return out.reset_index(drop=True)
 
 
 def _sha256(p: Path) -> str:
@@ -232,10 +185,10 @@ def _unpack(tgz: Path, entry: pd.Series, cache: Path) -> Path:
     return d
 
 
-def download_models(
+def download_tfbs_models(
     genome: str, tfs: list[str] | None = None, input: str | None = None, cache: str | os.PathLike[str] | None = None
 ) -> pd.DataFrame:
-    """Download ready-made models in advance.
+    """Download the ready-made models in advance.
 
     :func:`predict_tfbs` downloads the models it needs by itself, so you rarely need this function. Use it to download
     models before working offline. The first time, all models of a genome are downloaded at once (human about 352 MB,
@@ -259,14 +212,14 @@ def download_models(
     Returns
     -------
     pandas.DataFrame
-        The rows of :func:`list_models` for the models downloaded.
+        One row per model downloaded: tf, input and bytes (size of the model file).
 
     Examples
     --------
     Downloads the hg38 model bundle (about 352 MB) once:
 
     >>> import craftgrn as cg
-    >>> cg.download_models("hg38", tfs=["CTCF", "FOXA1"], input="ATAC")  # doctest: +SKIP
+    >>> cg.download_tfbs_models("hg38", tfs=["CTCF", "FOXA1"], input="ATAC")  # doctest: +SKIP
     """
     r = registry(genome)
     r = r[r.kind == "model"]
@@ -276,76 +229,32 @@ def download_models(
         r = r[r.input == input]
     for _, e in r.iterrows():
         fetch_model(e, cache)
-    return r.reset_index(drop=True)
+    return r[["tf", "input", "bytes"]].reset_index(drop=True)
 
 
 @dataclass
 class TFBSModel:
-    """A model that predicts where one transcription factor (TF) binds.
+    """A model that predicts where one TF binds (internal; folder = model.json card + LightGBM text model).
 
-    You get one from :func:`load_model`, :func:`train_tfbs_model` or :func:`combine_with_pretrained`, and save it with
-    :meth:`TFBSModel.save` (R: ``save_model()``). Give it to :func:`predict_tfbs` with ``models={"TF": model}``.
-
-    Attributes
-    ----------
-    card : dict
-        Facts about the model: genome, TF, data type, what it looks at, how it was trained (samples, cell types,
-        settings) and its test results.
-    start_model : str
-        The trained model, as LightGBM text.
-    prior_model : str or None
-        A second trained model that also uses where the TF bound in public data (for models that use it).
-    prior_table : pandas.DataFrame or None
-        Where the TF bound in public data: genome bins and the number of experiments with a peak there.
-    motif : list of (id, counts) or None
-        The DNA motif(s) the model was trained with (one row per position, counts for A, C, G, T).
-    parts : (TFBSModel, TFBSModel) or None
-        For a model from :func:`combine_with_pretrained`: (your model, ready-made model).
-    """
+    card: genome, tf, input, features, how it was trained and its test results; start_model: LightGBM text;
+    prior_model / prior_table: the TF prior model and its table (models that use where the TF bound in public data);
+    motif: the matrices the model was trained with."""
 
     card: dict[str, Any]
     start_model: str
     prior_model: str | None = None
     prior_table: pd.DataFrame | None = field(default=None, repr=False)
     motif: list[tuple[str, np.ndarray]] | None = field(default=None, repr=False)
-    parts: tuple[TFBSModel, TFBSModel] | None = field(default=None, repr=False)  # (local, shipped) when combined
 
     @property
     def features(self) -> list[str]:
         """Feature names of the start model."""
         return list(self.card["features"])
 
-    def save(self, path: str | os.PathLike[str]) -> Path:
-        """Save the model to a folder, so you can use it again later.
-
-        Open it again with :func:`load_model`. R ``save_model()`` writes the same folder.
-
-        Parameters
-        ----------
-        path : str or os.PathLike
-            Folder to save to. It is created if needed.
-
-        Returns
-        -------
-        pathlib.Path
-            The folder.
-
-        Examples
-        --------
-        >>> import tempfile
-        >>> import craftgrn as cg
-        >>> from craftgrn.core.resources import shared_path
-        >>> example_dir = shared_path("example")
-        >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
-        >>> path = model.save(tempfile.mkdtemp())
-        >>> cg.load_model(path).card["tf"]
-        'CTCF'
-        """
+    def write(self, path: str | os.PathLike[str]) -> Path:
+        """Write the model folder (R .write_model() writes the same files)."""
         d = Path(path)
         d.mkdir(parents=True, exist_ok=True)
-        if self.parts is not None:
-            self.parts[0].save(d / "local")
-            self.parts[1].save(d / "shipped")
         (d / "model.json").write_text(json.dumps(self.card, indent=1, sort_keys=True) + "\n")
         (d / "start_model.txt").write_text(self.start_model)
         if self.prior_model is not None:
@@ -361,38 +270,8 @@ class TFBSModel:
         return d
 
 
-def load_model(path: str | os.PathLike[str], genome: str | None = None, input: str | None = None) -> TFBSModel:
-    """Open a saved model.
-
-    Opens a model saved with :meth:`TFBSModel.save` (or R ``save_model()``). Give the opened model to
-    :func:`predict_tfbs` with ``models={"TF": model}``.
-
-    Parameters
-    ----------
-    path : str or os.PathLike
-        The model's folder.
-    genome : str or None, default None
-        Optional check: the genome you expect (``"hg38"`` or ``"mm10"``). Stops with an error if the model was made for
-        another genome. None: not checked.
-    input : str or None, default None
-        Optional check: the data type you expect (``"ATAC"``, ``"DNase"``, ``"H3K27ac"`` or ``"ATAC+H3K27ac"``). None:
-        not checked.
-
-    Returns
-    -------
-    TFBSModel
-        The model.
-
-    Examples
-    --------
-    >>> import tempfile
-    >>> import craftgrn as cg
-    >>> from craftgrn.core.resources import shared_path
-    >>> example_dir = shared_path("example")
-    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC", genome="hg38", input="ATAC")
-    >>> model.features
-    ['f_atac']
-    """
+def read_model(path: str | os.PathLike[str], genome: str | None = None, input: str | None = None) -> TFBSModel:
+    """Read a model folder; optional checks of its genome and input."""
     from craftgrn.tfbs.motifs import read_jaspar
 
     d = Path(path)
@@ -417,8 +296,7 @@ def load_model(path: str | os.PathLike[str], genome: str | None = None, input: s
                 f"({', '.join(card['motif_ids'])})"
             )
     prior = (d / "prior_model.txt").read_text() if (d / "prior_model.txt").exists() else None
-    parts = (load_model(d / "local"), load_model(d / "shipped")) if card.get("scoring") == "combine" else None
-    return TFBSModel(card, (d / "start_model.txt").read_text(), prior, pt, motif, parts)
+    return TFBSModel(card, (d / "start_model.txt").read_text(), prior, pt, motif)
 
 
 def _input_key(x: str) -> str:
@@ -426,19 +304,24 @@ def _input_key(x: str) -> str:
 
 
 def load_model_dir(path: str | os.PathLike[str], genome: str) -> dict[str, TFBSModel]:
-    """Every model in a folder written by train_tfbs_model(out_dir=...): subfolders with a model.json."""
+    """Every model in a folder (subfolders with a model.json), keyed by TF; one model per TF."""
     d = Path(path)
     if not d.is_dir():
-        raise ValueError(f"model folder not found: {d}")
+        raise ValueError(
+            f"model folder not found: {d} (to choose models by name, give them by TF, for example "
+            "{'GATA1': 'GATA1_nutrient'})"
+        )
     subs = sorted((x for x in d.iterdir() if (x / "model.json").exists()), key=lambda x: x.name.encode())
     if not subs:
         raise ValueError(f"no models in {d} (no subfolder with a model.json)")
     out: dict[str, TFBSModel] = {}
     for sub in subs:
-        m = load_model(sub, genome=genome)
-        if str(m.card["tf"]).upper() != sub.name.upper():
-            raise ValueError(f"model folder {sub} holds a model for {m.card['tf']}; the folder name must be the TF")
-        out[str(m.card["tf"]).upper()] = m
+        m = read_model(sub, genome=genome)
+        k = str(m.card["tf"]).upper()
+        if k in out:
+            raise ValueError(f"folder {d} holds two models for {m.card['tf']}; keep one model per TF in the folder")
+        m.card.setdefault("name", sub.name)
+        out[k] = m
     return out
 
 

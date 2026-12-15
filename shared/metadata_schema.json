@@ -9,10 +9,10 @@
     "cell_type": {"required": true, "description": "Cell line / cell type; evaluation holds out whole cell types."},
     "replicate": {"required": false, "description": "Replicate label (information only)."},
     "genome": {"required": true, "values": ["hg38", "mm10"]},
-    "assay": {"required": true, "values": ["ATAC", "DNase", "H3K27ac", "TF_ChIP", "CUT&Tag", "CUT&RUN", "RNA", "reference"]},
-    "tf": {"required": false, "description": "TF symbol; required for TF_ChIP / CUT&Tag / CUT&RUN rows."},
-    "file_type": {"required": true, "values": ["narrowPeak", "bed", "bigwig", "bam", "counts", "tpm", "h5ad", "fasta"]},
-    "path": {"required": true, "description": "Absolute, or relative to the metadata file."},
+    "assay": {"required": true, "values": ["ATAC", "DNase", "H3K27ac", "TF_ChIP", "CUT&Tag", "CUT&RUN", "RNA", "reference", "model"], "description": "assay model = choose the model of a TF: tf = the TF, path = the model name (craftgrn, alphagenome or one of your models)."},
+    "tf": {"required": false, "description": "TF symbol; required for TF_ChIP / CUT&Tag / CUT&RUN and model rows."},
+    "file_type": {"required": true, "values": ["narrowPeak", "bed", "bigwig", "bam", "counts", "tpm", "h5ad", "fasta", "model"]},
+    "path": {"required": true, "description": "Absolute, or relative to the metadata file; for assay model rows, the model name."},
     "role": {"required": false, "default": "input", "values": ["input", "training_label", "evaluation"]}
   },
   "module1": {
@@ -20,6 +20,7 @@
     "label_assays": ["TF_ChIP", "CUT&Tag", "CUT&RUN"],
     "peak_file_types": ["narrowPeak", "bed"],
     "signal_column": {"narrowPeak": 7, "bed": 5},
-    "reference_file_types": ["fasta"]
+    "reference_file_types": ["fasta"],
+    "model_assay": "model"
   }
 }

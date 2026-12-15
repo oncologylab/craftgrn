@@ -25,14 +25,17 @@ that you pass to the other functions.
 }
 \details{
 The table needs these columns: \code{sample_id}, \code{condition}, \code{cell_type}, \code{replicate}, \code{genome} (\code{hg38} or \code{mm10}),
-\code{assay}, \code{tf}, \code{file_type}, \code{path} and \code{role}. Module 1 uses three kinds of files:
+\code{assay}, \code{tf}, \code{file_type}, \code{path} and \code{role}. Module 1 uses these rows:
 \itemize{
 \item open-chromatin peaks of your samples (ATAC-seq, DNase-seq or H3K27ac), with \code{role = input}. The signal is read
 from column 7 of a \code{narrowPeak} file or column 5 of a \code{bed} file;
-\item peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), only if you want to train or test
-models: \code{role = training_label} to train, \code{role = evaluation} to test;
+\item optionally, peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), to test models:
+\code{role = evaluation}. (To train your own models, list such peaks with \code{role = training_label} in a separate
+table for \code{\link[=train_local_tfbs_model]{train_local_tfbs_model()}}.);
 \item optionally the genome sequence as a FASTA file (\code{assay = reference}, \code{file_type = fasta}). It is needed to
-score the DNA motif of each TF.
+score the DNA motif of each TF;
+\item optionally, rows that choose the model of a TF: \code{assay = model}, \code{file_type = model}, \code{tf} = the TF and
+\code{path} = the model name, for example \code{GATA1_nutrient} (see \code{\link[=predict_tfbs]{predict_tfbs()}}).
 }
 }
 \examples{

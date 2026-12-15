@@ -36,12 +36,17 @@
   for (c in c("sample_id", "path")) if (any(md[[c]] == "")) err <- c(err, sprintf("column '%s' has empty values", c))
   if (length(unique(md$genome)) > 1L) err <- c(err, "one genome per object")
   lab <- unlist(.schema()$module1$label_assays)
-  if (any(md$assay %in% lab & md$tf == "")) err <- c(err, "TF rows need a 'tf' value")
+  if (any(md$assay %in% c(lab, "model") & md$tf == "")) err <- c(err, "TF and model rows need a 'tf' value")
+  mod <- md$assay == "model"
+  if (any(mod & !md$file_type %in% c("model", "")) || any(!mod & md$file_type == "model"))
+    err <- c(err, "file_type 'model' goes with assay 'model' (and only there)")
   if (length(err)) stop("invalid metadata:\n  ", paste(err, collapse = "\n  "), call. = FALSE)
+  files <- !mod  # model rows name a model, not a file
   abs <- grepl("^(/|[A-Za-z]:[/\\\\]|~)", md$path)
-  md$path[!abs] <- file.path(base, md$path[!abs])
-  md$path <- normalizePath(md$path, mustWork = FALSE)
-  absent <- md$path[!file.exists(md$path)]
+  fix <- files & !abs
+  md$path[fix] <- file.path(base, md$path[fix])
+  md$path[files] <- normalizePath(md$path[files], mustWork = FALSE)
+  absent <- md$path[files & !file.exists(md$path)]
   if (length(absent)) stop(length(absent), " file(s) listed in the metadata do not exist, e.g. ",
                            paste(utils::head(absent, 3L), collapse = ", "), call. = FALSE)
   rownames(md) <- NULL

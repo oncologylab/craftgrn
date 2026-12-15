@@ -10,8 +10,9 @@ It is available as both an R package and a Python package (craftgrn in both).
 The two share the same functions, arguments, metadata table and output files,
 and they give identical results, which cross-language tests check.
 
-CraftGRN ships one best pre-trained model per TF (per genome),
-shared by both languages, alongside local training functions.
+CraftGRN has one best pre-trained model per TF (per genome),
+shared by both languages, and lets you train your own models,
+which it picks automatically when they do better.
 If your input type differs from the model's and the best model loses accuracy on
 it, CraftGRN uses the TF's model trained on that input.
 This makes it offline-capable, reproducible and HPC-friendly.
@@ -62,6 +63,8 @@ obj <- predict_tfbs(obj)                 # Module 1
 | Function reference | [R reference](reference/index.html)       | [Python API reference](python/api/craftgrn.html) |
 
 Requires R >= 4.1 or Python >= 3.11.
+The [Install](articles/install.html) page also covers the model download,
+where your own models are kept and the optional AlphaGenome 2 setup.
 On macOS, install OpenMP first (`brew install libomp`).
 R development version:
 `remotes::install_github("oncologylab/craftgrn", subdir = "R")`.

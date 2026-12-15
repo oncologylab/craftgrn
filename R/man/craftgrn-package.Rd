@@ -6,7 +6,7 @@
 \alias{craftgrn-package}
 \title{craftgrn: Predict Transcription Factor Binding Sites from Chromatin Data}
 \description{
-Predicts transcription factor binding sites from ATAC-seq, DNase-seq and H3K27ac peaks with pre-trained per-transcription-factor gradient boosting models (CraftTFBS, module 1 of CraftGRN). All analyses start from one metadata table with one row per file. Local models can be trained from ChIP-seq, CUT&Tag or CUT&RUN peaks, blended with the pre-trained models and evaluated with an openness-matched metric. Identical results to the 'craftgrn' Python package.
+Predicts transcription factor binding sites from ATAC-seq, DNase-seq and H3K27ac peaks with pre-trained per-transcription-factor gradient boosting models (CraftTFBS, module 1 of CraftGRN). All analyses start from one metadata table with one row per file. Your own models can be trained from ChIP-seq, CUT&Tag or CUT&RUN peaks, kept by name and picked automatically next to the pre-trained models; all models are evaluated with an openness-matched metric. Identical results to the 'craftgrn' Python package.
 }
 \seealso{
 Useful links:

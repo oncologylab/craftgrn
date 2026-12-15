@@ -45,15 +45,13 @@ from craftgrn.tfbs import train as cg_train  # noqa: E402
 R_TO_PY = {
     "create_craftgrn_object": "create_craftgrn_object",
     "load_craftgrn_object": "load_craftgrn_object",
-    "list_models": "list_models",
-    "download_models": "download_models",
-    "load_model": "load_model",
-    "save_model": "TFBSModel.save",
+    "list_tfbs_models": "list_tfbs_models",
+    "download_tfbs_models": "download_tfbs_models",
+    "remove_tfbs_model": "remove_tfbs_model",
     "predict_tfbs": "predict_tfbs",
-    "train_tfbs_model": "train_tfbs_model",
+    "train_local_tfbs_model": "train_local_tfbs_model",
     "training_config": "TrainingConfig",
     "evaluate_tfbs": "evaluate_tfbs",
-    "combine_with_pretrained": "combine_with_pretrained",
     "export_tfbs": "export_tfbs",
     "summary.craftgrn": "summarize_object",
 }
@@ -65,9 +63,8 @@ R_ONLY_FORM = {
 }
 # documented equivalences of form (same behaviour, idiomatic per language)
 FORM_NOTES = {
-    ("save_model", "model"): "Python: method TFBSModel.save(path) (self = model)",
     ("training_config", "*"): "R constructor function training_config(); Python dataclass TrainingConfig (same fields)",
-    ("train_tfbs_model", "config"): "R default training_config(); Python None -> TrainingConfig() (same settings)",
+    ("train_local_tfbs_model", "config"): "R default training_config(); Python None -> TrainingConfig() (same settings)",
     ("predict_tfbs", "alphagenome_key"): "R default Sys.getenv(\"ALPHAGENOME_API_KEY\", \"\"); Python None -> the same "
     "environment variable (same behaviour)",
     (
@@ -252,8 +249,6 @@ def function_table(r: dict) -> tuple[pd.DataFrame, list[dict]]:
                 pa = pargs.get("obj")
             if rname == "summary.craftgrn" and a == "obj":
                 continue
-            if rname == "save_model" and a == "model":
-                pa = dict(arg="self", default=None, required=True, annotation="TFBSModel", desc="the model (self)")
             rd = None if ra is None else ra["default_r"]
             pd_ = None if pa is None else ("(required)" if pa.get("required") else fmt(pa["default"]))
             if rname == "training_config" and a == "grid" and pa is not None:
@@ -523,7 +518,7 @@ def model_table(r: dict, reg: dict, bparams: dict | None) -> pd.DataFrame:
             "Label",
             "ChIP peaks used (chip_top)",
             f"{tc['chip_top']:,} strongest per sample",
-            "train_tfbs_model, evaluate_tfbs",
+            "train_local_tfbs_model, evaluate_tfbs",
             "TrainingConfig.chip_top",
         ),
         (
@@ -576,7 +571,7 @@ def model_table(r: dict, reg: dict, bparams: dict | None) -> pd.DataFrame:
             "Held-out scheme",
             "leave-one-cell-type-out with >= 2 training cell types, else chromosome split "
             "(train odd, test even chromosomes)",
-            "train_tfbs_model(evaluate = TRUE)",
+            "train_local_tfbs_model(evaluate = TRUE)",
             f"{P}tfbs/train.py _heldout",
         ),
         (
@@ -596,18 +591,28 @@ def model_table(r: dict, reg: dict, bparams: dict | None) -> pd.DataFrame:
             "dev/SPEC.md; dev/apply_cutoffs.py",
         ),
         (
-            "Blend",
-            "combine_with_pretrained",
-            "binding_score = 0.5 x percentile(local) + 0.5 x percentile(shipped)",
-            "",
-            f"{R}train.R; {P}tfbs/train.py",
+            "Model choice",
+            "Auto pick in predict_tfbs",
+            "per TF and input: with evaluation rows every candidate (craftgrn, alphagenome with a key, your "
+            "models) is scored on them, highest TF-specific AUPRC wins; otherwise highest stored held-out "
+            "TF-specific AUPRC ('different tests'); models argument > metadata assay = model rows > auto",
+            "predict_tfbs(models = NULL)",
+            f"{R}choose.R; {P}tfbs/choose.py",
+        ),
+        (
+            "Model store",
+            "Where your models are kept",
+            "tools::R_user_dir('craftgrn', 'data')/models (same folder in Python; CRAFTGRN_MODEL_STORE "
+            "moves it); names <TF>_<name>; craftgrn / alphagenome / fallback reserved",
+            "train_local_tfbs_model(overwrite = FALSE)",
+            f"{R}store.R; {P}tfbs/store.py",
         ),
         (
             "Tiers",
             "Training data tier",
             "registry tier A = >= 3 training cell types (tier 1), B = 2 (tier 2), C = 1 (tier 3, "
             "chromosome split), F = fallback (no per-TF model)",
-            "list_models()",
+            "list_tfbs_models()",
             "shared/models/registry_*.tsv",
         ),
         (

@@ -24,19 +24,28 @@ test_that("bad metadata gives actionable errors", {
   expect_error(create_craftgrn_object(nofile, tempfile(), base_dir = ex), "do not exist")
 })
 
-test_that("the model registry lists shipped models", {
-  m <- list_models("hg38", "ATAC")
+test_that("list_tfbs_models lists one row per TF, input and model", {
+  fresh_store()
+  m <- list_tfbs_models("hg38", "ATAC")
   expect_gt(nrow(m), 0)
   expect_setequal(unique(m$input), "ATAC")
-  expect_identical(names(m), c("tf", "input", "kind", "tier", "scoring", "features", "motif_A", "motif_K", "motif_flags",
-                                  "cutoff_p50", "cutoff_p60", "cutoff_p70", "cutoff_note", "bytes"))
-  expect_type(m$cutoff_p60, "double")
-  # empty note = cutoffs at every target precision; a missing cutoff always carries a note
-  expect_true(all(!nzchar(m$cutoff_note) == (!is.na(m$cutoff_p50) & !is.na(m$cutoff_p60) & !is.na(m$cutoff_p70))))
-  uses_motif <- grepl("f_pwm|f_dn", m$features) | m$kind != "per-TF model"
-  expect_identical(nzchar(m$motif_A), uses_motif)
-  expect_true(all(!nzchar(m$motif_K) | nzchar(m$motif_A)))  # K parts only on ATAC models also served for H3K27ac
-  expect_error(list_models("hg19"))
+  expect_identical(names(m), c("tf", "input", "model", "training_tier", "held_out_auprc", "held_out_test", "auto_pick",
+                               "features", "cutoff_p50", "cutoff_p60", "cutoff_p70", "cutoff_note", "bytes"))
+  expect_true(all(m$model %in% c("craftgrn", "alphagenome", "fallback")))  # empty model store
+  # one auto pick per TF; it is never AlphaGenome (that needs a key)
+  picks <- m[m$auto_pick, , drop = FALSE]
+  expect_false(anyDuplicated(picks$tf) > 0)
+  expect_setequal(picks$tf, unique(m$tf))
+  expect_false("alphagenome" %in% picks$model)
+  expect_false(anyDuplicated(m$tf[m$model == "craftgrn"]) > 0)
+  c <- m[m$tf == "CTCF", , drop = FALSE]
+  expect_equal(c$model[1], "craftgrn")
+  expect_true(c$auto_pick[1])
+  expect_false(is.na(c$held_out_auprc[1]))
+  mod <- m[m$model == "craftgrn", , drop = FALSE]
+  full <- !is.na(mod$cutoff_p50) & !is.na(mod$cutoff_p60) & !is.na(mod$cutoff_p70)
+  expect_true(all(!nzchar(mod$cutoff_note) == full))
+  expect_error(list_tfbs_models("hg19"))
 })
 
 test_that("every served motif-feature line names its motif matrix for each scored part", {

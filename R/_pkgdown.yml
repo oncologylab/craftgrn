@@ -16,9 +16,12 @@ home:
 
 navbar:
   structure:
-    left: [modules, r, python, news]
+    left: [install, modules, r, python, news]
     right: [search, github]
   components:
+    install:
+      text: Install
+      href: articles/install.html
     modules:
       text: Modules
       menu:
@@ -61,18 +64,17 @@ reference:
   contents:
   - predict_tfbs
   - export_tfbs
-- title: Shipped models
-  desc: Per-TF models hosted on Zenodo ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)).
+- title: Models
+  desc: Ready-made per-TF models (downloaded from Zenodo, [doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)), AlphaGenome 2 and your own models.
   contents:
-  - list_models
+  - list_tfbs_models
   - supported_tfs
-  - download_models
-  - load_model
-- title: Local models and evaluation
+  - download_tfbs_models
+- title: Your own models and evaluation
   contents:
   - training_config
-  - train_tfbs_model
-  - combine_with_pretrained
+  - train_local_tfbs_model
+  - remove_tfbs_model
   - evaluate_tfbs
 - title: Package
   contents:
@@ -85,6 +87,10 @@ articles:
   - articles/module1
   - articles/module2
   - articles/module3
+- title: Install
+  navbar: ~
+  contents:
+  - articles/install
 - title: Tutorials
   navbar: ~
   contents:

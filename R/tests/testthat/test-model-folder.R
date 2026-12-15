@@ -1,34 +1,133 @@
-multi_config <- function() {
-  p <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 30)
+other_config <- function() {
+  p <- list(num_leaves = 3, learning_rate = 0.05, n_estimators = 5)
   training_config(grid = list(p), default_params = p, use_motif = FALSE)
 }
+# Offline: only your models are candidates (the ready-made ones would need the model download).
+no_ready_made <- function(env = parent.frame()) {
+  testthat::local_mocked_bindings(.ready_made_cands = function(...) list(), .package = "craftgrn", .env = env)
+}
+store_names <- function() sort(list.files(file.path(Sys.getenv("CRAFTGRN_MODEL_STORE"), "hg38")))
 
-test_that("several TFs give one folder per TF, checks and a summary", {
-  obj <- create_craftgrn_object(file.path(example_dir(), "metadata_training.tsv"), tempfile())
-  out <- tempfile()
-  s <- suppressMessages(train_tfbs_model(obj, c("GATA1", "SCL", "CTCF", "NOPE"), multi_config(), out_dir = out))
+test_that("several TFs go into the store, with checks and a summary", {
+  fresh_store()
+  no_ready_made()
+  table <- file.path(example_dir(), "metadata_training.tsv")
+  s <- suppressMessages(train_local_tfbs_model(table, c("GATA1", "SCL", "CTCF", "NOPE"), "two",
+                                               config = multi_config()))
   expect_equal(s$tf, c("GATA1", "TAL1", "CTCF", "NOPE"))
+  expect_equal(s$model, c("GATA1_two", "TAL1_two", "", ""))
   expect_equal(s$status, c("trained", "trained", "no model", "error"))
   expect_equal(s$beats_random_tf[1:2], rep("n too small (n = 2; needs 6)", 2))
-  expect_match(s$reason[3], "not enough data")
+  expect_match(s$reason[3], "not enough data.*nothing stored")
   expect_match(s$reason[4], "TFs with training files: CTCF, GATA1, TAL1")
-  expect_true(file.exists(file.path(out, "summary.tsv")))
-  expect_true(all(file.exists(file.path(out, c("GATA1", "TAL1"), "model.json"))))
-  expect_false(file.exists(file.path(out, "CTCF", "model.json")))
-  ck <- utils::read.delim(file.path(out, "GATA1", "checks.tsv"))
+  expect_equal(store_names(), c("GATA1_two", "TAL1_two"))
+  ck <- utils::read.delim(file.path(stored_model("GATA1_two"), "checks.tsv"))
   expect_equal(ck$check, c("enough data", "beats random TF", "same genome and data type", "ready-made model"))
   expect_equal(ck$result[c(1, 3, 4)], c("yes", "yes", "shown"))
-  ms <- craftgrn:::.load_model_dir(out, "hg38")
-  expect_equal(names(ms), c("GATA1", "TAL1"))
-  pr <- predict_tfbs(obj, models = out, tfs = c("GATA1", "TAL1"), verbose = FALSE)
-  expect_setequal(unique(pr$tfbs$tf), c("GATA1", "TAL1"))
-  expect_error(craftgrn:::.load_model_dir(out, "mm10"), "hg38")
+  one <- utils::read.delim(file.path(stored_model("GATA1_two"), "summary.tsv"), na.strings = character())
+  expect_equal(one$model, "GATA1_two")
+  obj <- create_craftgrn_object(table, tempfile())
+  pr <- suppressMessages(predict_tfbs(obj, tfs = c("GATA1", "TAL1"), verbose = FALSE))$tfbs
+  expect_setequal(pr$tf, c("GATA1", "TAL1"))
+  expect_setequal(pr$source, c("GATA1_two", "TAL1_two"))
+  expect_setequal(pr$chosen_by, "auto")
+  expect_error(train_local_tfbs_model(table, c("TAL1", "GATA1"), "two", config = multi_config()), "already exists")
 })
 
-test_that("one TF still returns a model", {
+test_that("one TF raises its error and stores nothing", {
+  fresh_store()
+  expect_error(train_local_tfbs_model(file.path(example_dir(), "metadata_training.tsv"), "CTCF", "one",
+                                      config = multi_config()), "not enough data")
+  expect_length(store_names(), 0)
+})
+
+two_models <- function() {
+  table <- file.path(example_dir(), "metadata_training.tsv")
+  train_local_tfbs_model(table, "GATA1", "a", config = multi_config())
+  train_local_tfbs_model(table, "GATA1", "b", config = other_config())
+  vapply(c("GATA1_a", "GATA1_b"), function(n) jsonlite::read_json(file.path(stored_model(n), "model.json"))$held_out_auprc,
+         numeric(1))
+}
+
+test_that("auto pick by the stored held-out score", {
+  fresh_store()
+  no_ready_made()
+  ho <- two_models()
+  best <- names(ho)[which.max(ho)]
+  m <- list_tfbs_models("hg38", tfs = "GATA1")
+  expect_true(all(tapply(m$auto_pick, m$input, sum) == 1))
+  mine <- m[m$input == "ATAC" & startsWith(m$model, "GATA1_"), , drop = FALSE]
+  expect_equal(mine$model, names(sort(-ho)))
   obj <- create_craftgrn_object(file.path(example_dir(), "metadata_training.tsv"), tempfile())
-  m <- train_tfbs_model(obj, "GATA1", multi_config(), evaluate = FALSE)
-  expect_s3_class(m, "craftgrn_tfbs_model")
+  msg <- testthat::capture_messages(t <- predict_tfbs(obj, tfs = "GATA1")$tfbs)
+  expect_match(paste(msg, collapse = ""), paste0(best, " picked by held-out TF-specific AUPRC.*different tests"))
+  expect_setequal(t$source, best)
+  expect_setequal(t$chosen_by, "auto")
+})
+
+test_that("auto pick on evaluation rows", {
+  fresh_store()
+  no_ready_made()
+  two_models()
+  ex <- example_dir()
+  md <- utils::read.delim(file.path(ex, "metadata_training.tsv"), colClasses = "character", na.strings = character())
+  md$role[md$tf == "GATA1" & md$sample_id == "B"] <- "evaluation"
+  obj <- create_craftgrn_object(md, tempfile(), base_dir = ex)
+  auprc <- vapply(c("GATA1_a", "GATA1_b"), function(n) {
+    r <- evaluate_tfbs(obj, "GATA1", models = c(GATA1 = n), random_tf = FALSE)
+    r$tf_specific_auprc[r$sample_id == "B"]
+  }, numeric(1))
+  best <- names(auprc)[which.max(auprc)]
+  msg <- paste(testthat::capture_messages(t <- predict_tfbs(obj, tfs = "GATA1")$tfbs), collapse = "")
+  expect_match(msg, paste0("GATA1 (ATAC+H3K27ac): ", best, " picked, TF-specific AUPRC"), fixed = TRUE)
+  expect_match(msg, "on your evaluation data (n = 1", fixed = TRUE)
+  expect_setequal(t$source[t$sample_id == "B"], best)
+  expect_setequal(t$chosen_by, "auto")
+})
+
+test_that("models argument, then metadata model rows, then auto", {
+  fresh_store()
+  no_ready_made()
+  two_models()
+  ex <- example_dir()
+  md <- utils::read.delim(file.path(ex, "metadata_training.tsv"), colClasses = "character", na.strings = character())
+  md <- rbind(md, data.frame(sample_id = "models", condition = "", cell_type = "", replicate = "", genome = "hg38",
+                             assay = "model", tf = "GATA1", file_type = "model", path = "GATA1_a", role = ""))
+  obj <- create_craftgrn_object(md, tempfile(), base_dir = ex)
+  expect_match(paste(summary(obj), collapse = "\n"), "samples: 2;")
+  row <- predict_tfbs(obj, tfs = "GATA1", verbose = FALSE)$tfbs
+  expect_setequal(row$source, "GATA1_a")
+  expect_setequal(row$chosen_by, "user")
+  arg <- predict_tfbs(obj, tfs = "GATA1", models = c(GATA1 = "GATA1_b"), verbose = FALSE)$tfbs
+  expect_setequal(arg$source, "GATA1_b")
+  expect_setequal(arg$chosen_by, "user")
+  expect_error(predict_tfbs(obj, tfs = "GATA1", models = c(GATA1 = "alphagenome"), verbose = FALSE), "AlphaGenome")
+  expect_error(predict_tfbs(obj, tfs = "GATA1", models = "GATA1_a", verbose = FALSE), "give them by TF")
+  expect_error(predict_tfbs(obj, tfs = "GATA1", models = c("GATA1_a", "GATA1_b"), verbose = FALSE), "named by TF")
+  bad <- md
+  bad$file_type[nrow(bad)] <- "bed"
+  expect_error(create_craftgrn_object(bad, tempfile(), base_dir = ex), "file_type 'model'")
+})
+
+test_that("the load question is silent in tests and asked once", {
+  expect_length(.ask_download(ask = function(q) stop("asked")), 0)
+  old <- Sys.getenv(c("R_USER_DATA_DIR", "CRAFTGRN_CACHE"), unset = NA)
+  on.exit(for (k in names(old)) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, as.list(old[k])))
+  Sys.setenv(R_USER_DATA_DIR = tempfile(), CRAFTGRN_CACHE = tempfile())
+  got <- character()
+  testthat::local_mocked_bindings(download_tfbs_models = function(genome, ...) got <<- c(got, genome))
+  asked <- character()
+  answers <- c("y", "")
+  ask <- function(q) {
+    asked <<- c(asked, q)
+    answers[length(asked)]
+  }
+  expect_equal(suppressMessages(.ask_download(ask = ask, force = TRUE)), c(hg38 = "yes", mm10 = "no"))
+  expect_match(asked[1], "human models (352 MB)", fixed = TRUE)
+  expect_match(asked[2], "mouse models (92 MB)", fixed = TRUE)
+  expect_equal(got, "hg38")
+  expect_length(.ask_download(ask = ask, force = TRUE), 0)
+  expect_length(asked, 2)
 })
 
 test_that("the exact Wilcoxon test matches stats::wilcox.test", {
@@ -60,4 +159,13 @@ test_that("TF names: aliases resolve, unknown names suggest close matches", {
   expect_false("EP300" %in% supported_tfs("hg38")$tf)
   expect_error(craftgrn:::.check_tf_names("EP300", "hg38"), "EP300 is not in the CraftGRN TF list")
   expect_match(paste(summary(obj), collapse = "\n"), "supported TFs: \\d+ of \\d+ for ATAC / ATAC\\+H3K27ac")
+})
+
+test_that("held-out records with different fields make one table", {
+  recs <- list(list(evaluation = "LOCO", tf_specific_auprc = 0.6, random_tf = "TAL1"),
+               list(evaluation = "LOCO", tf_specific_auprc = 0.5))
+  t <- craftgrn:::.records_table(recs)
+  expect_equal(nrow(t), 2L)
+  expect_equal(t$random_tf, c("TAL1", NA))
+  expect_null(craftgrn:::.records_table(list()))
 })

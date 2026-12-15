@@ -25,7 +25,7 @@ from craftgrn.core.genome import Fasta  # noqa: E402
 from craftgrn.tfbs.features import pct, sample_regions  # noqa: E402
 from craftgrn.tfbs.predict import resolve, score_model  # noqa: E402
 from craftgrn.tfbs.regions import region_ids  # noqa: E402
-from craftgrn.tfbs.registry import fetch_model, load_model  # noqa: E402
+from craftgrn.tfbs.registry import fetch_model, read_model  # noqa: E402
 from p0_models import FASTA, MODELS, TS, find_bed, ref_prior  # noqa: E402
 
 ET = Path("/data/homes/yl814/episcope_test")
@@ -100,7 +100,7 @@ def case(bundle: Path, kind: str, g: str, key: str, tf: str, sample_input: str) 
     with Fasta(FASTA[g]) as fa:
         sr = sample_regions(md, "s", g, fa, input=sample_input)
         line, how = resolve(g, tf, sample_input)
-        m = load_model(fetch_model(line, None, bundle), genome=g)
+        m = read_model(fetch_model(line, None, bundle), genome=g)
         s_pkg = score_model(m, sr, how)
     pkg = pd.DataFrame(dict(peak=region_ids(sr.regions), score=s_pkg))
     unit = {"ATAC": "A", "DNase": "A", "H3K27ac": "K", "ATAC+H3K27ac": "M"}[sample_input]

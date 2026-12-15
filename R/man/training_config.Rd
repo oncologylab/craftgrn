@@ -40,10 +40,10 @@ simpler model.}
 \item{seed}{Random seed. The same seed gives the same model.}
 }
 \value{
-The settings, to pass to \code{\link[=train_tfbs_model]{train_tfbs_model()}} as \code{config}.
+The settings, to pass to \code{\link[=train_local_tfbs_model]{train_local_tfbs_model()}} as \code{config}.
 }
 \description{
-Makes the settings used by \code{\link[=train_tfbs_model]{train_tfbs_model()}}. The defaults are the settings the ready-made models were built
+Makes the settings used by \code{\link[=train_local_tfbs_model]{train_local_tfbs_model()}}. The defaults are the settings the ready-made models were built
 with, so most users can call \code{training_config()} with no arguments.
 }
 \details{

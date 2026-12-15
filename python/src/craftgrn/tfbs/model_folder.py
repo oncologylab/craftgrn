@@ -1,4 +1,5 @@
-"""Several TFs in one call: one folder per TF (model + checks), a summary table (same as R model_folder.R).
+"""Train and store your models: one store folder per TF (model + checks + held-out results + summary row), and a
+summary table (same as R model_folder.R).
 
 Checks: (a) enough data, (b) beats a random TF, (c) same genome / data type, (d) ready-made model's held-out score.
 """
@@ -6,7 +7,6 @@ Checks: (a) enough data, (b) beats a random TF, (c) same genome / data type, (d)
 from __future__ import annotations
 
 import contextlib
-import os
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +15,8 @@ import pandas as pd
 
 from craftgrn.core.object import LABEL_ASSAYS, CraftGRN
 from craftgrn.core.resources import shared_path
-from craftgrn.tfbs.registry import load_model
+from craftgrn.tfbs import store
+from craftgrn.tfbs.registry import read_model
 from craftgrn.tfbs.tf_names import label_name
 from craftgrn.tfbs.train import TrainingConfig, _hash_order, _train_one
 
@@ -23,7 +24,7 @@ MIN_REGIONS = 50
 MIN_PAIRED = 6  # with 5 paired units the smallest exact two-sided p is 0.0625
 
 SUMMARY_COLS = [
-    "tf", "status", "input", "training_samples", "training_cell_types", "n_bound", "n_unbound", "evaluation",
+    "tf", "model", "status", "input", "training_samples", "training_cell_types", "n_bound", "n_unbound", "evaluation",
     "n_held_out", "tf_specific_auroc", "tf_specific_auprc", "random_tf", "random_tf_specific_auroc",
     "random_tf_specific_auprc", "enough_data", "beats_random_tf", "beats_random_tf_p", "same_genome_input",
     "ready_made_evaluation", "ready_made_n_held_out", "ready_made_tf_specific_auroc",
@@ -95,24 +96,22 @@ def _write_tsv(x: pd.DataFrame, path: Path) -> None:
 
 
 def _one(
-    obj: CraftGRN, tf: str, cfg: TrainingConfig, input: str | None, motif: Any, evaluate: bool, fasta: str | None,
-    out: Path, n_tfs: int,
+    obj: CraftGRN, tf: str, name: str, cfg: TrainingConfig, input: str | None, motif: Any, evaluate: bool,
+    fasta: str | None, overwrite: bool, n_tfs: int, single: bool,
 ) -> dict[str, Any]:  # fmt: skip
     with contextlib.suppress(ValueError):  # the TF's name in your metadata (when you gave another name of it)
         tf = label_name(obj.metadata, tf, obj.genome)
     s: dict[str, Any] = dict.fromkeys(SUMMARY_COLS)
-    s["tf"] = tf
-    d = out / tf
-    d.mkdir(exist_ok=True)
+    s["tf"], s["model"] = tf, ""
     checks = pd.DataFrame({"check": CHECKS, "result": [None] * 4, "detail": [""] * 4})
     try:
         model, key, rows, nb, nu = _train_one(
             obj, tf, cfg, input, motif, evaluate, fasta, _partners(obj.metadata, tf), MIN_REGIONS
         )
     except (ValueError, KeyError, RuntimeError, OSError) as e:
+        if single:
+            raise
         s["status"], s["reason"] = "error", str(e.args[0]) if e.args else str(e)
-        checks["result"] = "not run"
-        _write_tsv(checks, d / "checks.tsv")
         return s
     s.update(
         input=key, training_samples=len(rows), training_cell_types=len({r.cell_type for r in rows}), n_bound=nb,
@@ -139,22 +138,14 @@ def _one(
     else:
         checks.loc[3, ["result", "detail"]] = ["none", "no ready-made model for this TF and data type"]
     if not enough or model is None:
-        s["status"], s["reason"] = "no model", f"not enough data: {checks.detail[0]}"
-        checks.loc[1:2, "result"] = "not run"
-        _write_tsv(checks, d / "checks.tsv")
+        s["status"], s["reason"] = "no model", f"not enough data: {checks.detail[0]}; nothing stored"
+        if single:
+            raise ValueError(f"{tf}: {s['reason']}")
         return s
-    model.save(d)
-    try:
-        load_model(d, genome=obj.genome, input=key)
-        s["same_genome_input"] = "yes"
-        detail = f"{obj.genome}, {key}; every training sample has this data type"
-    except ValueError as e:
-        s["same_genome_input"], detail = "no", str(e)
-    checks.loc[2, ["result", "detail"]] = [s["same_genome_input"], detail]
+    full = store.full_name(tf, name)
     ho_list = model.card.get("held_out")
-    if ho_list:
-        ho = pd.DataFrame(ho_list)
-        _write_tsv(ho, d / "held_out.tsv")
+    ho = pd.DataFrame(ho_list) if ho_list else None
+    if ho is not None:
         s.update(
             evaluation=ho.evaluation.iloc[0], n_held_out=len(ho), tf_specific_auroc=_med(ho.tf_specific_auroc),
             tf_specific_auprc=_med(ho.tf_specific_auprc),
@@ -173,34 +164,70 @@ def _one(
     else:
         s["beats_random_tf"] = "not run (evaluate = FALSE)"
         checks.loc[1, "result"] = s["beats_random_tf"]
-    s["status"] = "trained"
+    model.card["name"] = full
+    model.card["held_out_auprc"] = _sig6(s["tf_specific_auprc"]) if ho is not None else None
+    s["model"], s["status"] = full, "trained"
     if s["beats_random_tf"] == "no":
         s["reason"] = "check failed: does not beat the random TF"
-    _write_tsv(checks, d / "checks.tsv")
+
+    def save(d: Path) -> None:
+        model.write(d)
+        try:
+            read_model(d, genome=obj.genome, input=key)
+            s["same_genome_input"] = "yes"
+            detail = f"{obj.genome}, {key}; every training sample has this data type"
+        except ValueError as e:
+            s["same_genome_input"], detail = "no", str(e)
+        checks.loc[2, ["result", "detail"]] = [s["same_genome_input"], detail]
+        _write_tsv(checks, d / "checks.tsv")
+        if ho is not None:
+            _write_tsv(ho, d / "held_out.tsv")
+        _write_tsv(_frame([s]), d / "summary.tsv")
+
+    store.write(save, obj.genome, full, overwrite)
     return s
 
 
-def train_many(
-    obj: CraftGRN, tfs: list[str], cfg: TrainingConfig, input: str | None, motif: Any, evaluate: bool,
-    fasta: str | None, out_dir: str | os.PathLike[str] | None,
-) -> pd.DataFrame:  # fmt: skip
-    if out_dir is None:
-        raise ValueError("give out_dir to train several TFs (one folder per TF is written there)")
-    tfs = list(dict.fromkeys(str(t) for t in tfs))
-    if motif is not None and len(tfs) > 1 and not isinstance(motif, dict):
-        raise ValueError("with several TFs, give motif as a dict keyed by TF, for example {'GATA1': [...]}")
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    md = obj.metadata
-    lab = md[md.assay.isin(LABEL_ASSAYS) & (md.role == "training_label")]
-    n_tfs = lab.tf.str.upper().nunique()
-    rows = [
-        _one(obj, tf, cfg, input, motif.get(tf) if isinstance(motif, dict) else motif, evaluate, fasta, out, n_tfs)
-        for tf in tfs
-    ]
+def _frame(rows: list[dict[str, Any]]) -> pd.DataFrame:
     summary = pd.DataFrame(rows, columns=SUMMARY_COLS)
     for c in ("training_samples", "training_cell_types", "n_bound", "n_unbound", "n_held_out",
               "ready_made_n_held_out"):  # fmt: skip
         summary[c] = summary[c].astype("Int64")
-    _write_tsv(summary, out / "summary.tsv")
     return summary
+
+
+def train_store(
+    obj: CraftGRN, tfs: list[str], name: str, cfg: TrainingConfig, input: str | None, motif: Any, evaluate: bool,
+    fasta: str | None, overwrite: bool,
+) -> pd.DataFrame:  # fmt: skip
+    store.check_name(name)
+    tfs = list(dict.fromkeys(str(t) for t in tfs))
+    if motif is not None and len(tfs) > 1 and not isinstance(motif, dict):
+        raise ValueError("with several TFs, give motif as a dict keyed by TF, for example {'GATA1': [...]}")
+    md = obj.metadata
+    if not overwrite:  # stop before any training when a name is taken
+        for tf in tfs:
+            with contextlib.suppress(ValueError):
+                tf = label_name(md, tf, obj.genome)
+            old = store.find(obj.genome, store.full_name(tf, name))
+            if old is not None:
+                raise ValueError(f"a model named {old.name} already exists; choose another name or set overwrite=True")
+    lab = md[md.assay.isin(LABEL_ASSAYS) & (md.role == "training_label")]
+    n_tfs = lab.tf.str.upper().nunique()
+    rows = [
+        _one(
+            obj,
+            tf,
+            name,
+            cfg,
+            input,
+            motif.get(tf) if isinstance(motif, dict) else motif,
+            evaluate,
+            fasta,
+            overwrite,
+            n_tfs,
+            len(tfs) == 1,
+        )  # fmt: skip
+        for tf in tfs
+    ]
+    return _frame(rows)

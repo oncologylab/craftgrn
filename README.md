@@ -53,7 +53,7 @@ A row with `assay = reference`, `file_type = fasta` gives the genome FASTA.
 The FASTA is needed for motif features.
 Without it, only models that do not use a motif can be applied.
 
-A small hg38 example ships with both packages (`shared/example/`).
+A small hg38 example comes with both packages (`shared/example/`).
 It has two samples with ATAC peaks, one H3K27ac peak file and CTCF ChIP peaks
 for each sample.
 
@@ -105,10 +105,14 @@ craftgrn tfbs predict --project my_project --tfs CTCF,FOXA1
 
 If you have TF ChIP-seq, CUT&Tag or CUT&RUN peaks, you can do more:
 
-- Rows with `role = training_label` let `train_tfbs_model()` train your own
-  model for that TF.
-- `combine_with_pretrained()` mixes your model with the ready-made model of the
-  same TF.
+- `train_local_tfbs_model()` trains your own model for a TF from a training
+  table (rows with `role = training_label`).
+  The model is kept on your computer under a name, for example
+  `GATA1_nutrient`, and every later session can use it by that name.
+- `predict_tfbs()` picks the best model for each TF by itself:
+  with `role = evaluation` rows it tests every model of the TF on them,
+  otherwise it uses the stored test scores.
+  `models = c(GATA1 = "GATA1_nutrient")` chooses a model yourself.
 - Rows with `role = evaluation` let `evaluate_tfbs()` test any model on your
   peaks.
   Its main result, the TF-specific AUROC / AUPRC,
@@ -117,10 +121,10 @@ If you have TF ChIP-seq, CUT&Tag or CUT&RUN peaks, you can do more:
 
 | R | Python | CLI |
 |---|---|---|
-| `train_tfbs_model(obj, "CTCF")` | `cg.train_tfbs_model(obj, "CTCF")` | `craftgrn tfbs train --project p --tf CTCF` |
-| `combine_with_pretrained(local)` | `cg.combine_with_pretrained(local)` | `craftgrn tfbs combine --project p --tf CTCF` |
-| `evaluate_tfbs(obj, "CTCF")` | `cg.evaluate_tfbs(obj, ["CTCF"])` | `craftgrn tfbs evaluate --project p --tfs CTCF` |
-| `save_model()` / `load_model()` | `TFBSModel.save()` / `cg.load_model()` |  |
+| `train_local_tfbs_model("train.tsv", "GATA1", "nutrient")` | `cg.train_local_tfbs_model("train.tsv", ["GATA1"], "nutrient")` | `craftgrn tfbs train --table train.tsv --tfs GATA1 --name nutrient` |
+| `list_tfbs_models("hg38")` | `cg.list_tfbs_models("hg38")` | `craftgrn models list --genome hg38` |
+| `evaluate_tfbs(obj, "GATA1")` | `cg.evaluate_tfbs(obj, ["GATA1"])` | `craftgrn tfbs evaluate --project p --tfs GATA1` |
+| `remove_tfbs_model("GATA1_nutrient")` | `cg.remove_tfbs_model("GATA1_nutrient")` | `craftgrn models remove GATA1_nutrient` |
 
 Tutorials: the R vignette (`vignette("craftgrn", package = "craftgrn")`) and the
 Python tutorial [`python/docs/tutorial.md`](python/docs/tutorial.md).
@@ -128,7 +132,7 @@ Both run on the bundled example and download nothing.
 
 ## Pre-trained models
 
-The shipped models are downloaded from Zenodo:
+The ready-made models are downloaded from Zenodo:
 [doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877).
 There is one archive per genome (hg38 about 352 MB, mm10 about 92 MB).
 
@@ -138,8 +142,10 @@ There is one archive per genome (hg38 about 352 MB, mm10 about 92 MB).
   folder in Python.
   Set `CRAFTGRN_CACHE` to use another folder.
 - `CRAFTGRN_MODEL_DIR` reads the models from a local copy instead.
-- `list_models()` shows the model or fallback for each TF and input.
-  `download_models()` fetches the models ahead of time.
+- `list_tfbs_models()` shows the models for each TF and input, best first.
+- In an interactive session, the first `library(craftgrn)` /
+  `import craftgrn` asks once whether to download the human and the mouse
+  models now; the answer is remembered.
 
 ## Citation
 

@@ -46,8 +46,8 @@ def export_tfbs(
     >>> from craftgrn.core.resources import shared_path
     >>> example_dir = shared_path("example")
     >>> obj = cg.create_craftgrn_object(example_dir / "metadata.tsv", tempfile.mkdtemp())
-    >>> model = cg.load_model(example_dir / "models" / "CTCF_ATAC")
-    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": model}, verbose=False)
+    >>> my_model = example_dir / "models" / "CTCF_ATAC"
+    >>> obj = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": my_model}, verbose=False)
     >>> [f.name for f in cg.export_tfbs(obj, tempfile.mkdtemp())]
     ['A.CTCF.narrowPeak', 'B.CTCF.narrowPeak']
     """

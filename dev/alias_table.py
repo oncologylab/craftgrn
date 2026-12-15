@@ -6,7 +6,7 @@ lines of other factors are removed from alphagenome_<genome>.tsv here; registry 
 model TF off the list is printed for review. A mouse TF counts as on the list when its name or an alias is on it, or
 when its upper-case name is on the human list (renamed MGI symbols, e.g. the list has T, the model is Tbxt).
 
-supported_tfs() shows them, and predict_tfbs() / train_tfbs_model() turn an alias into the official name.
+supported_tfs() shows them, and predict_tfbs() / train_local_tfbs_model() turn an alias into the official name.
 Sources: human = HGNC complete set (alias_symbol + prev_symbol); mouse = org.Mm.eg.db ALIAS table.
 Kept: aliases of a supported TF (registry or AlphaGenome table) that are not the current symbol of any gene and not
 the name of another supported TF. An alias of several supported TFs is kept once per TF (it is then ambiguous and

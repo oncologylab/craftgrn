@@ -36,8 +36,10 @@ export_tfbs(obj, "my_project/bed")
 
 If you have your own TF ChIP, CUT&Tag or CUT&RUN peaks:
 
-- `train_tfbs_model()` trains your own model for a TF.
-- `combine_with_pretrained()` mixes it with the ready-made model of the same TF.
+- `train_local_tfbs_model()` trains your own model for a TF and keeps it under
+  a name, for example `GATA1_nutrient`.
+- `predict_tfbs()` then picks the best model for each TF by itself;
+  `models = c(GATA1 = "GATA1_nutrient")` chooses one yourself.
 - `evaluate_tfbs()` tests how well models find your peaks.
   Its TF-specific AUROC / AUPRC compares bound and unbound regions that are
   equally open: 0.5 = no better than openness alone, higher is better.
@@ -54,7 +56,7 @@ It downloads nothing.
 
 ## Models
 
-The shipped models are on Zenodo
+The ready-made models are on Zenodo
 ([doi:10.5281/zenodo.25209877](https://doi.org/10.5281/zenodo.25209877)).
 
 - They are downloaded on first use, checked by SHA-256 and cached in

@@ -18,13 +18,12 @@ evaluate_tfbs(
 \arguments{
 \item{obj}{Your CraftGRN object, made by \code{\link[=create_craftgrn_object]{create_craftgrn_object()}}.}
 
-\item{tfs}{Which TFs to predict, for example \code{c("CTCF", "FOXA1")}. Leave empty to predict every TF that has a
-model for your data type (this can take a while).}
+\item{tfs}{Which TFs to test, for example \code{"CTCF"}. Leave empty to test every TF with evaluation peaks.}
 
-\item{models}{Your own models, if you trained any. Leave empty to use the ready-made CraftGRN models. Give a
-list with one model per TF, named by the TF, for example \code{list(CTCF = my_model)}. Make models with
-\code{\link[=train_tfbs_model]{train_tfbs_model()}}, or read saved ones with \code{\link[=load_model]{load_model()}}. Or give the folder written by
-\code{train_tfbs_model(out_dir = ...)} to use every model in it, for example \code{models = "my_models"}.}
+\item{models}{Which model to test for each TF, as a named vector or list, for example
+\code{c(CTCF = "CTCF_nutrient")}: each value is \code{"craftgrn"} (the ready-made model), the name of one of your models
+(see \code{\link[=list_tfbs_models]{list_tfbs_models()}}) or the folder of a model. A folder that holds one model folder per TF also works. TFs
+you do not name, and an empty \code{models}, use the ready-made CraftGRN models.}
 
 \item{cache}{Folder where downloaded models are kept. Leave empty to use the standard place on your computer.}
 
@@ -39,7 +38,8 @@ listed in your metadata table.}
 \item{chip_top}{How many of the strongest ChIP peaks of each sample count as bound (default 50000).}
 }
 \value{
-A table with one row per sample and TF. \code{tf_specific_auroc} and \code{tf_specific_auprc} are the main
+A table with one row per sample and TF. \code{model} names the model tested (\code{"craftgrn"} or your model's
+name). \code{tf_specific_auroc} and \code{tf_specific_auprc} are the main
 results; \code{auroc_all_regions} and \code{auprc_all_regions} use all regions; \code{matched_pairs}, \code{n_bound} and
 \code{n_regions} give the numbers of regions used. With the random-TF check: \code{random_tf} (the other TF),
 \code{random_tf_specific_auroc} and \code{random_tf_specific_auprc}.
@@ -59,6 +59,7 @@ model that finds open DNA. As a check, the same predictions are also scored agai
 example_dir <- system.file("shared", "example", package = "craftgrn")
 # the example model was trained on sample A; sample B is held out
 obj <- create_craftgrn_object(file.path(example_dir, "metadata_training.tsv"), tempfile())
-model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
-evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = model))
+my_model <- file.path(example_dir, "models", "CTCF_ATAC")
+metrics <- evaluate_tfbs(obj, tfs = "CTCF", models = c(CTCF = my_model))
+metrics[, c("sample_id", "model", "tf_specific_auprc")]
 }

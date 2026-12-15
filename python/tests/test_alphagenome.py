@@ -12,6 +12,7 @@ import pytest
 import craftgrn as cg
 import craftgrn.tfbs.predict as pr
 from craftgrn.tfbs import alphagenome as ag2
+from craftgrn.tfbs import choose
 
 NB_WIN = ag2.WINDOW // ag2.BIN
 
@@ -116,20 +117,21 @@ def fake_lines(monkeypatch: pytest.MonkeyPatch) -> None:
         }
     )
     monkeypatch.setattr(pr, "alphagenome_lines", lambda g: lines)
+    monkeypatch.setattr(choose, "alphagenome_lines", lambda g: lines)
     monkeypatch.delenv("ALPHAGENOME_API_KEY", raising=False)
 
 
 def test_predict_tfbs_with_and_without_a_key(
     example: Path, tmp_path: Path, fake_lines: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
 ) -> None:
-    model = cg.load_model(example / "models" / "CTCF_ATAC")
+    model = example / "models" / "CTCF_ATAC"
     obj = cg.create_craftgrn_object(example / "metadata.tsv", tmp_path / "proj")
     base = cg.predict_tfbs(obj, tfs=["CTCF"], models={"CTCF": model}, verbose=False).tfbs.copy()
     capsys.readouterr()
     nokey = cg.predict_tfbs(obj, tfs=["CTCF", "FAKETF"], models={"CTCF": model}, verbose=True).tfbs
     assert "1 TF(s) would be scored by AlphaGenome 2" in capsys.readouterr().out
     pd.testing.assert_frame_equal(nokey, base)
-    assert set(nokey.source) == {"model"}
+    assert set(nokey.source) == {"CTCF_ATAC"} and set(nokey.chosen_by) == {"user"}
 
     api = FakeAPI()
     real = ag2.score_peaks
@@ -138,6 +140,7 @@ def test_predict_tfbs_with_and_without_a_key(
     pd.testing.assert_frame_equal(t[t.tf == "CTCF"].reset_index(drop=True), base)
     a = t[t.tf == "FAKETF"]
     assert set(a.source) == {"alphagenome"} and set(a.model) == {"AlphaGenome 2 (fallback)"}
+    assert set(a.chosen_by) == {"auto"}
     assert len(a) == (base.tf == "CTCF").sum() and np.isfinite(a.binding_score).all()
     for r in a.head(5).itertuples():
         assert r.binding_score == FakeAPI.truth(r.chrom, r.start, r.end, ["EFO:0002067"])

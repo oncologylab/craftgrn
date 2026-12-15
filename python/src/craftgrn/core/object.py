@@ -81,14 +81,17 @@ def create_craftgrn_object(
     pass to the other functions.
 
     The table needs these columns: sample_id, condition, cell_type, replicate, genome (``hg38`` or ``mm10``), assay,
-    tf, file_type, path and role. Module 1 uses three kinds of files:
+    tf, file_type, path and role. Module 1 uses these rows:
 
     * open-chromatin peaks of your samples (ATAC-seq, DNase-seq or H3K27ac), with role ``input``. The signal is read
       from column 7 of a narrowPeak file or column 5 of a bed file;
-    * peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), only if you want to train or test models:
-      role ``training_label`` to train, role ``evaluation`` to test;
+    * optionally, peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), to test models: role
+      ``evaluation``. (To train your own models, list such peaks with role ``training_label`` in a separate table for
+      :func:`train_local_tfbs_model`.);
     * optionally the genome sequence as a FASTA file (assay ``reference``, file_type ``fasta``). It is needed to score
-      the DNA motif of each TF.
+      the DNA motif of each TF;
+    * optionally, rows that choose the model of a TF: assay ``model``, file_type ``model``, tf = the TF and path = the
+      model name, for example ``GATA1_nutrient`` (see :func:`predict_tfbs`).
 
     Parameters
     ----------
@@ -195,7 +198,7 @@ def summarize_object(obj: CraftGRN, print_out: bool = True) -> str:
     >>> print(cg.summarize_object(obj, print_out=False).splitlines()[1])
       samples: 2; cell types: 2; conditions: 1
     """
-    md = obj.metadata
+    md = obj.metadata[obj.metadata.assay != "model"]  # model rows choose models, they are not samples
     inp = md[md.assay.isin(INPUT_ASSAYS) & (md.role == "input")]
     lab = md[md.assay.isin(LABEL_ASSAYS)]
     lines = [
@@ -208,7 +211,6 @@ def summarize_object(obj: CraftGRN, print_out: bool = True) -> str:
         f"training {int((lab.role == 'training_label').sum())}, evaluation {int((lab.role == 'evaluation').sum())})",
         f"  genome FASTA: {obj.fasta or 'not given (needed for motif scores)'}",
         f"  can run: predict_tfbs {'yes' if len(inp) else 'no (no ATAC / DNase / H3K27ac peaks)'}; "
-        f"train_tfbs_model {'yes' if (lab.role == 'training_label').any() and len(inp) else 'no'}; "
         f"evaluate_tfbs {'yes' if (lab.role == 'evaluation').any() else 'no'}",
     ]
     from craftgrn.tfbs.tf_names import supported_counts

@@ -13,8 +13,8 @@
 #' @examples
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' obj <- create_craftgrn_object(file.path(example_dir, "metadata.tsv"), tempfile())
-#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
-#' obj <- predict_tfbs(obj, tfs = "CTCF", models = list(CTCF = model), verbose = FALSE)
+#' my_model <- file.path(example_dir, "models", "CTCF_ATAC")
+#' obj <- predict_tfbs(obj, tfs = "CTCF", models = c(CTCF = my_model), verbose = FALSE)
 #' files <- export_tfbs(obj, tempfile())
 #' basename(files)
 #' @export

@@ -1,4 +1,4 @@
-# Local training (per-TF LightGBM on within-sample percentile features), evaluation, blending with shipped models.
+# Local training (per-TF LightGBM on within-sample percentile features), evaluation; your models go into the model store.
 # Same recipe and region draw as the Python package (sha256 order of 'sample_id|region id'), so R and Python train
 # the same model from the same data.
 
@@ -7,7 +7,7 @@
 
 #' Settings for training your own models
 #'
-#' Makes the settings used by [train_tfbs_model()]. The defaults are the settings the ready-made models were built
+#' Makes the settings used by [train_local_tfbs_model()]. The defaults are the settings the ready-made models were built
 #' with, so most users can call `training_config()` with no arguments.
 #'
 #' @param grid The model settings to try. The best one is picked by testing on your training samples. Give a list
@@ -24,7 +24,7 @@
 #'   `FALSE` to train on peak signal alone.
 #' @param threads Number of CPU cores to use.
 #' @param seed Random seed. The same seed gives the same model.
-#' @return The settings, to pass to [train_tfbs_model()] as `config`.
+#' @return The settings, to pass to [train_local_tfbs_model()] as `config`.
 #' @details Python uses the same settings, names and defaults in `craftgrn.TrainingConfig`. The models are
 #'   gradient boosting models made with LightGBM.
 #' @examples
@@ -150,69 +150,85 @@ training_config <- function(grid = NULL, default_params = list(num_leaves = 15, 
   !is.na(n) & n %% 2 == 0
 }
 
-#' Train a model for one TF on your own data
+#' Train your own model for a TF and keep it under a name
 #'
 #' If you have ChIP-seq, CUT&Tag or CUT&RUN peaks of a transcription factor (TF) in your own cells, you can train a
-#' model for that TF that learns from your cells. Mark those peak files with `role = training_label` in your
-#' metadata table. Each of these samples also needs its open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac)
-#' under the same `sample_id`.
+#' model for that TF that learns from your cells. The model learns which regions are bound from how open each region
+#' is (peak signal) and, if a genome FASTA is given, how well the region matches the TF's DNA motif.
 #'
-#' The model learns which regions are bound from two things: how open each region is (peak signal) and, if a genome
-#' FASTA is given, how well the region matches the TF's DNA motif.
+#' The model is saved in your model store (a folder on your computer, see "Your model store") as `<TF>_<name>`, for
+#' example `GATA1_nutrient`. After that, [predict_tfbs()] can use it like the ready-made models, and
+#' [list_tfbs_models()] lists it.
 #'
-#' @param obj Your CraftGRN object, made by [create_craftgrn_object()].
-#' @param tf The TF to train, for example `"CTCF"`. Give several TFs, for example `c("GATA1", "TAL1")`, to train
-#'   one model per TF in one go; then also give `out_dir`.
+#' @param table Your training table: the path of a TSV or CSV file, or a data frame, with the same columns as the
+#'   metadata table of [create_craftgrn_object()]. It needs, for each training sample, the TF's peak files with role
+#'   `training_label` and the sample's open-chromatin peaks (ATAC-seq, DNase-seq or H3K27ac, role `input`) under the
+#'   same `sample_id`. Add the genome FASTA row to use the DNA motif.
+#' @param tf The TF to train, for example `"GATA1"`, or several, for example `c("GATA1", "TAL1")` (one model per TF).
+#' @param name A short name for the model, for example `"nutrient"`. The TF is put in front: `GATA1_nutrient`. Use
+#'   letters, digits, `.`, `-` or `_`. `craftgrn`, `alphagenome` and `fallback` are taken.
 #' @param config Training settings from [training_config()]. The default works for most data.
 #' @param input The data type to train on: `"ATAC"`, `"DNase"`, `"H3K27ac"` or `"ATAC+H3K27ac"`. Leave empty to use
 #'   the data type of your first training sample.
 #' @param motif Your own DNA motif for the TF, if you have one. Leave empty to use the TF's motif that comes with
 #'   CraftGRN. Give a list of motifs, each `list(id = "name", counts = m)`, where `m` is a matrix with one row per
-#'   motif position and 4 columns of counts for A, C, G and T.
-#' @param evaluate Test the model on data it did not train on (`TRUE`, default), and store the results in the model.
-#'   With 2 or more cell types, each cell type is left out in turn; with 1, half of the chromosomes are left out.
-#' @param fasta Path of the genome sequence (FASTA file). Leave empty to use the FASTA in your metadata table.
-#' @param out_dir Folder to save the models in, one subfolder per TF (for example `my_models/GATA1/`). Leave empty
-#'   to get the model back without saving it (one TF only). See "Several TFs" below.
-#' @return One TF without `out_dir`: the trained model. Print it to see how it was trained. With
-#'   `evaluate = TRUE`, the test results are in `model$card$held_out`. Save it with [save_model()]; use it with
-#'   [predict_tfbs()].
-#'
-#'   With `out_dir`: a table with one row per TF, also saved as `summary.tsv` in `out_dir`.
-#' @section Several TFs:
-#' With `out_dir`, each TF gets its own subfolder with the saved model, `checks.tsv` (the checks below) and
-#' `held_out.tsv` (the test results). `summary.tsv` has one row per TF: `status` (`trained`, `no model` or
-#' `error`), the check results, the test results and `reason`. Use all the models with
-#' `predict_tfbs(obj, models = out_dir)`.
+#'   motif position and 4 columns of counts for A, C, G and T. With several TFs, give a list named by TF, for example
+#'   `list(GATA1 = ...)`.
+#' @param evaluate Test the model on data it did not train on (`TRUE`, default). With 2 or more cell types, each
+#'   cell type is left out in turn; with 1, half of the chromosomes are left out. The result (held-out TF-specific
+#'   AUPRC) helps [predict_tfbs()] pick between models.
+#' @param fasta Path of the genome sequence (FASTA file). Leave empty to use the FASTA row of your table.
+#' @param overwrite Replace a model of the same name (`TRUE`). With `FALSE` (default), an existing name stops with an
+#'   error before any training.
+#' @param base_dir Only used when `table` is a data frame: the folder that relative file paths start from. Leave
+#'   empty to use the current working folder.
+#' @return A table with one row per TF. `model` is the name the model is kept under (empty when none was made);
+#'   `status` is `trained`, `no model` or `error`; then the check results, the test results and `reason`.
+#' @section Your model store:
+#' Your model store is the folder `models` in CraftGRN's data folder on your computer
+#' (`tools::R_user_dir("craftgrn", "data")`, shared by R and Python). Set the environment variable
+#' `CRAFTGRN_MODEL_STORE` to use another folder. Each model has its own subfolder with the model, `checks.tsv`,
+#' `held_out.tsv` and `summary.tsv`. Delete a model with [remove_tfbs_model()].
 #'
 #' Each TF is checked:
-#' * Enough data: at least 50 bound and 50 unbound regions over your training samples. Otherwise no model is made.
-#' * Beats a random TF: on the test data, the model should find this TF's peaks better than the peaks of another
-#'   TF from your training samples (TF-specific AUPRC; exact Wilcoxon signed-rank test, needs 6 or more tests).
-#'   With only one TF in your data this check is not possible. A model that fails is still saved, and flagged.
-#' * Same genome and data type: the saved model opens for your genome and data type. [predict_tfbs()] and
-#'   [load_model()] also stop with an error when a model does not fit the data.
-#' * Ready-made model: the test result of the ready-made CraftGRN model for the same TF and data type is shown
-#'   next to yours (`ready_made_*` columns), so you can compare. CraftGRN does not choose for you.
+#' * Enough data: at least 50 bound and 50 unbound regions over your training samples. Otherwise no model is kept.
+#' * Beats a random TF: on the test data, the model should find this TF's peaks better than the peaks of another TF
+#'   from your training samples (TF-specific AUPRC; exact Wilcoxon signed-rank test, needs 6 or more tests). With
+#'   only one TF in your data this check is not possible. A model that fails is still kept, and flagged.
+#' * Same genome and data type: the saved model opens for your genome and data type.
+#' * Ready-made model: the test result of the ready-made CraftGRN model for the same TF and data type is shown next
+#'   to yours (`ready_made_*` columns). The two come from different tests.
 #' @examples
+#' \dontshow{old_store <- Sys.getenv("CRAFTGRN_MODEL_STORE")
+#' Sys.setenv(CRAFTGRN_MODEL_STORE = tempfile())}
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
-#' # sample A has role training_label, sample B has role evaluation
-#' obj <- create_craftgrn_object(file.path(example_dir, "metadata_training.tsv"), tempfile())
+#' # the example table has GATA1 peaks in two samples (A and B)
+#' table <- file.path(example_dir, "metadata_training.tsv")
 #' params <- list(num_leaves = 7, learning_rate = 0.1, n_estimators = 20)
 #' config <- training_config(default_params = params, use_motif = FALSE)
-#' model <- train_tfbs_model(obj, "CTCF", config = config, input = "ATAC")
-#' model
-#'
-#' # several TFs, one folder per TF
-#' summary <- train_tfbs_model(obj, c("GATA1", "TAL1"), config = config, out_dir = tempfile())
-#' summary[, c("tf", "status", "tf_specific_auprc", "beats_random_tf")]
+#' summary <- train_local_tfbs_model(table, "GATA1", "example", config = config, overwrite = TRUE)
+#' summary[, c("model", "status")]
+#' remove_tfbs_model("GATA1_example")
+#' \dontshow{Sys.setenv(CRAFTGRN_MODEL_STORE = old_store)}
 #' @export
-train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, motif = NULL, evaluate = TRUE,
-                             fasta = NULL, out_dir = NULL) {
-  .check_object(obj)
-  if (length(tf) != 1L || !is.null(out_dir))
-    return(.train_many(obj, tf, config, input, motif, evaluate, fasta, out_dir))
-  .train_one(obj, tf, config, input, motif, evaluate, fasta)$model
+train_local_tfbs_model <- function(table, tf, name, config = training_config(), input = NULL, motif = NULL,
+                                   evaluate = TRUE, fasta = NULL, overwrite = FALSE, base_dir = NULL) {
+  obj <- .training_object(table, base_dir)
+  .train_store(obj, tf, name, config, input, motif, evaluate, fasta, overwrite)
+}
+
+# An in-memory CraftGRN object from a training table (nothing is saved).
+.training_object <- function(table, base_dir = NULL) {
+  md <- .read_metadata(table, base_dir)
+  genome <- .check_genome(md$genome[1L])
+  ref <- md[md$assay == "reference" & md$file_type == "fasta", , drop = FALSE]
+  if (nrow(ref) > 1L) stop("give at most one genome FASTA (assay 'reference', file_type 'fasta')", call. = FALSE)
+  if (!any(md$assay %in% .label_assays & md$role == "training_label"))
+    stop("the training table has no ChIP / CUT&Tag / CUT&RUN rows with role 'training_label'", call. = FALSE)
+  md <- md[!md$assay %in% c("reference", "model"), , drop = FALSE]
+  rownames(md) <- NULL
+  structure(list(metadata = md, project = getwd(), genome = genome, fasta = if (nrow(ref)) ref$path else NULL,
+                 tfbs = NULL), class = "craftgrn")
 }
 
 # One TF: training rows, then (unless fewer than min_regions bound or unbound regions) the model.
@@ -302,9 +318,15 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
 #' "random TF" control): a good model scores lower there.
 #'
 #' @inheritParams predict_tfbs
+#' @param tfs Which TFs to test, for example `"CTCF"`. Leave empty to test every TF with evaluation peaks.
+#' @param models Which model to test for each TF, as a named vector or list, for example
+#'   `c(CTCF = "CTCF_nutrient")`: each value is `"craftgrn"` (the ready-made model), the name of one of your models
+#'   (see [list_tfbs_models()]) or the folder of a model. A folder that holds one model folder per TF also works. TFs
+#'   you do not name, and an empty `models`, use the ready-made CraftGRN models.
 #' @param random_tf Add the random-TF check (`TRUE`, default). It needs peaks of a second TF in the same sample.
 #' @param chip_top How many of the strongest ChIP peaks of each sample count as bound (default 50000).
-#' @return A table with one row per sample and TF. `tf_specific_auroc` and `tf_specific_auprc` are the main
+#' @return A table with one row per sample and TF. `model` names the model tested (`"craftgrn"` or your model's
+#'   name). `tf_specific_auroc` and `tf_specific_auprc` are the main
 #'   results; `auroc_all_regions` and `auprc_all_regions` use all regions; `matched_pairs`, `n_bound` and
 #'   `n_regions` give the numbers of regions used. With the random-TF check: `random_tf` (the other TF),
 #'   `random_tf_specific_auroc` and `random_tf_specific_auprc`.
@@ -312,8 +334,9 @@ train_tfbs_model <- function(obj, tf, config = training_config(), input = NULL, 
 #' example_dir <- system.file("shared", "example", package = "craftgrn")
 #' # the example model was trained on sample A; sample B is held out
 #' obj <- create_craftgrn_object(file.path(example_dir, "metadata_training.tsv"), tempfile())
-#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
-#' evaluate_tfbs(obj, tfs = "CTCF", models = list(CTCF = model))
+#' my_model <- file.path(example_dir, "models", "CTCF_ATAC")
+#' metrics <- evaluate_tfbs(obj, tfs = "CTCF", models = c(CTCF = my_model))
+#' metrics[, c("sample_id", "model", "tf_specific_auprc")]
 #' @export
 evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_dir = NULL, random_tf = TRUE,
                           fasta = NULL, chip_top = 50000L) {
@@ -323,8 +346,14 @@ evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_di
   if (!nrow(ev)) stop("no evaluation rows (TF ChIP / CUT&Tag / CUT&RUN with role 'evaluation')", call. = FALSE)
   fa <- if (!is.null(fasta)) fasta else obj$fasta
   fa_obj <- if (!is.null(fa)) .fasta_open(fa)
-  if (is.character(models)) models <- .load_model_dir(models, obj$genome)
-  if (!is.null(models)) names(models) <- toupper(names(models))
+  specs <- .user_specs(md[0L, , drop = FALSE], models, obj$genome)
+  named <- list()
+  for (k in names(specs)) {
+    r <- .resolve_user(specs[[k]], obj$genome)
+    if (identical(r, "alphagenome"))
+      stop("evaluate_tfbs() tests trained models; predict_tfbs() tests AlphaGenome on evaluation rows", call. = FALSE)
+    if (is.list(r)) named[[k]] <- list(m = .load_cand(r, obj$genome), label = r$name)
+  }
   want <- if (!is.null(tfs)) toupper(tfs)
   recs <- list()
   for (sid in sort(unique(ev$sample_id), method = "radix")) {
@@ -337,17 +366,20 @@ evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_di
     sig <- if (!is.null(sr$atac)) sr$atac else sr$k27
     for (t in tl) {
       if (!is.null(want) && !toupper(t) %in% want) next
-      m <- models[[toupper(t)]]
       how <- "native"
-      if (is.null(m)) {
+      if (!is.null(named[[toupper(t)]])) {
+        m <- named[[toupper(t)]]$m
+        label <- named[[toupper(t)]]$label
+      } else {
         hit <- .resolve(obj$genome, t, sr$input)
         if (is.null(hit) || hit$entry$kind != "model") next
-        m <- load_model(.fetch_model(hit$entry, cache, model_dir), genome = obj$genome)
+        m <- .read_model(.fetch_model(hit$entry, cache, model_dir), genome = obj$genome)
+        label <- "craftgrn"
         how <- if (hit$how == "partial") "partial" else "native"
       }
       s <- .score_model(m, sr, how)
       rec <- c(list(sample_id = sid, tf = t, input = sr$input,
-                    model = if (is.null(m$card$source)) "shipped" else m$card$source),
+                    model = label),
                .metrics(labs[[t]], s, sig, ids))
       others <- setdiff(tl, t)
       if (random_tf && length(others)) {
@@ -366,36 +398,4 @@ evaluate_tfbs <- function(obj, tfs = NULL, models = NULL, cache = NULL, model_di
   }))
   rownames(out) <- NULL
   out
-}
-
-#' Combine your model with the ready-made model of the same TF
-#'
-#' Makes a model that averages your model and the ready-made CraftGRN model for the same TF and data type. This
-#' mixes what was learned from your cells with what was learned from public data. Each region's score is the
-#' average of its rank under the two models.
-#'
-#' @param local Your model, from [train_tfbs_model()] or [load_model()].
-#' @inheritParams download_models
-#' @param model_dir Folder with a copy of the model files that you downloaded yourself. Leave empty to download
-#'   them automatically.
-#' @return The combined model. Use it with [predict_tfbs()] like any other model.
-#' @examples
-#' example_dir <- system.file("shared", "example", package = "craftgrn")
-#' model <- load_model(file.path(example_dir, "models", "CTCF_ATAC"))
-#' \dontrun{
-#' # downloads the hg38 model bundle (about 352 MB) on first use
-#' combined <- combine_with_pretrained(model)
-#' }
-#' @export
-combine_with_pretrained <- function(local, cache = NULL, model_dir = NULL) {
-  r <- .registry(local$card$genome)
-  hit <- r[toupper(r$tf) == toupper(local$card$tf) & r$input == local$card$input & r$kind == "model", , drop = FALSE]
-  if (!nrow(hit))
-    stop("no shipped ", local$card$input, " model for ", local$card$tf, " to combine with", call. = FALSE)
-  shipped <- load_model(.fetch_model(hit[1L, ], cache, model_dir), genome = local$card$genome)
-  card <- local$card
-  card$scoring <- "combine"
-  card$source <- "local + shipped (0.5 / 0.5 percentile blend)"
-  card$shipped_model <- hit$archive[1L]
-  .new_model(card, local$start_model, parts = list(local, shipped))
 }

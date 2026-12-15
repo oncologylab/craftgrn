@@ -8,13 +8,16 @@
 #' that you pass to the other functions.
 #'
 #' The table needs these columns: `sample_id`, `condition`, `cell_type`, `replicate`, `genome` (`hg38` or `mm10`),
-#' `assay`, `tf`, `file_type`, `path` and `role`. Module 1 uses three kinds of files:
+#' `assay`, `tf`, `file_type`, `path` and `role`. Module 1 uses these rows:
 #' * open-chromatin peaks of your samples (ATAC-seq, DNase-seq or H3K27ac), with `role = input`. The signal is read
 #'   from column 7 of a `narrowPeak` file or column 5 of a `bed` file;
-#' * peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), only if you want to train or test
-#'   models: `role = training_label` to train, `role = evaluation` to test;
+#' * optionally, peaks from ChIP-seq, CUT&Tag or CUT&RUN of a transcription factor (TF), to test models:
+#'   `role = evaluation`. (To train your own models, list such peaks with `role = training_label` in a separate
+#'   table for [train_local_tfbs_model()].);
 #' * optionally the genome sequence as a FASTA file (`assay = reference`, `file_type = fasta`). It is needed to
-#'   score the DNA motif of each TF.
+#'   score the DNA motif of each TF;
+#' * optionally, rows that choose the model of a TF: `assay = model`, `file_type = model`, `tf` = the TF and
+#'   `path` = the model name, for example `GATA1_nutrient` (see [predict_tfbs()]).
 #'
 #' @param metadata Your file table: the path of a TSV or CSV file, or a data frame already in R. File paths in the
 #'   table may be relative to the table's own folder.
@@ -62,7 +65,8 @@ load_craftgrn_object <- function(project) {
   tfbs <- if (file.exists(f)) {
     t <- utils::read.delim(gzfile(f), na.strings = c("NA", ""), quote = "", comment.char = "",
                            colClasses = c(sample_id = "character", tf = "character", chrom = "character",
-                                          binding_call = "character", model = "character", input = "character"))
+                                          binding_call = "character", model = "character", input = "character",
+                                          source = "character", chosen_by = "character"))
     t
   }
   structure(list(metadata = md, project = project, genome = info$genome, fasta = info$fasta, tfbs = tfbs),
@@ -107,7 +111,7 @@ load_craftgrn_object <- function(project) {
 #' summary(obj)
 #' @export
 summary.craftgrn <- function(object, ...) {
-  md <- object$metadata
+  md <- object$metadata[object$metadata$assay != "model", , drop = FALSE]  # model rows choose models
   inp <- md[md$assay %in% .input_assays & md$role == "input", , drop = FALSE]
   lab <- md[md$assay %in% .label_assays, , drop = FALSE]
   tab <- table(inp$assay)
@@ -119,9 +123,8 @@ summary.craftgrn <- function(object, ...) {
     sprintf("  TF ChIP / CUT&Tag / CUT&RUN files: %d (%d TFs; training %d, evaluation %d)", nrow(lab),
             length(unique(lab$tf)), sum(lab$role == "training_label"), sum(lab$role == "evaluation")),
     paste0("  genome FASTA: ", if (is.null(object$fasta)) "not given (needed for motif scores)" else object$fasta),
-    sprintf("  can run: predict_tfbs %s; train_tfbs_model %s; evaluate_tfbs %s",
+    sprintf("  can run: predict_tfbs %s; evaluate_tfbs %s",
             if (nrow(inp)) "yes" else "no (no ATAC / DNase / H3K27ac peaks)",
-            if (any(lab$role == "training_label") && nrow(inp)) "yes" else "no",
             if (any(lab$role == "evaluation")) "yes" else "no")
   )
   sc <- .supported_counts(object)

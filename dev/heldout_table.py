@@ -2,7 +2,7 @@
 
 Source: the Step 2b tier table of the shipped model per genome x TF x input (all-rows view), the same values as the
 performance tiers in MODEL_CARD.md. Only lines with a model in shared/models/registry_<genome>.tsv are kept.
-train_tfbs_model(out_dir = ...) shows these next to a user's own model (check "compare to ready-made"); it never
+train_local_tfbs_model() shows these next to a user's own model (check "compare to ready-made"); it never
 chooses between them.
 
 Usage: python dev/heldout_table.py [TIERS_CSV]

@@ -62,14 +62,18 @@ def validate_metadata(md: pd.DataFrame, base: Path) -> pd.DataFrame:
             errors.append(f"column '{c}' has empty values (rows {list(md.index[md[c] == ''][:5])})")
     if len(set(md.genome)) > 1:
         errors.append(f"one genome per object, found {sorted(set(md.genome))}")
-    labels = set(schema()["module1"]["label_assays"])
+    labels = set(schema()["module1"]["label_assays"]) | {"model"}
     no_tf = md.assay.isin(labels) & (md.tf == "")
     if no_tf.any():
-        errors.append(f"TF rows need a 'tf' value (rows {list(md.index[no_tf][:5])})")
+        errors.append(f"TF and model rows need a 'tf' value (rows {list(md.index[no_tf][:5])})")
+    mod = md.assay == "model"
+    if (mod & ~md.file_type.isin(("model", ""))).any() or (~mod & (md.file_type == "model")).any():
+        errors.append("file_type 'model' goes with assay 'model' (and only there)")
     if errors:
         raise ValueError("invalid metadata:\n  " + "\n  ".join(errors))
-    md["path"] = [str(Path(x) if Path(x).is_absolute() else (base / x).resolve()) for x in md.path]
-    absent = [x for x in md.path if not Path(x).exists()]
+    files = md.assay != "model"  # model rows name a model, not a file
+    md.loc[files, "path"] = [str(Path(x) if Path(x).is_absolute() else (base / x).resolve()) for x in md.path[files]]
+    absent = [x for x in md.path[files] if not Path(x).exists()]
     if absent:
         raise FileNotFoundError(f"{len(absent)} file(s) listed in the metadata do not exist, e.g. {absent[:3]}")
     return md.reset_index(drop=True)
